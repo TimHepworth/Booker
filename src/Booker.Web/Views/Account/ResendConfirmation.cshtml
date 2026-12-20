@@ -1,0 +1,18 @@
+@model EmailOnlyViewModel
+@{
+    ViewData["Title"] = L["Login.ResendConfirmation"];
+}
+<div class="container py-5 kb-narrow-sm">
+    <div class="card kb-card"><div class="card-body p-4 p-md-5">
+        <h1 class="h4 mb-3">@L["Login.ResendConfirmation"]</h1>
+        <form method="post" asp-antiforgery="true" action="/account/resend-confirmation" novalidate>
+            <div class="mb-3">
+                <label asp-for="Email" class="form-label"></label>
+                <input asp-for="Email" class="form-control" autocomplete="email" />
+                <span asp-validation-for="Email" class="invalid-feedback d-block"></span>
+            </div>
+            <button type="submit" class="btn btn-primary w-100">@L["Common.Send"]</button>
+        </form>
+    </div></div>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

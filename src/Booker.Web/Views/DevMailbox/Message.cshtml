@@ -1,0 +1,10 @@
+@model Booker.Infrastructure.Email.StoredEmail
+@{
+    ViewData["Title"] = Model.Message.Subject;
+}
+<div class="container py-5 kb-narrow">
+    <a href="/dev/mailbox">&larr; Mailbox</a>
+    <h1 class="h5 mt-3">@Model.Message.Subject</h1>
+    <p class="small text-body-secondary">To @Model.Message.To</p>
+    <div class="card kb-card"><div class="card-body">@Html.Raw(Model.Message.HtmlBody)</div></div>
+</div>

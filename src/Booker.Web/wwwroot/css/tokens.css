@@ -1,0 +1,75 @@
+/*
+ * KeyBooker design tokens. The ONLY file allowed to contain literal colour values.
+ * Components use var(--kb-*) tokens, which have light and dark variants (spec §19, ADR-024).
+ */
+:root,
+[data-bs-theme="light"] {
+    --kb-surface: #ffffff;
+    --kb-surface-subtle: #f6f7f9;
+    --kb-surface-raised: #ffffff;
+    --kb-border: #e3e6ea;
+    --kb-text: #1d232b;
+    --kb-text-muted: #5b6573;
+    --kb-accent: #1f6feb;
+    --kb-accent-contrast: #ffffff;
+    --kb-accent-subtle: #e8f0fe;
+    --kb-sidebar-bg: #f6f7f9;
+    --kb-sidebar-active-bg: #e8f0fe;
+    --kb-sidebar-active-text: #174ea6;
+    --kb-focus-ring: rgba(31, 111, 235, 0.35);
+    --kb-shadow: 0 1px 2px rgba(16, 24, 40, 0.06);
+    --kb-toast-bg: #1d232b;
+    --kb-toast-text: #ffffff;
+
+    /* Palette keys for staff, service and status colours (light variants). */
+    --kb-palette-blue: #1f6feb;
+    --kb-palette-teal: #0f7b6c;
+    --kb-palette-green: #2f7d32;
+    --kb-palette-amber: #9a6700;
+    --kb-palette-red: #c62828;
+    --kb-palette-purple: #6f42c1;
+    --kb-palette-pink: #b3246b;
+    --kb-palette-slate: #4b5563;
+}
+
+[data-bs-theme="dark"] {
+    --kb-surface: #14181d;
+    --kb-surface-subtle: #0f1216;
+    --kb-surface-raised: #1b2027;
+    --kb-border: #2b323b;
+    --kb-text: #e6e9ed;
+    --kb-text-muted: #9aa4b2;
+    --kb-accent: #5b9cff;
+    --kb-accent-contrast: #0b1220;
+    --kb-accent-subtle: #17243a;
+    --kb-sidebar-bg: #0f1216;
+    --kb-sidebar-active-bg: #17243a;
+    --kb-sidebar-active-text: #a8c7ff;
+    --kb-focus-ring: rgba(91, 156, 255, 0.45);
+    --kb-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+    --kb-toast-bg: #e6e9ed;
+    --kb-toast-text: #14181d;
+
+    --kb-palette-blue: #6ea8ff;
+    --kb-palette-teal: #3cc4b0;
+    --kb-palette-green: #6cc070;
+    --kb-palette-amber: #e3b341;
+    --kb-palette-red: #ff7b72;
+    --kb-palette-purple: #b392f0;
+    --kb-palette-pink: #f47fb4;
+    --kb-palette-slate: #9aa4b2;
+}
+
+/* Map Booker tokens onto Bootstrap's own variables so Bootstrap components follow them. */
+:root,
+[data-bs-theme="light"],
+[data-bs-theme="dark"] {
+    --bs-body-bg: var(--kb-surface-subtle);
+    --bs-body-color: var(--kb-text);
+    --bs-secondary-color: var(--kb-text-muted);
+    --bs-border-color: var(--kb-border);
+    --bs-link-color: var(--kb-accent);
+    --bs-link-hover-color: var(--kb-accent);
+    --bs-primary: var(--kb-accent);
+    --bs-focus-ring-color: var(--kb-focus-ring);
+}

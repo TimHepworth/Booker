@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <RootNamespace>Booker.Web</RootNamespace>
+    <UserSecretsId>booker-web-5f0c1c2e</UserSecretsId>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Booker.Application\Booker.Application.csproj" />
+    <ProjectReference Include="..\Booker.Infrastructure\Booker.Infrastructure.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Booker.UnitTests" />
+    <InternalsVisibleTo Include="Booker.IntegrationTests" />
+  </ItemGroup>
+</Project>

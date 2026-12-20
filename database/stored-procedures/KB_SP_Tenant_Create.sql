@@ -1,0 +1,55 @@
+CREATE PROCEDURE dbo.KB_SP_Tenant_Create
+    @ActorUserId     BIGINT,
+    @Slug            VARCHAR (80),
+    @DisplayName     NVARCHAR (200),
+    @TimeZoneId      VARCHAR (64),
+    @DefaultCulture  VARCHAR (10),
+    @CurrencyCode    CHAR (3),
+    @TenantId        INT               OUTPUT,
+    @PublicId        UNIQUEIDENTIFIER  OUTPUT
+AS
+/*  Purpose : Register a business. Creates the tenant, makes the actor its BusinessOwner,
+              makes it the actor's current business and writes an audit entry, atomically.
+    Errors  : 50404 actor not found; 50400 SlugUnavailable.
+*/
+BEGIN
+    SET NOCOUNT ON;
+    SET XACT_ABORT ON;
+
+    IF NOT EXISTS (SELECT 1 FROM dbo.KB_Users WHERE UserId = @ActorUserId)
+        THROW 50404, N'User not found.', 1;
+
+    DECLARE @OwnerRoleId SMALLINT = (SELECT RoleId FROM dbo.KB_Roles WHERE Code = 'BusinessOwner');
+    DECLARE @Ids TABLE (TenantId INT, PublicId UNIQUEIDENTIFIER);
+
+    BEGIN TRY
+        BEGIN TRAN;
+
+        IF EXISTS (SELECT 1 FROM dbo.KB_Tenants WITH (UPDLOCK, HOLDLOCK) WHERE Slug = @Slug)
+            THROW 50400, N'SlugUnavailable', 1;
+
+        INSERT dbo.KB_Tenants (Slug, DisplayName, TimeZoneId, DefaultCulture, CurrencyCode, CreatedByUserId)
+        OUTPUT inserted.TenantId, inserted.PublicId INTO @Ids
+        VALUES (@Slug, @DisplayName, @TimeZoneId, @DefaultCulture, @CurrencyCode, @ActorUserId);
+
+        SELECT @TenantId = TenantId, @PublicId = PublicId FROM @Ids;
+
+        INSERT dbo.KB_TenantUsers (TenantId, UserId, RoleId, CreatedByUserId)
+        VALUES (@TenantId, @ActorUserId, @OwnerRoleId, @ActorUserId);
+
+        UPDATE dbo.KB_UserPreferences SET LastTenantId = @TenantId, ModifiedUtc = SYSUTCDATETIME() WHERE UserId = @ActorUserId;
+        IF @@ROWCOUNT = 0
+            INSERT dbo.KB_UserPreferences (UserId, LastTenantId) VALUES (@ActorUserId, @TenantId);
+
+        INSERT dbo.KB_AuditLogs (TenantId, ActorUserId, ActorKind, Action, EntityType, EntityId)
+        VALUES (@TenantId, @ActorUserId, 'User', 'Tenant.Created', 'Tenant', CAST(@TenantId AS VARCHAR (64)));
+
+        COMMIT;
+    END TRY
+    BEGIN CATCH
+        IF @@TRANCOUNT > 0 ROLLBACK;
+        IF ERROR_NUMBER() IN (2601, 2627) AND ERROR_MESSAGE() LIKE N'%UQ_KB_Tenants_Slug%'
+            THROW 50400, N'SlugUnavailable', 1;
+        THROW;
+    END CATCH
+END

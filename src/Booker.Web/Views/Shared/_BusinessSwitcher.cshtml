@@ -1,0 +1,35 @@
+@using Booker.Application.Abstractions
+@using Booker.Application.Tenancy
+@inject ITenantContext Tenant
+@inject ITenantMembershipRepository Memberships
+@{
+    var businesses = User.Identity?.IsAuthenticated == true
+        ? await Memberships.ListForUserAsync(User.GetUserId())
+        : Array.Empty<Booker.Domain.Tenancy.BusinessSummary>();
+    var currentName = Tenant.HasTenant ? Tenant.Membership.TenantDisplayName : L["Business.NoneSelected"].Value;
+}
+<div class="dropdown min-w-0">
+    <button class="btn btn-link nav-link dropdown-toggle fw-semibold text-truncate kb-business-switcher" type="button"
+            data-bs-toggle="dropdown" aria-expanded="false" aria-label="@L["Business.Switch"]">
+        <i class="bi bi-shop me-1" aria-hidden="true"></i>@currentName
+    </button>
+    <ul class="dropdown-menu">
+        <li><h2 class="dropdown-header">@L["Business.Switch"]</h2></li>
+        @foreach (var business in businesses)
+        {
+            var isCurrent = Tenant.HasTenant && business.TenantId == Tenant.TenantId;
+            <li>
+                <form method="post" asp-antiforgery="true" action="/app/switch-business">
+                    <input type="hidden" name="tenantId" value="@business.TenantId" />
+                    <button type="submit" class="dropdown-item d-flex justify-content-between gap-3 @(isCurrent ? "active" : null)"
+                            aria-current="@(isCurrent ? "true" : null)">
+                        <span class="text-truncate">@business.DisplayName</span>
+                        <small class="text-body-secondary">@L["Role." + business.RoleCode]</small>
+                    </button>
+                </form>
+            </li>
+        }
+        <li><hr class="dropdown-divider" /></li>
+        <li><a class="dropdown-item" href="/app/businesses/new"><i class="bi bi-plus-lg me-2" aria-hidden="true"></i>@L["Business.AddAnother"]</a></li>
+    </ul>
+</div>

@@ -1,0 +1,13 @@
+CREATE PROCEDURE dbo.KB_SP_User_GetById
+    @UserId BIGINT
+AS
+/*  Purpose : Find an Identity user. Result: zero or one user row. */
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT u.UserId, u.PublicId, u.UserName, u.NormalizedUserName, u.Email, u.NormalizedEmail, u.EmailConfirmed,
+               u.PasswordHash, u.SecurityStamp, u.ConcurrencyStamp, u.PhoneNumber, u.PhoneNumberConfirmed,
+               u.TwoFactorEnabled, u.LockoutEndUtc, u.LockoutEnabled, u.AccessFailedCount, u.DisplayName, u.CreatedUtc
+      FROM dbo.KB_Users AS u
+     WHERE u.UserId = @UserId;
+END

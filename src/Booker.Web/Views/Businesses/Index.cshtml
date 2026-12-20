@@ -1,0 +1,34 @@
+@model BusinessListViewModel
+@{
+    Layout = "_AppLayout";
+    ViewData["Title"] = L["Nav.Businesses"];
+}
+<div class="kb-page-header">
+    <h1 class="h4 mb-0">@L["Nav.Businesses"]</h1>
+    <a class="btn btn-primary" href="/app/businesses/new"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>@L["Business.AddAnother"]</a>
+</div>
+<div class="card kb-card">
+    <ul class="list-group list-group-flush">
+        @foreach (var business in Model.Businesses)
+        {
+            var isCurrent = business.TenantId == Model.ActiveTenantId;
+            <li class="list-group-item d-flex justify-content-between align-items-center gap-3 flex-wrap">
+                <div class="min-w-0">
+                    <div class="fw-semibold text-truncate">@business.DisplayName</div>
+                    <div class="small text-body-secondary">@L["Role." + business.RoleCode] · /book/@business.Slug</div>
+                </div>
+                @if (isCurrent)
+                {
+                    <span class="badge text-bg-secondary">@L["Business.Current"]</span>
+                }
+                else
+                {
+                    <form method="post" asp-antiforgery="true" action="/app/switch-business">
+                        <input type="hidden" name="tenantId" value="@business.TenantId" />
+                        <button type="submit" class="btn btn-sm btn-outline-primary">@L["Business.Open"]</button>
+                    </form>
+                }
+            </li>
+        }
+    </ul>
+</div>

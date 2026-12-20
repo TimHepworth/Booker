@@ -1,0 +1,33 @@
+@model ChangePasswordViewModel
+@{
+    Layout = "_AppLayout";
+    ViewData["Title"] = L["Nav.AccountSecurity"];
+}
+<div class="kb-page-header">
+    <h1 class="h4 mb-0">@L["Nav.AccountSecurity"]</h1>
+</div>
+<div class="card kb-card kb-form-card">
+    <div class="card-body">
+        <h2 class="h6 mb-3">@L["Security.ChangePassword"]</h2>
+        <form method="post" asp-antiforgery="true" action="/account/security" novalidate>
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+            <div class="mb-3">
+                <label asp-for="CurrentPassword" class="form-label"></label>
+                <input asp-for="CurrentPassword" class="form-control" autocomplete="current-password" />
+                <span asp-validation-for="CurrentPassword" class="invalid-feedback d-block"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="NewPassword" class="form-label"></label>
+                <input asp-for="NewPassword" class="form-control" autocomplete="new-password" />
+                <span asp-validation-for="NewPassword" class="invalid-feedback d-block"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="ConfirmPassword" class="form-label"></label>
+                <input asp-for="ConfirmPassword" class="form-control" autocomplete="new-password" />
+                <span asp-validation-for="ConfirmPassword" class="invalid-feedback d-block"></span>
+            </div>
+            <button type="submit" class="btn btn-primary">@L["Common.Save"]</button>
+        </form>
+    </div>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

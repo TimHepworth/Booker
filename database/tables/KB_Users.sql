@@ -1,0 +1,26 @@
+CREATE TABLE dbo.KB_Users
+(
+    UserId                BIGINT            IDENTITY (1, 1) NOT NULL,
+    PublicId              UNIQUEIDENTIFIER  NOT NULL CONSTRAINT DF_KB_Users_PublicId DEFAULT NEWSEQUENTIALID(),
+    UserName              NVARCHAR (256)    NOT NULL,
+    NormalizedUserName    NVARCHAR (256)    NOT NULL,
+    Email                 NVARCHAR (256)    NULL,
+    NormalizedEmail       NVARCHAR (256)    NULL,
+    EmailConfirmed        BIT               NOT NULL CONSTRAINT DF_KB_Users_EmailConfirmed DEFAULT 0,
+    PasswordHash          NVARCHAR (512)    NULL,
+    SecurityStamp         NVARCHAR (256)    NULL,
+    ConcurrencyStamp      NVARCHAR (256)    NOT NULL,
+    PhoneNumber           NVARCHAR (50)     NULL,
+    PhoneNumberConfirmed  BIT               NOT NULL CONSTRAINT DF_KB_Users_PhoneNumberConfirmed DEFAULT 0,
+    TwoFactorEnabled      BIT               NOT NULL CONSTRAINT DF_KB_Users_TwoFactorEnabled DEFAULT 0,
+    LockoutEndUtc         DATETIMEOFFSET (0) NULL,
+    LockoutEnabled        BIT               NOT NULL CONSTRAINT DF_KB_Users_LockoutEnabled DEFAULT 1,
+    AccessFailedCount     INT               NOT NULL CONSTRAINT DF_KB_Users_AccessFailedCount DEFAULT 0,
+    DisplayName           NVARCHAR (200)    NOT NULL,
+    CreatedUtc            DATETIME2 (0)     NOT NULL CONSTRAINT DF_KB_Users_CreatedUtc DEFAULT SYSUTCDATETIME(),
+    ModifiedUtc           DATETIME2 (0)     NULL,
+    CONSTRAINT PK_KB_Users PRIMARY KEY CLUSTERED (UserId),
+    CONSTRAINT UQ_KB_Users_PublicId UNIQUE (PublicId),
+    CONSTRAINT UQ_KB_Users_NormalizedUserName UNIQUE (NormalizedUserName),
+    CONSTRAINT CK_KB_Users_AccessFailedCount CHECK (AccessFailedCount >= 0)
+);

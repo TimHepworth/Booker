@@ -1,0 +1,77 @@
+@using Booker.Domain.Tenancy
+@model RegisterViewModel
+@{
+    ViewData["Title"] = L["Register.Title"];
+}
+<div class="container py-5 kb-narrow">
+    <div class="card kb-card">
+        <div class="card-body p-4 p-md-5">
+            <h1 class="h3 mb-1">@L["Register.Title"]</h1>
+            <p class="text-body-secondary mb-4">@L["Register.Subtitle"]</p>
+            <form method="post" asp-antiforgery="true" action="/register" novalidate>
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+                <fieldset class="mb-4">
+                    <legend class="h6 text-uppercase small fw-semibold kb-eyebrow">@L["Register.Section.You"]</legend>
+                    <div class="mb-3">
+                        <label asp-for="DisplayName" class="form-label"></label>
+                        <input asp-for="DisplayName" class="form-control" autocomplete="name" />
+                        <span asp-validation-for="DisplayName" class="invalid-feedback d-block"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="Email" class="form-label"></label>
+                        <input asp-for="Email" class="form-control" autocomplete="email" />
+                        <span asp-validation-for="Email" class="invalid-feedback d-block"></span>
+                    </div>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label asp-for="Password" class="form-label"></label>
+                            <input asp-for="Password" class="form-control" autocomplete="new-password" aria-describedby="password-help" />
+                            <span asp-validation-for="Password" class="invalid-feedback d-block"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="ConfirmPassword" class="form-label"></label>
+                            <input asp-for="ConfirmPassword" class="form-control" autocomplete="new-password" />
+                            <span asp-validation-for="ConfirmPassword" class="invalid-feedback d-block"></span>
+                        </div>
+                    </div>
+                    <div id="password-help" class="form-text">@L["Register.PasswordHelp"]</div>
+                </fieldset>
+                <fieldset class="mb-4">
+                    <legend class="h6 text-uppercase small fw-semibold kb-eyebrow">@L["Register.Section.Business"]</legend>
+                    <div class="mb-3">
+                        <label asp-for="BusinessName" class="form-label"></label>
+                        <input asp-for="BusinessName" class="form-control" autocomplete="organization" />
+                        <span asp-validation-for="BusinessName" class="invalid-feedback d-block"></span>
+                    </div>
+                    <div class="row g-3">
+                        <div class="col-md-7">
+                            <label asp-for="TimeZoneId" class="form-label"></label>
+                            <select asp-for="TimeZoneId" class="form-select" asp-items="@(new SelectList(TimeZoneChoices.All))"></select>
+                            <span asp-validation-for="TimeZoneId" class="invalid-feedback d-block"></span>
+                        </div>
+                        <div class="col-md-5">
+                            <label asp-for="CurrencyCode" class="form-label"></label>
+                            <select asp-for="CurrencyCode" class="form-select">
+                                @foreach (var currency in Currencies.Supported)
+                                {
+                                    <option value="@currency">@L["Currency." + currency]</option>
+                                }
+                            </select>
+                            <span asp-validation-for="CurrencyCode" class="invalid-feedback d-block"></span>
+                        </div>
+                    </div>
+                    <div class="form-text">@L["Register.CurrencyHelp"]</div>
+                </fieldset>
+                <div class="form-check mb-4">
+                    <input asp-for="AcceptTerms" class="form-check-input" />
+                    <label asp-for="AcceptTerms" class="form-check-label"></label>
+                    <span asp-validation-for="AcceptTerms" class="invalid-feedback d-block"></span>
+                </div>
+                <button type="submit" class="btn btn-primary w-100 btn-lg">@L["Register.Submit"]</button>
+                <p class="small text-body-secondary text-center mt-3 mb-0">@L["Home.NoCard"]</p>
+            </form>
+        </div>
+    </div>
+    <p class="text-center mt-3">@L["Register.HaveAccount"] <a href="/login">@L["Nav.Login"]</a></p>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

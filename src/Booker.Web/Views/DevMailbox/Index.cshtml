@@ -1,0 +1,17 @@
+@model IReadOnlyList<Booker.Infrastructure.Email.StoredEmail>
+@{
+    ViewData["Title"] = "Development mailbox";
+}
+<div class="container py-5">
+    <h1 class="h4">Development mailbox</h1>
+    <p class="text-body-secondary">Development only. Emails are kept in memory until the app restarts.</p>
+    <div class="list-group">
+        @foreach (var item in Model)
+        {
+            <a class="list-group-item list-group-item-action" href="/dev/mailbox/@item.Id">
+                <div class="fw-semibold">@item.Message.Subject</div>
+                <div class="small text-body-secondary">@item.Message.To · @item.SentUtc.ToString("u")</div>
+            </a>
+        }
+    </div>
+</div>

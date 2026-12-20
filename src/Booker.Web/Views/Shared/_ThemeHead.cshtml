@@ -1,0 +1,15 @@
+@*
+    Applies the colour mode before any stylesheet renders, so there is no flash of the wrong theme.
+    Signed-in users: preference from their account (data-theme-pref). Anonymous visitors: localStorage.
+*@
+<script nonce="@Context.CspNonce()">
+(function () {
+    var root = document.documentElement;
+    var pref = root.getAttribute('data-theme-pref');
+    if (!pref) { try { pref = localStorage.getItem('kb-theme'); } catch (e) { pref = null; } }
+    if (pref !== 'Light' && pref !== 'Dark') { pref = 'System'; }
+    root.setAttribute('data-theme-pref', pref);
+    var dark = pref === 'Dark' || (pref === 'System' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    root.setAttribute('data-bs-theme', dark ? 'dark' : 'light');
+})();
+</script>

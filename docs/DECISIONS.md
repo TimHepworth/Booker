@@ -199,23 +199,28 @@ Tim's confirmation), **Superseded**.
 
 ### ADR-020: Bespoke diary component instead of a calendar library
 
-* **Status:** Proposed
+* **Status:** Accepted (confirmed by Tim, 20 Dec 2026)
 * **Decision:** Build the diary as Booker's own ES module set on Bootstrap and jQuery.
 * **Reason:** Staff/resource column views in the leading library (FullCalendar) are in the
   commercial Premium tier; the diary must follow template configuration, terminology, tokens
   and accessibility rules closely; the spec discourages heavy dependencies.
 * **Alternatives:** FullCalendar Premium (faster to build, annual licence cost, less control);
   other libraries (similar trade-offs).
-* **Consequences:** Phase 5 is the largest UI phase. Tim may prefer to buy a licence; this is a
-  cost/effort trade-off for him to confirm.
+* **Consequences:** Phase 5 is the largest UI phase. No calendar licence cost.
 
-### ADR-021: Architecture tests with ArchUnitNET plus Roslyn scanning
+### ADR-021: Architecture tests with reflection plus Roslyn scanning
 
-* **Status:** Accepted
-* **Decision:** ArchUnitNET for dependency rules; a Roslyn-based test scans runtime projects for
-  SQL in string literals and forbidden APIs (`CommandType.Text`, `CommandText` assignments
-  outside the executor, `AddWithValue`, EF Core packages).
-* **Reason:** Spec §40 architecture tests need both type-level and source-level checks.
+* **Status:** Accepted (revised in Phase 1)
+* **Decision:** Dependency rules use plain reflection over referenced assemblies; a Roslyn-based
+  test parses every C# file in `src/` for SQL in string literals and forbidden APIs
+  (`CommandType.Text`, `CommandText` outside the executor, `AddWithValue`, EF packages). Further
+  tests check the SQL project files (prefixes, file names, no dynamic SQL, no table grants) and
+  the views (no inline styles, no literal colours, antiforgery on every POST form, no hard-coded
+  text), and that the engine layers contain no industry terms.
+* **Reason:** Spec §40 needs both type-level and source-level checks. In Phase 1 ArchUnitNET was
+  dropped: the layering rules Booker needs are a few lines of reflection, and one fewer
+  dependency keeps upgrades simple.
+* **Alternatives:** ArchUnitNET (richer fluent rules, extra dependency).
 * **Consequences:** Small maintenance cost for the SQL keyword patterns.
 
 ### ADR-022: SQL allowed in test projects only
@@ -250,3 +255,49 @@ Tim's confirmation), **Superseded**.
   export/audit only; capability parameters are schema-validated JSON per capability.
 * **Reason:** Spec §13 (SQL storage, JSON for import/export, no fragile property bags).
 * **Consequences:** Import/export procedures must stay in sync with the schema version.
+
+### ADR-026: Executor takes a `ParameterBuilder`, not a callback
+
+* **Status:** Accepted (Phase 1)
+* **Decision:** `IDatabaseExecutor` methods take a `ParameterBuilder?` with explicitly typed and
+  sized methods (`Int`, `NVarChar(name, value, size)`, `Structured` for `KB_TT_` types). No
+  `AddWithValue`, no untyped parameters. Local `DateTime` values are rejected.
+* **Reason:** Typed parameters avoid implicit conversions and plan-cache bloat; a value object is
+  easier to unit test than a callback.
+* **Consequences:** Repositories build parameters fluently; parameter types are unit tested.
+
+### ADR-027: Execute grants applied by a deployment script
+
+* **Status:** Accepted (Phase 1)
+* **Decision:** `kb_app_executor` is created by the dacpac; `security/Grants.sql` runs post-deploy
+  and grants EXECUTE on every `KB_SP_` procedure. The runtime login is created once per
+  environment with `tools/create-app-login.sql`.
+* **Reason:** A new procedure is granted automatically on the next deploy, and no table
+  permission ever exists for the application login (verified by integration tests).
+* **Consequences:** The post-deploy script uses a cursor and dynamic `GRANT`; this is deployment
+  code, not application code.
+
+### ADR-028: jQuery 3.7.1 for validation
+
+* **Status:** Accepted (Phase 1)
+* **Decision:** Ship jQuery 3.7.1 with jquery-validation 1.21 and jquery-validation-unobtrusive 4.0.
+* **Reason:** The unobtrusive adapter used by ASP.NET Core forms is tested against jQuery 3.x;
+  ARCHITECTURE §2 allowed the 3.7 fallback for this case.
+* **Consequences:** Revisit when the unobtrusive library supports jQuery 4.
+
+### ADR-029: Free plan includes 1 bookable resource and 1 staff member
+
+* **Status:** Accepted (confirmed by Tim, 20 Dec 2026; was open question P2/Q2)
+* **Decision:** See PRICING §3.
+* **Reason:** Gives resource-based industries a meaningful free option.
+* **Consequences:** Enforced by the entitlement resolver in Phase 9.
+
+### ADR-030: Request localisation runs after authentication
+
+* **Status:** Accepted (Phase 1)
+* **Decision:** Middleware order is routing, rate limiting, authentication, request localisation,
+  tenant context, authorisation. Culture providers: the signed-in user's saved language, then the
+  culture cookie, then the browser's Accept-Language.
+* **Reason:** Found by the Phase 1 browser tests: with localisation first, a user signing in on a
+  new device saw the browser's language instead of their saved one.
+* **Consequences:** Anonymous pages still localise from the cookie or browser.

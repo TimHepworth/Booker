@@ -1,0 +1,18 @@
+@model bool
+@{
+    ViewData["Title"] = L["ConfirmEmail.Title"];
+}
+<div class="container py-5 kb-narrow-sm text-center">
+    @if (Model)
+    {
+        <i class="bi bi-check-circle display-5 kb-accent" aria-hidden="true"></i>
+        <h1 class="h3 mt-3" data-kb-confirmed="true">@L["ConfirmEmail.Success"]</h1>
+        <a class="btn btn-primary mt-2" href="/login">@L["Nav.Login"]</a>
+    }
+    else
+    {
+        <i class="bi bi-exclamation-triangle display-5 text-warning" aria-hidden="true"></i>
+        <h1 class="h3 mt-3">@L["ConfirmEmail.Failed"]</h1>
+        <a class="btn btn-outline-primary mt-2" href="/account/resend-confirmation">@L["Login.ResendConfirmation"]</a>
+    }
+</div>

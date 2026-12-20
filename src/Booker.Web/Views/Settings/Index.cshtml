@@ -1,0 +1,57 @@
+@using Booker.Application.Tenancy
+@using Booker.Domain.Tenancy
+@using Microsoft.Extensions.Options
+@model BusinessSettingsViewModel
+@inject IOptions<TenancyOptions> TenancyOptions
+@{
+    Layout = "_AppLayout";
+    ViewData["Title"] = L["Nav.Settings"];
+}
+<div class="kb-page-header">
+    <h1 class="h4 mb-0">@L["Settings.Business"]</h1>
+</div>
+<div class="card kb-card kb-form-card">
+    <div class="card-body">
+        <form method="post" asp-antiforgery="true" action="/app/settings" novalidate>
+            <input type="hidden" asp-for="RowVersion" />
+            <input type="hidden" asp-for="Slug" />
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+            <div class="mb-3">
+                <label asp-for="DisplayName" class="form-label"></label>
+                <input asp-for="DisplayName" class="form-control" />
+                <span asp-validation-for="DisplayName" class="invalid-feedback d-block"></span>
+            </div>
+            <div class="mb-3">
+                <span class="form-label d-block">@L["Field.BookingPage"]</span>
+                <code>/book/@Model.Slug</code>
+            </div>
+            <div class="row g-3 mb-3">
+                <div class="col-md-6">
+                    <label asp-for="TimeZoneId" class="form-label"></label>
+                    <select asp-for="TimeZoneId" class="form-select" asp-items="@(new SelectList(TimeZoneChoices.All))"></select>
+                </div>
+                <div class="col-md-3">
+                    <label asp-for="DefaultCulture" class="form-label"></label>
+                    <select asp-for="DefaultCulture" class="form-select">
+                        @foreach (var culture in TenancyOptions.Value.SupportedCultures)
+                        {
+                            <option value="@culture">@LanguageNames.NativeName(culture)</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label asp-for="CurrencyCode" class="form-label"></label>
+                    <select asp-for="CurrencyCode" class="form-select">
+                        @foreach (var currency in Currencies.Supported)
+                        {
+                            <option value="@currency">@L["Currency." + currency]</option>
+                        }
+                    </select>
+                </div>
+            </div>
+            <p class="form-text">@L["Register.CurrencyHelp"]</p>
+            <button type="submit" class="btn btn-primary">@L["Common.Save"]</button>
+        </form>
+    </div>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

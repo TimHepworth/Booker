@@ -1,0 +1,58 @@
+using Booker.Application.Abstractions;
+using Booker.Application.Auditing;
+using Booker.Application.Preferences;
+using Booker.Application.Tenancy;
+using Booker.Domain.Identity;
+using Booker.Infrastructure.Data;
+using Booker.Infrastructure.DataProtection;
+using Booker.Infrastructure.Email;
+using Booker.Infrastructure.Identity;
+using Booker.Infrastructure.Repositories;
+using Microsoft.AspNetCore.DataProtection.KeyManagement;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
+
+namespace Booker.Infrastructure;
+
+public static class DependencyInjection
+{
+    public static IServiceCollection AddBookerInfrastructure(this IServiceCollection services, IConfiguration configuration)
+    {
+        services.AddOptions<DatabaseOptions>()
+            .Bind(configuration.GetSection(DatabaseOptions.SectionName))
+            .Configure(o =>
+            {
+                var connectionString = configuration.GetConnectionString("Booker");
+                if (!string.IsNullOrWhiteSpace(connectionString))
+                {
+                    o.ConnectionString = connectionString;
+                }
+            })
+            .Validate(o => !string.IsNullOrWhiteSpace(o.ConnectionString), "ConnectionStrings:Booker is required.")
+            .ValidateOnStart();
+
+        services.AddScoped<SqlSession>();
+        services.AddScoped<IUnitOfWork>(sp => sp.GetRequiredService<SqlSession>());
+        services.AddScoped<IDatabaseExecutor, SqlDatabaseExecutor>();
+
+        services.AddScoped<ITenantRepository, TenantRepository>();
+        services.AddScoped<ITenantMembershipRepository, TenantMembershipRepository>();
+        services.AddScoped<IUserPreferenceRepository, UserPreferenceRepository>();
+        services.AddScoped<IAuditLogWriter, AuditLogWriter>();
+
+        services.AddScoped<IUserStore<BookerUser>, BookerUserStore>();
+        services.AddScoped<IRoleStore<BookerRole>, BookerRoleStore>();
+
+        services.AddSingleton<DevelopmentMailbox>();
+        services.AddSingleton<IEmailSender, DevelopmentEmailSender>();
+
+        // Data protection key ring in SQL Server (ADR-009).
+        services.AddSingleton<SqlXmlRepository>();
+        services.AddSingleton<IConfigureOptions<KeyManagementOptions>>(sp =>
+            new ConfigureOptions<KeyManagementOptions>(o => o.XmlRepository = sp.GetRequiredService<SqlXmlRepository>()));
+
+        return services;
+    }
+}

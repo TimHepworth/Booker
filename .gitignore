@@ -1,0 +1,18 @@
+# Build output
+bin/
+obj/
+*.dacpac
+TestResults/
+playwright-report/
+
+# IDE
+.vs/
+*.user
+*.suo
+.idea/
+
+# Local secrets and settings (never commit secrets)
+appsettings.*.local.json
+*.pfx
+.env
+secrets.json

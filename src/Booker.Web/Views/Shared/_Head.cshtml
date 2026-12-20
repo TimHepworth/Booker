@@ -1,0 +1,13 @@
+@using Microsoft.AspNetCore.Antiforgery
+@inject IAntiforgery Antiforgery
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="request-verification-token" content="@Antiforgery.GetAndStoreTokens(Context).RequestToken" />
+<meta name="kb-culture" content="@System.Globalization.CultureInfo.CurrentUICulture.Name" />
+<meta name="kb-authenticated" content="@(User.Identity?.IsAuthenticated == true ? "true" : "false")" />
+<title>@(ViewData["Title"] is string title ? title + " · KeyBooker" : "KeyBooker")</title>
+<partial name="_ThemeHead" />
+<link rel="stylesheet" href="~/lib/bootstrap/css/bootstrap.min.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/lib/bootstrap-icons/font/bootstrap-icons.min.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/tokens.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
