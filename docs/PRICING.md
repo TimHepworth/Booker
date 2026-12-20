@@ -1,0 +1,157 @@
+# Booker Pricing, Plans and Entitlements
+
+| | |
+|---|---|
+| Document status | Phase 0 design, awaiting review. Implemented in Phases 9–10 |
+| Related | [ARCHITECTURE.md](ARCHITECTURE.md) §9–10, [DATABASE.md](DATABASE.md) §4.9, [SMS.md](SMS.md) |
+
+All prices in this document are the specification's **proposed launch prices**. They are seed
+data in `KB_SubscriptionPlanPrices` and Stripe, never constants in code. EUR prices must be set
+explicitly in Stripe; Booker never converts currencies or invents exchange rates (spec §21).
+
+---
+
+## 1. Plans
+
+| Plan code | Monthly (GBP) | Annual (GBP) | Public | Notes |
+|---|---|---|---|---|
+| `Free` | £0 | £0 | yes | Default for every new tenant, no card required |
+| `Standard` | £5.99 | £59.99 | yes | Highlighted as recommended |
+| `Professional` | £12.99 | £129.99 | yes | |
+
+EUR prices: to be decided by Tim and created in Stripe; rows are added with `CurrencyCode = EUR`.
+Until then, EUR tenants see GBP prices only if Tim decides that is acceptable (open question P1).
+
+Existing subscribers keep their price when list prices change: old `StripePriceId` rows are
+marked `IsLegacy = 1, IsActive = 0` and remain valid for existing subscriptions.
+
+---
+
+## 2. Features and seed values
+
+| FeatureKey | Type | Free | Standard | Professional |
+|---|---|---|---|---|
+| `MaximumStaff` | Limit | 1 | 5 | unlimited* |
+| `MaximumLocations` | Limit | 1 | 1 | unlimited* |
+| `MonthlyAppointments` | Limit | 50 | unlimited* | unlimited* |
+| `MaximumBookableResources` | Limit | 1 (see §3) | unlimited* | unlimited* |
+| `AllDiaryViews` (month, agenda, resource columns beyond 1) | Boolean | no (day/week) | yes | yes |
+| `PublicOnlineBooking` | Boolean | yes | yes | yes |
+| `AllIndustryTemplates` | Boolean | yes | yes | yes |
+| `PrepaidSmsReminders` | Boolean | yes | yes | yes |
+| `EmailReminders` (automated) | Boolean | no | yes | yes |
+| `RecurringAppointments` | Boolean | no | yes | yes |
+| `GroupBookings` | Boolean | no | yes | yes |
+| `ResourceScheduling` | Boolean | no (see §3) | yes | yes |
+| `StripeCustomerPayments` | Boolean | no | yes | yes |
+| `Deposits` | Boolean | no | yes | yes |
+| `WaitingLists` | Boolean | no | yes | yes |
+| `SessionPackages` | Boolean | no | yes | yes |
+| `StandardReports` | Boolean | no (basic dashboard) | yes | yes |
+| `AdvancedReports` | Boolean | no | no | yes |
+| `AdvancedPermissions` | Boolean | no | no | yes |
+| `CustomBranding` | Boolean | no | no | yes |
+| `AdvancedResourceManagement` | Boolean | no | no | yes |
+| `ApiAccess` | Boolean | no | no | yes |
+| `PrioritySupport` | Boolean | no | no | yes |
+
+\* Unlimited is stored as `NULL` and is subject to fair use. Fair-use thresholds are monitored
+(admin report), not enforced automatically.
+
+Customers are unlimited on every plan, subject to fair use. English/French and all themes are
+not entitlements; they are always available.
+
+Plan names never appear in application logic. Code asks "is `RecurringAppointments` enabled?"
+or "what is the `MaximumStaff` limit?".
+
+---
+
+## 3. Open question P2 (Q2 in ARCHITECTURE): Free plan and resource-based industries
+
+The specification gives Free "All industry templates" but puts "Resource scheduling" in
+Standard. Taken literally, a single-room studio, a rehearsal room or a one-bay garage could
+choose its template on Free but not take a booking.
+
+**Proposed rule (needs Tim's confirmation):** the Free plan may use **one bookable resource as
+the diary column**, mirroring its one staff member (`MaximumBookableResources = 1`).
+`ResourceScheduling` (Standard) unlocks multiple resources and bookings that need staff **and**
+resources together. This keeps every template genuinely usable on Free, and keeps the upgrade
+path clear.
+
+---
+
+## 4. Monthly appointment usage accounting
+
+Rules (spec §22):
+
+1. **Period**: calendar month in the tenant's time zone. `PeriodStartLocalDate` = the first day
+   of the month.
+2. **What counts**: each new appointment record created in the period, whatever its date. One
+   group session counts once; attendees added to it do not count.
+3. **Edits, reschedules, resizes and status changes** never count.
+4. **Cancelling or deleting does not refund usage.** Otherwise create-and-cancel would bypass
+   the limit.
+5. **Temporary payment reservations** count only when confirmed. A reservation that expires
+   does not count (the quota row is consumed inside `KB_SP_Appointment_ConfirmReservation`).
+6. **Recurring occurrences**: each materialised occurrence counts as one appointment in the
+   month it is materialised. Recurrence is not available on Free (the only plan with a
+   monthly limit), so in practice this only matters after a downgrade: then existing future
+   occurrences remain, and the horizon extension job stops materialising new occurrences once
+   the limit is reached, recording a visible warning.
+7. **Atomicity**: `KB_SP_SubscriptionUsage_Consume` locks the tenant's counter row with
+   `UPDLOCK, HOLDLOCK` inside the booking transaction. If the booking fails or rolls back, the
+   usage is not consumed.
+8. Businesses see current usage (for example "37 of 50 appointments this month") on the
+   dashboard and billing page.
+
+---
+
+## 5. Upgrades, downgrades and failures
+
+* **Upgrade**: Stripe Checkout (new subscription) or Customer Portal (existing). Entitlements
+  change only when the verified webhook updates `KB_TenantSubscriptions`.
+* **Downgrade**: takes effect at period end (Stripe schedule). Data is never deleted. If a
+  limit is exceeded, for example 4 staff on Free:
+  * all existing records remain visible and editable;
+  * operations that increase usage are blocked (adding staff, enabling a 2nd location);
+  * the owner picks which staff remain **bookable** within the limit; others stay in history
+    and reports but can't take new bookings;
+  * disabled capabilities (for example recurrence) keep existing data; new use is blocked;
+  * a remediation banner explains what to do and links to upgrade.
+* **Failed payment**: subscription becomes `PastDue`, then `GracePeriod` (default 14 days,
+  configurable) with full access and warnings. After grace, the tenant falls back to Free
+  entitlements (not suspension), with the same data-preservation rules.
+* **Cancellation**: at period end, back to Free. Nothing is deleted.
+
+---
+
+## 6. Pricing page
+
+* Three cards from `KB_SP_SubscriptionPlan_ListPublic` (prices, currency, interval).
+* Monthly/annual toggle; annual shows the effective monthly price and saving, calculated from
+  configured prices.
+* Standard is highlighted because its plan row has `IsRecommended = 1`.
+* Feature comparison table generated from `KB_SubscriptionPlanFeatures` and translated feature
+  names.
+* States clearly: no booking commissions, SMS credits bought separately on every plan, Stripe
+  processing fees apply to customer payments.
+* No claims of being the cheapest unless competitor pricing is verified.
+
+---
+
+## 7. SMS credit packages (summary)
+
+Defined in [SMS.md](SMS.md) §2. Proposed GBP prices: 50 for £3.00, 100 for £5.50, 250 for
+£12.50, 500 for £22.50, 1000 for £40.00, 2500 for £87.50. They must be validated against actual
+provider costs before launch.
+
+---
+
+## 8. Open pricing questions
+
+| # | Question | Proposed default |
+|---|---|---|
+| P1 | EUR plan and SMS package prices | Tim to set explicit EUR prices in Stripe before French launch |
+| P2 | Free plan and resources (§3) | One bookable resource on Free |
+| P3 | Grace period length after failed payment | 14 days |
+| P4 | Annual plan refunds on downgrade | Downgrade at period end, no proration refunds |

@@ -1,0 +1,252 @@
+# Booker Architectural Decisions
+
+Each decision records the decision, reason, alternatives considered and consequences (spec
+§44). Status: **Accepted** (decided in Phase 0, subject to Tim's review), **Proposed** (needs
+Tim's confirmation), **Superseded**.
+
+---
+
+### ADR-001: Target .NET 10 LTS
+
+* **Status:** Accepted
+* **Decision:** All projects target `net10.0`.
+* **Reason:** The spec requires the current supported LTS. As of 20 Dec 2026 .NET 10 is the LTS
+  (supported to Nov 2028); .NET 11 is STS; .NET 8 and 9 reached end of support in Nov 2026.
+  Visual Studio 2026 supports .NET 10.
+* **Alternatives:** .NET 11 (STS, newer but shorter support).
+* **Consequences:** Upgrade to .NET 12 LTS when released (expected Nov 2027).
+
+### ADR-002: Four-project clean layering with ports in Application
+
+* **Status:** Accepted
+* **Decision:** Web → Application → Domain; Infrastructure implements Application ports; Web is
+  the composition root.
+* **Reason:** Spec §5 structure and dependency rules; keeps SqlClient, Stripe and Twilio out of
+  business code and makes architecture tests straightforward.
+* **Alternatives:** Feature-sliced single project (less enforceable); more projects per module
+  (unnecessary for this size).
+* **Consequences:** Modules are namespaces, enforced by architecture tests rather than project
+  boundaries.
+
+### ADR-003: Modules isolated by namespace and events
+
+* **Status:** Accepted
+* **Decision:** Booking, Configuration, Entitlements, Billing, Payments, Sms, Notifications,
+  Tenancy, Management are separate namespaces. Booking exposes `IBookingCommandGuard` and
+  outbox events; other modules plug in without the engine knowing them.
+* **Reason:** Spec §47 separation; spec requirement 5 (entitlements and SMS independent of the
+  engine).
+* **Alternatives:** Direct calls from booking to entitlements and SMS (simple but couples them).
+* **Consequences:** Slight indirection; guard ordering must be documented.
+
+### ADR-004: SQL Server 2022+ (compat 160) as the minimum
+
+* **Status:** Accepted
+* **Decision:** Target compatibility level 160; support SQL Server 2022, 2025 and Azure SQL.
+* **Reason:** `OPENJSON`, `GREATEST/LEAST`, `DATETRUNC`, and good parameter-sensitive plan
+  handling; matches current Docker images for tests.
+* **Alternatives:** 2019 (older features), 2025-only (narrows hosting).
+* **Consequences:** Avoid 2025-only features (native JSON type, vector) unless the minimum moves.
+
+### ADR-005: SDK-style SQL project and dacpac deployment
+
+* **Status:** Accepted
+* **Decision:** `/database/Booker.Database.sqlproj` with Microsoft.Build.Sql; deploy with
+  SqlPackage; data migrations in `/database/migrations` journalled in `KB_SchemaVersions`.
+* **Reason:** Build-time validation of every procedure against the schema is the best defence
+  for a stored-procedure-only system; repeatable, auditable deployments; works in VS 2026 and
+  CI.
+* **Alternatives:** DbUp-style ordered migration scripts (simple, but no compile-time checks;
+  procedures must be re-run manually); EF migrations (forbidden).
+* **Consequences:** Developers write CREATE scripts per object (state-based) and occasional
+  migration scripts for data motion. Publish profiles must block data loss.
+
+### ADR-006: Bespoke ADO.NET executor, no Dapper
+
+* **Status:** Accepted
+* **Decision:** One `IDatabaseExecutor` with explicit parameter builder and explicit row
+  mapping. No micro-ORM.
+* **Reason:** Spec §7 asks for one reusable ADO.NET component. A `StoredProcedure` type with no
+  text overload makes inline SQL impossible by construction. Dapper accepts arbitrary SQL
+  strings and maps by reflection.
+* **Alternatives:** Dapper with `CommandType.StoredProcedure` (less code, weaker guarantees).
+* **Consequences:** Slightly more mapping code per repository; mapping is fast and explicit.
+
+### ADR-007: Tenant isolation via parameters, composite FKs and tests; RLS deferred
+
+* **Status:** Accepted
+* **Decision:** `@TenantId` on every tenant procedure from server-side context; composite
+  `(TenantId, Id)` FKs; cross-tenant tests. SQL Server Row-Level Security not used initially.
+* **Reason:** Meets spec §9 with database-enforced relationships. RLS needs session context set
+  on every connection (extra round trip or pooling care) and complicates admin procedures.
+* **Alternatives:** RLS with `SESSION_CONTEXT`; database per tenant (costly, against spec).
+* **Consequences:** Procedure discipline is essential; architecture/integration tests check it.
+  RLS can be added in Phase 15 as defence in depth.
+
+### ADR-008: ASP.NET Core Identity core with custom ADO.NET stores
+
+* **Status:** Accepted
+* **Decision:** `AddIdentityCore` + custom user and role stores over `KB_SP_` procedures; own
+  Razor account views; platform roles only in Identity, tenant roles in membership.
+* **Reason:** Spec §8; tenant roles are per membership, which Identity roles don't model.
+* **Alternatives:** EF stores (forbidden); tenant roles as Identity roles with tenant-prefixed
+  names (fragile).
+* **Consequences:** Must implement and test every store interface used, including concurrency
+  stamps.
+
+### ADR-009: Data protection keys in SQL Server
+
+* **Status:** Accepted
+* **Decision:** Custom `IXmlRepository` storing keys through `KB_SP_DataProtectionKey_*`.
+* **Reason:** Cookies and tokens must survive restarts and scale-out without file shares.
+* **Alternatives:** File system, Azure Blob + Key Vault.
+* **Consequences:** Keys should be encrypted at rest (certificate or DPAPI-NG) in hosted
+  environments; decided in Phase 15 with hosting.
+
+### ADR-010: EXECUTE-only application role, no dynamic SQL in procedures
+
+* **Status:** Accepted
+* **Decision:** App login in `kb_app_executor` with EXECUTE grants on listed procedures only;
+  procedures never use dynamic SQL.
+* **Reason:** Spec §7 database security; ownership chaining requires no dynamic SQL.
+* **Alternatives:** `db_datareader/writer` (too broad).
+* **Consequences:** Search procedures use optional-parameter patterns with `OPTION (RECOMPILE)`.
+
+### ADR-011: Capacity-owner row locking and denormalised allocation intervals
+
+* **Status:** Accepted
+* **Decision:** Booking procedures lock the staff/resource rows involved (`UPDLOCK`, ascending
+  id order), check overlaps in allocation tables that store the blocked interval (including
+  buffers), and insert in the same transaction.
+* **Reason:** Correct under concurrency (spec §15), narrow locks (only contested staff or
+  resources serialise), fast index seeks.
+* **Alternatives:** SERIALIZABLE range locks on appointments (deadlock-prone and broad);
+  `sp_getapplock` per staff (works but locks are invisible to the schema); optimistic tokens
+  alone (forbidden by spec).
+* **Consequences:** `BlockStartUtc/BlockEndUtc` duplicate derivable data on purpose; procedures
+  maintain them on every change. Max allocation length bound keeps overlap queries seekable.
+
+### ADR-012: BIGINT internal keys with PublicId GUIDs
+
+* **Status:** Accepted
+* **Decision:** Internal surrogate keys are `BIGINT IDENTITY`; exposed entities also get a
+  sequential `UNIQUEIDENTIFIER PublicId`.
+* **Reason:** Narrow, fast clustered keys; non-enumerable identifiers in URLs and public pages.
+* **Alternatives:** GUID primary keys (wider indexes); ints everywhere (enumerable).
+* **Consequences:** Repositories resolve `PublicId → Id` within the tenant.
+
+### ADR-013: `KB_TT_` prefix for table types
+
+* **Status:** Accepted
+* **Decision:** User-defined table types are named `KB_TT_<Name>`.
+* **Reason:** The spec defines prefixes for tables, procedures and functions only; a distinct
+  prefix keeps naming tests simple and avoids confusion with tables.
+* **Consequences:** Naming architecture test includes this rule.
+
+### ADR-014: Generic requirement model with offsets
+
+* **Status:** Accepted
+* **Decision:** Services declare requirements (staff/resource, quantity, offset, duration);
+  allocations hold each requirement's own interval.
+* **Reason:** Covers all five diary behaviours and cases like colour processing gaps,
+  technician + bay, instructor + studio + participants, without industry logic.
+* **Alternatives:** Fixed columns on appointments (StaffId, ResourceId) – cannot express
+  hybrids.
+* **Consequences:** Slightly more complex availability maths, fully unit-tested.
+
+### ADR-015: Group bookings as appointments with capacity and attendees
+
+* **Status:** Accepted
+* **Decision:** One appointment table for one-to-one and group sessions; customers always
+  attach as attendees.
+* **Reason:** One engine, one diary, one set of procedures.
+* **Consequences:** "Customer" on a one-to-one appointment is the primary attendee.
+
+### ADR-016: Stripe.net with pinned API version; refetch on webhook
+
+* **Status:** Accepted
+* **Decision:** Use Stripe.net (its pinned API version); webhook inbox with unique event id;
+  re-fetch objects before applying state.
+* **Reason:** Idempotency and out-of-order tolerance (spec §23).
+* **Consequences:** Extra API call per relevant event; acceptable volume.
+
+### ADR-017: Direct charges on connected accounts, zero platform fee by default
+
+* **Status:** Proposed (account configuration confirmed in Phase 10)
+* **Decision:** Customer payments are direct charges on the business's connected account;
+  `ApplicationFeeBasisPoints` defaults to 0.
+* **Reason:** Spec §24 prefers the business as merchant; keeps SaaS revenue separate.
+* **Alternatives:** Destination charges (platform is merchant of record).
+* **Consequences:** Refunds and disputes are the business's responsibility; Connect onboarding
+  is required before payments.
+
+### ADR-018: Append-only SMS ledger with cached wallet balances
+
+* **Status:** Accepted
+* **Decision:** Ledger entries are immutable; wallet row caches balances; both updated in one
+  locked transaction with idempotency keys.
+* **Reason:** Spec §26 atomicity, auditability, no negatives.
+* **Consequences:** Nightly reconciliation verifies cache = ledger.
+
+### ADR-019: SQL-backed job queue and outbox, workers hosted in the web app
+
+* **Status:** Accepted
+* **Decision:** `KB_JobQueue`, `KB_OutboxEvents`, `KB_NotificationQueue` with lease-based
+  dequeue procedures; `BackgroundService` workers in `Booker.Web`.
+* **Reason:** Spec §30 forbids inline SQL from job libraries; one deployable is cheapest.
+* **Alternatives:** Hangfire/Quartz (own SQL); Azure Service Bus (extra cost/infrastructure).
+* **Consequences:** Workers can move to a separate host later; polling uses adaptive backoff.
+
+### ADR-020: Bespoke diary component instead of a calendar library
+
+* **Status:** Proposed
+* **Decision:** Build the diary as Booker's own ES module set on Bootstrap and jQuery.
+* **Reason:** Staff/resource column views in the leading library (FullCalendar) are in the
+  commercial Premium tier; the diary must follow template configuration, terminology, tokens
+  and accessibility rules closely; the spec discourages heavy dependencies.
+* **Alternatives:** FullCalendar Premium (faster to build, annual licence cost, less control);
+  other libraries (similar trade-offs).
+* **Consequences:** Phase 5 is the largest UI phase. Tim may prefer to buy a licence; this is a
+  cost/effort trade-off for him to confirm.
+
+### ADR-021: Architecture tests with ArchUnitNET plus Roslyn scanning
+
+* **Status:** Accepted
+* **Decision:** ArchUnitNET for dependency rules; a Roslyn-based test scans runtime projects for
+  SQL in string literals and forbidden APIs (`CommandType.Text`, `CommandText` assignments
+  outside the executor, `AddWithValue`, EF Core packages).
+* **Reason:** Spec §40 architecture tests need both type-level and source-level checks.
+* **Consequences:** Small maintenance cost for the SQL keyword patterns.
+
+### ADR-022: SQL allowed in test projects only
+
+* **Status:** Accepted
+* **Decision:** Test projects may contain SQL for setup and assertions; runtime projects may
+  not.
+* **Reason:** Spec forbids inline SQL in **runtime** code; tests need to inspect state
+  directly.
+* **Consequences:** Architecture tests scan only `src/`.
+
+### ADR-023: Time-zone logic in C#, UTC in SQL
+
+* **Status:** Accepted
+* **Decision:** Store instants in UTC and local rules with IANA ids; all conversions in C#.
+* **Reason:** SQL Server `AT TIME ZONE` uses Windows ids and is slow in set-based checks; .NET 10
+  handles IANA ids and DST cleanly.
+* **Consequences:** `KB_FN_` working-time functions operate on pre-resolved data only.
+
+### ADR-024: Palette keys instead of raw colours
+
+* **Status:** Accepted
+* **Decision:** Staff, service, status and template colours are palette keys with light and
+  dark variants.
+* **Reason:** Spec §19 (no scattered hard-coded colours, readable contrast in both themes).
+* **Consequences:** Businesses choose from a curated palette, not arbitrary hex.
+
+### ADR-025: Templates stored relationally, JSON for import/export
+
+* **Status:** Accepted
+* **Decision:** Template JSON is validated and shredded into tables; source JSON kept for
+  export/audit only; capability parameters are schema-validated JSON per capability.
+* **Reason:** Spec §13 (SQL storage, JSON for import/export, no fragile property bags).
+* **Consequences:** Import/export procedures must stay in sync with the schema version.
