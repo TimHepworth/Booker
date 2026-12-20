@@ -1,0 +1,560 @@
+# Booker Database Design
+
+| | |
+|---|---|
+| Document status | Phase 0 deliverable, awaiting review |
+| Database | `Booker` on Microsoft SQL Server 2022+ (compatibility level 160) |
+| Related | [ARCHITECTURE.md](ARCHITECTURE.md) §5, [TEMPLATE_SCHEMA.md](TEMPLATE_SCHEMA.md), [SMS.md](SMS.md), [PRICING.md](PRICING.md) |
+
+This document defines the database conventions, the logical schema, the stored-procedure
+catalogue and the database security and deployment model. Column lists show the important
+columns; audit columns (section 2.5) are implied on every mutable table. Exact DDL is written in
+the phase that introduces each table (see [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md)).
+
+---
+
+## 1. Non-negotiable rules
+
+1. All runtime database access is through stored procedures named `dbo.KB_SP_<Entity>_<Action>`.
+2. No SQL text in runtime C#. The executor only accepts `StoredProcedure` values (ARCHITECTURE §5.1).
+3. Tables are prefixed `KB_`, procedures `KB_SP_`, scalar and table-valued functions `KB_FN_`.
+4. No industry-specific objects. `KB_SP_Appointment_Create` serves every industry.
+   Names such as `KB_SP_Hairdresser_*` are forbidden and checked by architecture tests.
+5. Data-changing operations are procedures, never functions.
+6. **No dynamic SQL** inside procedures (`sp_executesql`, `EXEC(@sql)`). It breaks ownership
+   chaining and the permission model (ADR-010). Optional filters use
+   `(@Param IS NULL OR Column = @Param)` with `OPTION (RECOMPILE)` where plans would otherwise
+   suffer.
+7. Every database change is a version-controlled script in `/database`, built by the SQL
+   project and deployed by SqlPackage under the deployment identity.
+
+---
+
+## 2. Conventions
+
+### 2.1 Object naming
+
+| Object | Pattern | Example |
+|---|---|---|
+| Table | `KB_<PluralNoun>` | `KB_Appointments` |
+| Stored procedure | `KB_SP_<Entity>_<Action>` | `KB_SP_Appointment_Create` |
+| Function | `KB_FN_<Name>` | `KB_FN_IntervalsOverlap` |
+| Table type | `KB_TT_<Name>` | `KB_TT_IdList`, `KB_TT_AllocationRequest` (ADR-013) |
+| Primary key | `PK_<Table>` | `PK_KB_Appointments` |
+| Foreign key | `FK_<Table>_<RefTable>[_<Role>]` | `FK_KB_AppointmentStaff_KB_Staff` |
+| Unique | `UQ_<Table>_<Columns>` | `UQ_KB_Tenants_Slug` |
+| Check | `CK_<Table>_<Rule>` | `CK_KB_SmsWallets_AvailableNonNegative` |
+| Default | `DF_<Table>_<Column>` | `DF_KB_Appointments_CreatedUtc` |
+| Index | `IX_<Table>_<Columns>` | `IX_KB_AppointmentStaff_Tenant_Staff_Block` |
+| Database role | `kb_<purpose>` | `kb_app_executor` |
+
+Entity names in procedures are singular PascalCase (`Customer`, `AppointmentAttendee`,
+`SmsWallet`). Standard actions: `Get`, `GetByPublicId`, `List`, `Search`, `Create`, `Update`,
+`Delete`, `Archive`, plus domain verbs (`Cancel`, `Reschedule`, `Reserve`, `Consume`,
+`Release`, `Publish`, `Import`).
+
+### 2.2 Keys
+
+* Surrogate keys: `<Entity>Id BIGINT IDENTITY` (reference tables use `INT` or `SMALLINT`).
+  `TenantId` is `INT`.
+* Entities exposed in URLs or JSON also have `PublicId UNIQUEIDENTIFIER NOT NULL
+  DEFAULT NEWSEQUENTIALID()` with a unique index. Internal ids are never accepted from the
+  browser without a tenant-scoped lookup, and public pages only see `PublicId`s (ADR-012).
+* **Tenant-aware composite keys** (spec §9): every tenant-owned table has
+  `UNIQUE (TenantId, <Entity>Id)`, and child tables reference parents with **composite foreign
+  keys** `(TenantId, ParentId) → Parent(TenantId, ParentId)`. A row in tenant A cannot reference
+  a row in tenant B, whatever the application does.
+
+```sql
+-- illustrative
+CREATE TABLE dbo.KB_AppointmentStaff (
+    TenantId          INT       NOT NULL,
+    AppointmentStaffId BIGINT   IDENTITY NOT NULL,
+    AppointmentId     BIGINT    NOT NULL,
+    StaffId           BIGINT    NOT NULL,
+    BlockStartUtc     DATETIME2(0) NOT NULL,
+    BlockEndUtc       DATETIME2(0) NOT NULL,
+    IsActive          BIT       NOT NULL,
+    HoldExpiresUtc    DATETIME2(0) NULL,
+    CONSTRAINT PK_KB_AppointmentStaff PRIMARY KEY (AppointmentStaffId),
+    CONSTRAINT FK_KB_AppointmentStaff_KB_Appointments
+        FOREIGN KEY (TenantId, AppointmentId) REFERENCES dbo.KB_Appointments (TenantId, AppointmentId),
+    CONSTRAINT FK_KB_AppointmentStaff_KB_Staff
+        FOREIGN KEY (TenantId, StaffId) REFERENCES dbo.KB_Staff (TenantId, StaffId),
+    CONSTRAINT CK_KB_AppointmentStaff_Interval CHECK (BlockEndUtc > BlockStartUtc)
+);
+```
+
+### 2.3 Data types
+
+| Kind | Type |
+|---|---|
+| Instants | `DATETIME2(0)` UTC, column suffix `Utc` |
+| Local wall-clock time | `TIME(0)`, plus an IANA zone id on the owning row |
+| Local dates | `DATE` |
+| Time-zone id | `VARCHAR(64)` (IANA, e.g. `Europe/London`) |
+| Money | `DECIMAL(19,4)` amount + `CHAR(3)` ISO 4217 currency in an adjacent column |
+| Stripe minor units | `BIGINT` where Stripe semantics are stored verbatim |
+| Culture | `VARCHAR(10)` (e.g. `en-GB`, `fr-FR`) |
+| Text | `NVARCHAR(n)` with explicit lengths; `NVARCHAR(MAX)` only for templates/notes |
+| Codes (stable identifiers) | `VARCHAR(64)`, `[A-Za-z0-9.]+`, case-sensitive by convention |
+| Concurrency token | `RowVersion ROWVERSION` on editable aggregates |
+| Durations | `INT` minutes, suffix `Minutes` |
+| Credits | `INT` |
+
+### 2.4 Stored procedure template
+
+```sql
+CREATE OR ALTER PROCEDURE dbo.KB_SP_Customer_Update
+    @TenantId          INT,
+    @ActorUserId       BIGINT,
+    @CustomerId        BIGINT,
+    @ExpectedRowVersion BINARY(8),
+    @DisplayName       NVARCHAR(200),
+    -- ...
+AS
+/*  Purpose : Update a customer's core details.
+    Tenancy : Tenant-scoped. Raises 50404 if the customer is not in @TenantId.
+    Errors  : 50404 NotFound, 50409 ConcurrencyConflict
+    Result  : One row: CustomerId, RowVersion
+*/
+BEGIN
+    SET NOCOUNT ON;
+    SET XACT_ABORT ON;
+
+    BEGIN TRY
+        BEGIN TRAN;
+
+        UPDATE dbo.KB_Customers
+           SET DisplayName = @DisplayName, ModifiedUtc = SYSUTCDATETIME(), ModifiedByUserId = @ActorUserId
+         WHERE TenantId = @TenantId AND CustomerId = @CustomerId AND RowVersion = @ExpectedRowVersion;
+
+        IF @@ROWCOUNT = 0
+        BEGIN
+            IF NOT EXISTS (SELECT 1 FROM dbo.KB_Customers WHERE TenantId = @TenantId AND CustomerId = @CustomerId)
+                THROW 50404, N'Customer not found.', 1;
+            THROW 50409, N'Customer was modified by another user.', 1;
+        END
+
+        SELECT CustomerId, RowVersion FROM dbo.KB_Customers
+         WHERE TenantId = @TenantId AND CustomerId = @CustomerId;
+
+        COMMIT;
+    END TRY
+    BEGIN CATCH
+        IF @@TRANCOUNT > 0 ROLLBACK;
+        THROW;
+    END CATCH
+END
+```
+
+Rules:
+
+* `SET NOCOUNT ON; SET XACT_ABORT ON;` always. `TRY/CATCH` with `THROW` (never `RAISERROR`
+  without rethrow, never swallowed).
+* Tenant-scoped procedures take `@TenantId INT` first and `@ActorUserId BIGINT` second (NULL
+  only for system jobs and public bookings, where `@ActorKind` records the source).
+* No `SELECT *`. Explicit column lists in a stable order; C# maps by name.
+* List procedures take `@PageNumber`, `@PageSize` (capped at 200 inside the procedure) and
+  return `TotalCount` as a second result set or column.
+* Updates of editable aggregates require `@ExpectedRowVersion`.
+* Default isolation is `READ COMMITTED` with `READ_COMMITTED_SNAPSHOT ON` at database level, so
+  reads don't block writers. Writers that protect capacity or balances take explicit
+  `UPDLOCK` / `HOLDLOCK` hints as documented per procedure.
+* Each procedure has a header comment (purpose, tenancy, errors, result shape).
+
+### 2.5 Standard columns
+
+| Column | On | Notes |
+|---|---|---|
+| `TenantId` | Every tenant-owned table | Leading column of most indexes |
+| `CreatedUtc`, `CreatedByUserId` | Mutable tables | Default `SYSUTCDATETIME()` |
+| `ModifiedUtc`, `ModifiedByUserId` | Mutable tables | Set by procedures |
+| `RowVersion` | Editable aggregates | Optimistic concurrency |
+| `IsArchived` / `ArchivedUtc` | Business records | Soft archive; history is preserved |
+
+Hard deletes are limited to drafts, join rows and privacy-deletion workflows (which anonymise
+rather than delete when financial or audit records depend on the row).
+
+---
+
+## 3. Tenant isolation in the database
+
+1. Every tenant-owned table carries `TenantId` and `UNIQUE (TenantId, Id)`.
+2. Every relationship between tenant-owned tables is a composite FK including `TenantId`.
+3. Every tenant-scoped procedure filters by `@TenantId` on every table access, including
+   joins and existence checks.
+4. Procedures validate that every id parameter belongs to `@TenantId` before writing, and raise
+   `50403` (or `50404` where existence must not be revealed).
+5. Table-valued parameters are always joined back to tenant tables with `TenantId = @TenantId`.
+6. Indexes lead with `TenantId` so tenant filters are cheap.
+7. Platform-level tables (plans, capabilities, categories, published templates, SMS packages)
+   have no `TenantId` and are read through dedicated procedures. Only `KB_SP_Admin_*`
+   procedures, used by platform administrators, write to them.
+8. The integration suite contains cross-tenant attack tests for each aggregate (spec §9).
+
+Row-Level Security is deferred as an optional additional layer (ADR-007).
+
+---
+
+## 4. Logical schema
+
+The specification's §31 list was used as the starting point and refined. Changes are listed in
+section 4.12.
+
+### 4.1 Tenancy, identity and security
+
+| Table | Key columns | Notes |
+|---|---|---|
+| `KB_Tenants` | TenantId, PublicId, Slug (unique), LegalName, DisplayName, BusinessCategoryId, IndustryId, TemplateVersionId, TimeZoneId, DefaultCulture, CurrencyCode, Status, OnboardingStep, CreatedUtc | `Slug` used by `/book/{slug}` |
+| `KB_TenantSettings` | TenantId, SettingKey, ValueType, ValueText/ValueInt/ValueBit/ValueDecimal | Typed key/value for non-template settings (booking notice, branding, privacy text). Keys are registered in `KB_SettingDefinitions` |
+| `KB_SettingDefinitions` | SettingKey, ValueType, DefaultValue, Validation | Platform catalogue of allowed tenant settings |
+| `KB_Users` | UserId, PublicId, UserName, NormalizedUserName (unique), Email, NormalizedEmail (unique), EmailConfirmed, PasswordHash, SecurityStamp, ConcurrencyStamp, PhoneNumber, PhoneNumberConfirmed, TwoFactorEnabled, LockoutEndUtc, LockoutEnabled, AccessFailedCount, AuthenticatorKey (encrypted), DisplayName | Identity user (platform-wide) |
+| `KB_UserClaims` | UserClaimId, UserId, ClaimType, ClaimValue | Identity |
+| `KB_UserLogins` | LoginProvider, ProviderKey, UserId, ProviderDisplayName | External logins (disabled initially) |
+| `KB_UserTokens` | UserId, LoginProvider, Name, Value | Includes 2FA recovery codes |
+| `KB_PlatformRoles` | RoleId, Name, NormalizedName, ConcurrencyStamp | `PlatformAdministrator` |
+| `KB_UserPlatformRoles` | UserId, RoleId | |
+| `KB_PlatformRoleClaims` | RoleClaimId, RoleId, ClaimType, ClaimValue | |
+| `KB_Roles` | RoleId, Code | Tenant roles: BusinessOwner, BusinessManager, Receptionist, StaffMember, ReadOnly |
+| `KB_Permissions` | PermissionId, Code, Area | e.g. `Appointments.Manage` |
+| `KB_RolePermissions` | RoleId, PermissionId, TenantId NULL | NULL = platform default; tenant rows = customised (Advanced permissions) |
+| `KB_TenantUsers` | TenantId, TenantUserId, UserId, RoleId, StaffId NULL, Status, InvitedUtc, JoinedUtc | A user may belong to many tenants. `StaffId` links a login to a staff diary |
+| `KB_TenantInvitations` | TenantId, InvitationId, Email, RoleId, TokenHash, ExpiresUtc, AcceptedUtc | |
+| `KB_UserPreferences` | UserId, PreferredCulture, PreferredTheme, LastTenantId | Spec §19, §20 |
+| `KB_DataProtectionKeys` | KeyId, FriendlyName, Xml, CreatedUtc | ASP.NET Core data protection key ring |
+| `KB_AuditLogs` | AuditLogId, TenantId NULL, ActorUserId, ActorKind, Action, EntityType, EntityId, DetailsJson, IpHash, CreatedUtc | Append-only |
+
+### 4.2 Configuration and templates
+
+See [TEMPLATE_SCHEMA.md](TEMPLATE_SCHEMA.md) for semantics.
+
+| Table | Key columns | Notes |
+|---|---|---|
+| `KB_BusinessCategories` | BusinessCategoryId, Code, SortOrder, IsActive | The 12 categories |
+| `KB_Industries` | IndustryId, Code, BusinessCategoryId, DefaultTemplateId, SortOrder, IsActive | e.g. `Barbers`, `MusicRehearsalRooms`. Names come from terminology/translations |
+| `KB_Capabilities` | CapabilityId, Code, ParameterSchemaVersion, ParameterSchemaJson, IsActive | Generic engine capabilities (seeded from code) |
+| `KB_CapabilityFeatureRequirements` | CapabilityId, FeatureKey | Which entitlement a capability needs |
+| `KB_DiaryTemplates` | TemplateId, Code (stable, unique), BusinessCategoryId, CurrentPublishedVersionId | |
+| `KB_DiaryTemplateVersions` | TemplateVersionId, TemplateId, VersionNumber, SchemaVersion, Status (Draft/Published/Retired), DefaultDiaryView, DiaryColumnType, DefaultDurationMinutes, SlotIntervalMinutes, PublicBookingStepsJson, DisplayConfigJson, SourceJson, SourceHash, PublishedUtc, PublishedByUserId | Published rows are immutable (enforced by procedures and an `INSTEAD OF UPDATE` guard trigger for Status = Published) |
+| `KB_DiaryTemplateFeatures` | TemplateVersionId, CapabilityId, IsEnabled, ParametersJson, IsOverridable | Validated against the capability's parameter schema at import |
+| `KB_TemplateDefaultServices` | TemplateVersionId, ServiceKey, DurationMinutes, PriceAmount NULL, PreparationMinutes, CleanupMinutes, SortOrder | Copied into tenant `KB_Services` during onboarding |
+| `KB_TemplateDefaultResourceTypes` | TemplateVersionId, ResourceTypeKey, DefaultCapacity | |
+| `KB_TemplateFieldDefinitions` | TemplateVersionId, FieldKey, EntityType, DataType, IsRequired, ValidationJson, SortOrder | Copied into tenant custom field definitions |
+| `KB_TemplateStatuses` | TemplateVersionId, StatusCode, BaseStatusCode, ColourKey, SortOrder | Sub-statuses (job stages) |
+| `KB_IndustryTerminology` | TerminologyId, Scope (Template/Industry/Tenant), ScopeId, TermKey, Culture, Singular, Plural | Translated terminology, stored separately (spec §13) |
+| `KB_Translations` | Scope, ScopeId, TextKey, Culture, Value | Translated names/descriptions of categories, industries, template default services, fields |
+| `KB_BusinessFeatureOverrides` | TenantId, CapabilityId, IsEnabled, ParametersJson, ModifiedUtc | Only where the template marks the capability overridable |
+| `KB_CustomFieldDefinitions` | TenantId, CustomFieldDefinitionId, FieldKey, EntityType, DataType, IsRequired, IsActive, ValidationJson, SortOrder | Seeded from template, editable by the business |
+| `KB_CustomFieldOptions` | TenantId, CustomFieldOptionId, CustomFieldDefinitionId, OptionKey, SortOrder | For choice fields |
+| `KB_CustomFieldValues` | TenantId, CustomFieldValueId, CustomFieldDefinitionId, EntityType, EntityId, ValueText, ValueNumber, ValueDate, ValueBit, CustomFieldOptionId | Typed value columns, unique per definition and entity |
+
+`ParametersJson` holds a capability's parameters, which are validated against that
+capability's versioned schema on import and on override. This is bounded, schema-checked JSON,
+not an arbitrary property bag (spec §13).
+
+### 4.3 Locations
+
+| Table | Key columns | Notes |
+|---|---|---|
+| `KB_Locations` | TenantId, LocationId, PublicId, Name, AddressId, TimeZoneId, IsActive | Business premises |
+| `KB_Addresses` | TenantId, AddressId, Line1, Line2, City, Region, PostalCode, CountryCode, Latitude, Longitude | Shared by locations, customers and on-site appointments |
+| `KB_LocationWorkingHours` | TenantId, LocationId, DayOfWeek, OpensLocal, ClosesLocal, EffectiveFrom, EffectiveTo | Multiple rows per day allowed (split hours) |
+| `KB_LocationClosures` | TenantId, LocationClosureId, LocationId, StartUtc, EndUtc, Reason | |
+| `KB_ServiceAreas` | TenantId, ServiceAreaId, Name, PostalCodePrefixes | Mobile services (capability `ServiceAreas`) |
+
+### 4.4 Staff
+
+| Table | Key columns | Notes |
+|---|---|---|
+| `KB_Staff` | TenantId, StaffId, PublicId, DisplayName, Email, Phone, ColourKey, IsBookable, IsActive, SortOrder, RowVersion | Row is the **capacity lock target** for staff |
+| `KB_StaffAvailability` | TenantId, StaffAvailabilityId, StaffId, LocationId NULL, DayOfWeek, StartLocal, EndLocal, EffectiveFrom, EffectiveTo, Kind (Working/Break) | Working hours and recurring breaks |
+| `KB_StaffTimeOff` | TenantId, StaffTimeOffId, StaffId, StartUtc, EndUtc, Kind (Holiday/TimeOff/Sickness/Other), Note | |
+| `KB_StaffServices` | TenantId, StaffId, ServiceId, DurationOverrideMinutes NULL, PriceOverride NULL | Which staff provide which services (replaces both `KB_StaffServices` and `KB_ServiceStaff` from the spec list) |
+| `KB_StaffLocations` | TenantId, StaffId, LocationId | |
+| `KB_StaffServiceAreas` | TenantId, StaffId, ServiceAreaId | Mobile workers |
+
+### 4.5 Resources
+
+| Table | Key columns | Notes |
+|---|---|---|
+| `KB_ResourceTypes` | TenantId, ResourceTypeId, TypeKey, IsPooled | e.g. Room, Chair, Bay, Studio, Equipment |
+| `KB_Resources` | TenantId, ResourceId, PublicId, ResourceTypeId, LocationId, Name, Capacity, ColourKey, IsBookable, IsActive, SortOrder, RowVersion | Row is the **capacity lock target** for resources. `Capacity` = concurrent bookings for pooled resources or max attendees for spaces |
+| `KB_ResourceAvailability` | TenantId, ResourceAvailabilityId, ResourceId, DayOfWeek, StartLocal, EndLocal, EffectiveFrom, EffectiveTo | Optional; defaults to location hours |
+| `KB_ResourceClosures` | TenantId, ResourceClosureId, ResourceId, StartUtc, EndUtc, Reason | Maintenance, closures |
+
+### 4.6 Customers
+
+| Table | Key columns | Notes |
+|---|---|---|
+| `KB_Customers` | TenantId, CustomerId, PublicId, DisplayName, GivenName, FamilyName, Email, Phone, PreferredCulture, AddressId NULL, IsArchived, AnonymisedUtc NULL, RowVersion | |
+| `KB_CustomerContacts` | TenantId, CustomerContactId, CustomerId, Kind (Email/Phone/Mobile), Value, IsPrimary | Additional contacts |
+| `KB_CustomerNotes` | TenantId, CustomerNoteId, CustomerId, Body, IsConfidential, CreatedUtc, CreatedByUserId | Confidential notes are permission-restricted |
+| `KB_CustomerPreferences` | TenantId, CustomerId, SmsReminders, EmailReminders, MarketingConsent (reserved, unused initially), ConsentUpdatedUtc | Communication preferences and suppression |
+| `KB_ServiceRecipients` | TenantId, ServiceRecipientId, CustomerId, RecipientTypeKey, DisplayName, IsArchived | Pet, vehicle, property, student… Type names come from terminology. Details via custom fields |
+
+### 4.7 Services
+
+| Table | Key columns | Notes |
+|---|---|---|
+| `KB_ServiceCategories` | TenantId, ServiceCategoryId, Name, SortOrder | |
+| `KB_Services` | TenantId, ServiceId, PublicId, ServiceCategoryId, Name, Description, DurationMinutes, MinDurationMinutes, MaxDurationMinutes, DurationStepMinutes, PricingMode (Fixed/PerHour/Free), PriceAmount, CurrencyCode, DepositMode (None/Fixed/Percent/Full), DepositValue, PreparationMinutes, CleanupMinutes, TravelMinutes, Capacity, IsOnlineBookable, IsActive, ColourKey, RowVersion | `Capacity > 1` makes it a group service |
+| `KB_ServiceRequirements` | TenantId, ServiceRequirementId, ServiceId, Kind (Staff/Resource), ResourceTypeId NULL, Quantity, OffsetMinutes, DurationMinutes NULL, IsOptional | Generic requirement model (ARCHITECTURE §7.3). Replaces `KB_ServiceResources` for requirements |
+| `KB_ServiceResources` | TenantId, ServiceId, ResourceId, PriceOverride NULL, DurationOverrideMinutes NULL | Which specific resources can satisfy a service, with optional per-resource pricing (needed for rehearsal rooms) |
+| `KB_ServicePackages` | TenantId, ServicePackageId, Name, ServiceId, SessionCount, PriceAmount, CurrencyCode, ValidityDays NULL, IsActive | Session packages (Phase 6) |
+| `KB_CustomerPackages` | TenantId, CustomerPackageId, CustomerId, ServicePackageId, SessionsTotal, SessionsUsed, PurchasedUtc, ExpiresUtc, AppointmentPaymentId NULL | Balance; usage recorded per attendee |
+
+### 4.8 Appointments
+
+| Table | Key columns | Notes |
+|---|---|---|
+| `KB_AppointmentStatuses` | StatusCode, BlocksCapacity, IsTerminal, IsCancellation, CountsAsAttended, IsSystem, SortOrder | Platform statuses (ARCHITECTURE §7.5) |
+| `KB_AppointmentStatusTransitions` | FromStatusCode, ToStatusCode | Allowed transitions |
+| `KB_Appointments` | TenantId, AppointmentId, PublicId, LocationId NULL, AddressId NULL, StartUtc, EndUtc, TimeZoneId, StatusCode, SubStatusCode NULL, Capacity, Title NULL, PriceAmount, CurrencyCode, DepositAmount, PaymentState, HoldExpiresUtc NULL, RecurrenceRuleId NULL, RecurrenceIndex NULL, Source (Staff/Public/Recurrence/Api), BookingReference, OnlineMeetingUrl NULL, InternalNotes NULL, IsConfidential, CreatedUtc, RowVersion | Snapshot of price/duration/buffers at booking time. `BookingReference` is short, human-friendly, unique per tenant |
+| `KB_AppointmentServices` | TenantId, AppointmentServiceId, AppointmentId, ServiceId, SequenceNo, StartOffsetMinutes, DurationMinutes, PreparationMinutes, CleanupMinutes, PriceAmount | Multiple services per appointment |
+| `KB_AppointmentStaff` | TenantId, AppointmentStaffId, AppointmentId, StaffId, AppointmentServiceId NULL, BlockStartUtc, BlockEndUtc, IsActive, HoldExpiresUtc NULL | **Allocation**; denormalised blocked interval including buffers (ADR-011) |
+| `KB_AppointmentResources` | TenantId, AppointmentResourceId, AppointmentId, ResourceId, AppointmentServiceId NULL, Quantity, BlockStartUtc, BlockEndUtc, IsActive, HoldExpiresUtc NULL | **Allocation** |
+| `KB_AppointmentAttendees` | TenantId, AppointmentAttendeeId, AppointmentId, CustomerId, ServiceRecipientId NULL, IsPrimary, AttendanceStatus, CustomerPackageId NULL, BookedUtc, CancelledUtc NULL | One row for one-to-one bookings, many for classes |
+| `KB_AppointmentStatusHistory` | TenantId, AppointmentStatusHistoryId, AppointmentId, FromStatus, ToStatus, ChangedUtc, ChangedByUserId, Reason | |
+| `KB_AppointmentRecurrenceRules` | TenantId, RecurrenceRuleId, Frequency (Daily/Weekly/Fortnightly/Monthly/Custom), Interval, WeekdayMask, DayOfMonth, WeekOfMonth, StartLocalDate, StartLocalTime, TimeZoneId, EndLocalDate NULL, OccurrenceCount NULL, MaterialisedUntilLocalDate, TemplateAppointmentId, IsActive | Rules stored separately from occurrences |
+| `KB_AppointmentRecurrenceExceptions` | TenantId, RecurrenceExceptionId, RecurrenceRuleId, OriginalLocalDate, Kind (Skipped/Moved/Cancelled), ReplacementAppointmentId NULL | |
+| `KB_AppointmentLinks` | TenantId, FromAppointmentId, ToAppointmentId, LinkKind (FollowUp/Collection/Series) | Capability `LinkedAppointments` |
+| `KB_AppointmentAuditHistory` | TenantId, AppointmentAuditId, AppointmentId, Action, ChangesJson, ActorUserId, ActorKind, CreatedUtc | Append-only |
+| `KB_WaitingListEntries` | TenantId, WaitingListEntryId, AppointmentId NULL, ServiceId NULL, CustomerId, PreferredFromUtc, PreferredToUtc, Status, CreatedUtc, OfferedUtc NULL | Waiting lists (Phase 6) |
+| `KB_SchedulePeriods` | TenantId, SchedulePeriodId, Name, StartLocalDate, EndLocalDate, Kind (Term/Season/Holiday) | Term schedules (capability `SchedulePeriods`) |
+
+### 4.9 Subscriptions and entitlements
+
+See [PRICING.md](PRICING.md).
+
+| Table | Key columns | Notes |
+|---|---|---|
+| `KB_SubscriptionPlans` | PlanId, Code (`Free`, `Standard`, `Professional`), SortOrder, IsPublic, IsRecommended, IsDefaultForNewTenants | Names come from translations |
+| `KB_SubscriptionPlanPrices` | PlanPriceId, PlanId, CurrencyCode, BillingInterval (Month/Year), Amount, StripeProductId, StripePriceId (unique), IsActive, IsLegacy, ValidFromUtc | Legacy prices kept for existing subscribers |
+| `KB_SubscriptionFeatures` | FeatureKey, ValueType (Boolean/Limit), SortOrder, IsVisibleOnPricing | |
+| `KB_SubscriptionPlanFeatures` | PlanId, FeatureKey, BoolValue NULL, LimitValue NULL | `LimitValue` NULL = unlimited (fair use) |
+| `KB_TenantSubscriptions` | TenantId, TenantSubscriptionId, PlanId, PlanPriceId NULL, Status (Active/Trialing/PastDue/GracePeriod/Canceled/Incomplete), StripeCustomerId, StripeSubscriptionId (unique), CurrentPeriodStartUtc, CurrentPeriodEndUtc, CancelAtPeriodEnd, GraceEndsUtc NULL, LastStripeEventCreatedUtc, RowVersion | One current row per tenant (filtered unique index) |
+| `KB_TenantEntitlementOverrides` | TenantId, FeatureKey, BoolValue NULL, LimitValue NULL, Reason, ExpiresUtc NULL, CreatedByUserId | Audited exceptions |
+| `KB_SubscriptionUsage` | TenantId, FeatureKey, PeriodStartLocalDate, UsedCount, RowVersion | Counter per tenant/feature/month, locked with `UPDLOCK` during consumption |
+| `KB_SubscriptionEvents` | TenantId, SubscriptionEventId, EventType, FromPlanId, ToPlanId, StripeEventId NULL, CreatedUtc | History for billing pages and audits |
+
+### 4.10 Payments (Stripe)
+
+| Table | Key columns | Notes |
+|---|---|---|
+| `KB_StripeWebhookEvents` | StripeWebhookEventId, StripeEventId (unique), Endpoint (Platform/Connect), StripeAccountId NULL, EventType, ApiVersion, PayloadJson, ReceivedUtc, ProcessingStatus, Attempts, LastError, ProcessedUtc | Idempotent inbox |
+| `KB_ConnectedStripeAccounts` | TenantId, ConnectedAccountId, StripeAccountId (unique), ChargesEnabled, PayoutsEnabled, DetailsSubmitted, CapabilitiesJson, DefaultCurrency, UpdatedFromStripeUtc | One per tenant |
+| `KB_PaymentSettings` | TenantId, PaymentMode (None/Deposit/Full), ApplicationFeeBasisPoints (default 0), RefundPolicyKey | |
+| `KB_BookingPaymentReservations` | TenantId, ReservationId, AppointmentId, StripeCheckoutSessionId (unique), AmountDue, CurrencyCode, ExpiresUtc, Status (Pending/Paid/Expired/Failed) | Temporary paid-booking holds |
+| `KB_AppointmentPayments` | TenantId, AppointmentPaymentId, AppointmentId, Kind (Deposit/Full/Balance/Package), Amount, CurrencyCode, StripePaymentIntentId (unique), StripeChargeId, Status, PaidUtc, ApplicationFeeAmount | |
+| `KB_PaymentRefunds` | TenantId, PaymentRefundId, AppointmentPaymentId, Amount, StripeRefundId (unique), Status, Reason, CreatedUtc | |
+| `KB_StripeCustomers` | TenantId, StripeCustomerId (unique), Purpose (Platform) | The tenant as a platform customer for subscriptions and SMS |
+
+### 4.11 SMS and notifications
+
+See [SMS.md](SMS.md) for semantics.
+
+| Table | Key columns | Notes |
+|---|---|---|
+| `KB_SmsWallets` | TenantId (PK), AvailableCredits, ReservedCredits, LifetimePurchased, LifetimeConsumed, RowVersion | `CHECK (AvailableCredits >= 0 AND ReservedCredits >= 0)` |
+| `KB_SmsCreditTransactions` | TenantId, SmsCreditTransactionId, Kind (Purchase/Reserve/Consume/Release/RefundAdjustment/AdminAdjustment/AutoTopUp/ProviderVarianceAbsorbed), AvailableDelta, ReservedDelta, AvailableAfter, ReservedAfter, IdempotencyKey, Reference (purchase id/reservation id/message id), ActorUserId, Note, CreatedUtc | **Append-only ledger**, `UNIQUE (TenantId, IdempotencyKey)`, guard trigger rejects UPDATE/DELETE |
+| `KB_SmsCreditPackages` | SmsCreditPackageId, Code, Credits, IsVisible, IsRecommended, IsAvailable, SortOrder | Platform configuration |
+| `KB_SmsCreditPackagePrices` | SmsCreditPackagePriceId, SmsCreditPackageId, CurrencyCode, Amount, StripePriceId (unique), IsActive | Per currency |
+| `KB_SmsCreditPurchases` | TenantId, SmsCreditPurchaseId, SmsCreditPackagePriceId, Credits, Amount, CurrencyCode, StripeCheckoutSessionId / StripePaymentIntentId (unique), Status, IsAutomatic, CreditedUtc | Credited only after verified payment |
+| `KB_SmsCreditReservations` | TenantId, SmsCreditReservationId, SmsMessageId, CreditsReserved, CreditsConsumed, Status (Active/Consumed/Released/Expired), ExpiresUtc | |
+| `KB_SmsSettings` | TenantId, RemindersEnabled, SenderId, LowBalanceThresholdsCsv, AutoTopUpEnabled, AutoTopUpThreshold, AutoTopUpPackageId, AutoTopUpMonthlyLimitAmount, AutoTopUpMaxPerMonth, StripePaymentMethodId, AutoTopUpConsentUtc, AutoTopUpConsentByUserId | |
+| `KB_SmsReminderRules` | TenantId, SmsReminderRuleId, LeadMinutes, Channel (Sms/Email), IsActive | e.g. 1440 and 120 |
+| `KB_SmsMessages` | TenantId, SmsMessageId, NotificationQueueId, ToNumberHash, ToNumberEncrypted, Body, Encoding, SegmentsEstimated, SegmentsBilled, ProviderMessageId (unique), Status (Pending/Submitted/Sent/Delivered/Failed/Undelivered), CreatedUtc, SubmittedUtc | |
+| `KB_SmsDeliveryEvents` | TenantId, SmsDeliveryEventId, SmsMessageId, ProviderStatus, ErrorCode, ReceivedUtc, PayloadJson | Provider callbacks |
+| `KB_SmsBalanceNotifications` | TenantId, Threshold, LastNotifiedUtc, IsArmed | Low-balance alert state |
+| `KB_NotificationTemplates` | NotificationTemplateId, TenantId NULL, EventType, Channel, Culture, Subject, Body, IsActive | NULL tenant = platform default; tenants may override |
+| `KB_NotificationQueue` | NotificationQueueId, TenantId, EventType, Channel, AppointmentId NULL, RecipientCustomerId NULL, ScheduledForUtc, IdempotencyKey (unique), Status, Attempts, LeaseUntilUtc, LastError | |
+| `KB_NotificationHistory` | TenantId, NotificationHistoryId, NotificationQueueId, Channel, Status, ProviderReference, CreatedUtc | |
+
+### 4.12 Infrastructure tables
+
+| Table | Notes |
+|---|---|
+| `KB_OutboxEvents` | Transactional outbox written by booking and billing procedures (`EventType`, `TenantId`, `AggregateId`, `PayloadJson`, `CreatedUtc`, `ProcessedUtc`). Consumed by workers that schedule notifications |
+| `KB_JobQueue` | Generic durable jobs (webhook processing, recurrence horizon extension, hold cleanup, auto top-up checks) with lease-based dequeue |
+| `KB_SchemaVersions` | Journal of executed migration and seed scripts |
+
+### 4.13 Refinements against spec §31
+
+| Spec name | Decision |
+|---|---|
+| `KB_ServiceStaff` and `KB_StaffServices` | Merged into `KB_StaffServices` (same relationship) |
+| `KB_ServiceResources` | Kept for specific resource eligibility and per-resource pricing. Generic requirements moved to `KB_ServiceRequirements` |
+| `KB_DiaryTemplateFeatures` | Kept; links template versions to capabilities with parameters |
+| `KB_Roles` | Kept for tenant roles. Platform roles split into `KB_PlatformRoles` for Identity |
+| `KB_CustomerContacts` | Kept for extra contacts; primary email/phone on `KB_Customers` for fast search |
+| Added | `KB_Industries`, `KB_Capabilities`, `KB_CapabilityFeatureRequirements`, `KB_TemplateDefault*`, `KB_TemplateStatuses`, `KB_Translations`, `KB_SettingDefinitions`, `KB_Addresses`, `KB_ServiceAreas`, `KB_ServiceRequirements`, `KB_CustomerPackages`, `KB_AppointmentStatuses`, `KB_AppointmentStatusTransitions`, `KB_AppointmentLinks`, `KB_WaitingListEntries`, `KB_SchedulePeriods`, `KB_TenantEntitlementOverrides`, `KB_PaymentSettings`, `KB_StripeCustomers`, `KB_SmsCreditPackagePrices`, `KB_SmsReminderRules`, `KB_OutboxEvents`, `KB_JobQueue`, `KB_SchemaVersions`, `KB_DataProtectionKeys`, `KB_UserClaims`, `KB_UserLogins`, `KB_UserTokens`, `KB_TenantInvitations` |
+
+Each added table supports a specification requirement; none exists only to mirror a name.
+
+---
+
+## 5. Key indexes
+
+| Index | Purpose |
+|---|---|
+| `IX_KB_Appointments_Tenant_Start` on `(TenantId, StartUtc) INCLUDE (EndUtc, StatusCode, LocationId)` | Diary range queries |
+| `IX_KB_AppointmentStaff_Tenant_Staff_Block` on `(TenantId, StaffId, BlockStartUtc) INCLUDE (BlockEndUtc, IsActive, HoldExpiresUtc)` | Conflict checks and staff diary columns |
+| `IX_KB_AppointmentResources_Tenant_Resource_Block` on `(TenantId, ResourceId, BlockStartUtc) INCLUDE (BlockEndUtc, Quantity, IsActive, HoldExpiresUtc)` | Same for resources |
+| `IX_KB_AppointmentAttendees_Tenant_Customer` on `(TenantId, CustomerId, AppointmentId)` | Customer history |
+| `IX_KB_Customers_Tenant_NormalizedSearch` on `(TenantId, DisplayName)` plus email/phone indexes | Search |
+| `UQ_KB_Tenants_Slug` | Public booking |
+| `IX_KB_NotificationQueue_Due` on `(Status, ScheduledForUtc) INCLUDE (LeaseUntilUtc)` | Dispatch |
+| `UQ_KB_SmsCreditTransactions_Tenant_Idempotency` | Ledger idempotency |
+| `UQ_KB_StripeWebhookEvents_EventId` | Webhook idempotency |
+
+Overlap queries bound the scan with a maximum block length: `BlockStartUtc >= @Start - @MaxBlock`
+`AND BlockStartUtc < @End AND BlockEndUtc > @Start`, where `@MaxBlock` is a platform constant
+(for example 24 hours, the longest allowed single allocation). This keeps conflict checks as
+short index seeks.
+
+---
+
+## 6. Error number catalogue
+
+Procedures raise these with `THROW`. `SqlErrorTranslator` maps them to typed exceptions and
+localised messages.
+
+| Number | Meaning | C# exception |
+|---|---|---|
+| 50400 | Validation failed (message contains a stable reason code) | `DomainValidationException` |
+| 50403 | Cross-tenant or unauthorised access | `TenantAccessDeniedException` |
+| 50404 | Not found within tenant | `NotFoundException` |
+| 50409 | Optimistic concurrency conflict | `ConcurrencyConflictException` |
+| 50410 | Immutable record (e.g. published template) | `ImmutableRecordException` |
+| 51001 | Booking conflict (staff/resource unavailable) | `BookingConflictException` |
+| 51002 | Capacity exceeded (group or pooled resource) | `CapacityExceededException` |
+| 51003 | Invalid status transition | `InvalidStatusTransitionException` |
+| 51004 | Reservation expired | `ReservationExpiredException` |
+| 52001 | Usage limit exceeded | `UsageLimitExceededException` |
+| 53001 | Insufficient SMS credits | `InsufficientSmsCreditException` |
+| 53002 | Duplicate idempotency key with different payload | `IdempotencyConflictException` |
+| 54001 | Payment state conflict | `PaymentStateException` |
+
+Duplicate idempotency keys with the **same** payload return the original result rather than an
+error.
+
+---
+
+## 7. Stored procedure catalogue (initial)
+
+Procedures are added phase by phase. This list fixes the naming and responsibilities.
+`(T)` = tenant-scoped (`@TenantId` first).
+
+**Tenancy and identity (Phase 1)**
+`KB_SP_Tenant_Create`, `KB_SP_Tenant_Get` (T), `KB_SP_Tenant_GetPublicProfileBySlug`,
+`KB_SP_Tenant_Update` (T), `KB_SP_Tenant_IsSlugAvailable`, `KB_SP_Tenant_ListForUser`,
+`KB_SP_TenantUser_GetMembership`, `KB_SP_TenantUser_List` (T), `KB_SP_TenantUser_UpdateRole` (T),
+`KB_SP_TenantInvitation_Create` (T), `KB_SP_TenantInvitation_Accept`,
+`KB_SP_User_Create`, `KB_SP_User_Update`, `KB_SP_User_Delete`, `KB_SP_User_GetById`,
+`KB_SP_User_GetByNormalizedUserName`, `KB_SP_User_GetByNormalizedEmail`,
+`KB_SP_UserClaim_List`, `KB_SP_UserClaim_Add`, `KB_SP_UserClaim_Replace`, `KB_SP_UserClaim_Remove`,
+`KB_SP_UserClaim_ListUsersForClaim`, `KB_SP_UserLogin_Add`, `KB_SP_UserLogin_Remove`,
+`KB_SP_UserLogin_List`, `KB_SP_UserLogin_Find`, `KB_SP_UserToken_Get`, `KB_SP_UserToken_Set`,
+`KB_SP_UserToken_Remove`, `KB_SP_Role_Create`, `KB_SP_Role_Update`, `KB_SP_Role_Delete`,
+`KB_SP_Role_GetById`, `KB_SP_Role_GetByNormalizedName`, `KB_SP_UserRole_Add`,
+`KB_SP_UserRole_Remove`, `KB_SP_UserRole_List`, `KB_SP_UserRole_ListUsersInRole`,
+`KB_SP_RoleClaim_List`, `KB_SP_RoleClaim_Add`, `KB_SP_RoleClaim_Remove`,
+`KB_SP_UserPreference_Get`, `KB_SP_UserPreference_Set`, `KB_SP_DataProtectionKey_List`,
+`KB_SP_DataProtectionKey_Store`, `KB_SP_AuditLog_Write`.
+
+**Configuration (Phase 2)**
+`KB_SP_BusinessCategory_List`, `KB_SP_Industry_List`, `KB_SP_Capability_List`,
+`KB_SP_Capability_Upsert` (deployment seed), `KB_SP_TemplateVersion_Import`,
+`KB_SP_TemplateVersion_Validate`, `KB_SP_TemplateVersion_Publish`, `KB_SP_TemplateVersion_Retire`,
+`KB_SP_TemplateVersion_Get`, `KB_SP_TemplateVersion_Export`, `KB_SP_Terminology_GetForTenant` (T),
+`KB_SP_Terminology_SetTenantOverride` (T), `KB_SP_BusinessFeatureOverride_Set` (T),
+`KB_SP_TenantConfiguration_Get` (T), `KB_SP_Tenant_ApplyTemplate` (T),
+`KB_SP_CustomFieldDefinition_*` (T), `KB_SP_CustomFieldValue_Set` (T).
+
+**Business management (Phase 3)**
+`KB_SP_Customer_Get|List|Search|Create|Update|Archive|Export|Anonymise` (T),
+`KB_SP_Staff_*`, `KB_SP_StaffAvailability_*`, `KB_SP_StaffTimeOff_*`, `KB_SP_Service_*`,
+`KB_SP_ServiceRequirement_*`, `KB_SP_Resource_*`, `KB_SP_ResourceType_*`, `KB_SP_Location_*`,
+`KB_SP_LocationWorkingHours_*`, `KB_SP_LocationClosure_*`, `KB_SP_ServiceRecipient_*` (all T).
+
+**Booking engine (Phase 4)**
+`KB_SP_Appointment_Get`, `KB_SP_Appointment_ListForDiary`, `KB_SP_Appointment_List`,
+`KB_SP_Appointment_Create`, `KB_SP_Appointment_Update`, `KB_SP_Appointment_Reschedule`,
+`KB_SP_Appointment_Cancel`, `KB_SP_Appointment_ChangeStatus`, `KB_SP_Appointment_CheckConflicts`,
+`KB_SP_Appointment_GetAvailability` (alias name required by spec; returns the availability
+context, see ARCHITECTURE §7.7), `KB_SP_Appointment_ConfirmReservation`,
+`KB_SP_Appointment_ReleaseReservation`, `KB_SP_Appointment_ReleaseExpiredHolds`,
+`KB_SP_AppointmentAttendee_Add|Remove` (all T).
+
+**Entitlements (Phase 9)**
+`KB_SP_Entitlement_GetForTenant` (T), `KB_SP_SubscriptionUsage_Consume` (T),
+`KB_SP_SubscriptionUsage_Get` (T), `KB_SP_SubscriptionPlan_ListPublic`,
+`KB_SP_Admin_SubscriptionPlanFeature_Set`.
+
+**Stripe (Phase 10)**
+`KB_SP_StripeWebhookEvent_Insert`, `KB_SP_StripeWebhookEvent_MarkProcessed`,
+`KB_SP_TenantSubscription_ApplyStripeState`, `KB_SP_ConnectedStripeAccount_Upsert`,
+`KB_SP_AppointmentPayment_Record`, `KB_SP_PaymentRefund_Record`.
+
+**SMS (Phases 11–12)**
+`KB_SP_SmsWallet_GetBalance`, `KB_SP_SmsWallet_AddCredits`, `KB_SP_SmsWallet_ReserveCredits`,
+`KB_SP_SmsWallet_ConsumeCredits`, `KB_SP_SmsWallet_ReleaseCredits`, `KB_SP_SmsWallet_Adjust`,
+`KB_SP_SmsWallet_ListTransactions`, `KB_SP_SmsWallet_Reconcile`, `KB_SP_SmsCreditPackage_ListAvailable`,
+`KB_SP_SmsCreditPurchase_Create`, `KB_SP_SmsCreditPurchase_MarkPaid`, `KB_SP_SmsMessage_*`,
+`KB_SP_SmsBalanceNotification_Evaluate`.
+
+**Infrastructure**
+`KB_SP_OutboxEvent_Dequeue`, `KB_SP_OutboxEvent_MarkProcessed`, `KB_SP_Job_Enqueue`,
+`KB_SP_Job_Dequeue`, `KB_SP_Job_Complete`, `KB_SP_Job_Fail`, `KB_SP_NotificationQueue_*`.
+
+**Functions**
+`KB_FN_IntervalsOverlap(@aStart, @aEnd, @bStart, @bEnd)`,
+`KB_FN_CalculateAppointmentDuration(@Duration, @Prep, @Cleanup, @Travel)`,
+`KB_FN_GetWorkingMinutes` and `KB_FN_IsWorkingDay` (inline table-valued, operating on
+pre-resolved local-day rows; time-zone conversion stays in C#, ARCHITECTURE §7.8).
+
+---
+
+## 8. Security model
+
+```sql
+-- /database/security
+CREATE ROLE kb_app_executor;      -- application runtime
+CREATE ROLE kb_app_reporting;     -- optional read-only reporting procedures (future)
+```
+
+* The application login maps to a user that is a member of `kb_app_executor` only. It has no
+  `SELECT/INSERT/UPDATE/DELETE` on any table and is not `db_owner`.
+* `GRANT EXECUTE ON dbo.KB_SP_<name> TO kb_app_executor` is generated in the post-deployment
+  script for every procedure listed in `/database/security/app-procedures.txt`. Procedures not
+  on the list (deployment and seed helpers) are not executable by the app. An architecture test
+  checks the list against the `KbProcedures` catalogue in C#.
+* Ownership chaining (all objects owned by `dbo`) allows procedures to access tables.
+* The deployment login (`db_owner` or `db_ddladmin` + grant rights) is used only by SqlPackage.
+* Integration tests run as a login with the same `kb_app_executor` membership, so a missing
+  grant fails a test instead of production.
+
+---
+
+## 9. Deployment and change control
+
+* `/database/Booker.Database.sqlproj` (Microsoft.Build.Sql SDK) contains every table, type,
+  function, procedure, index, role and grant. `dotnet build` validates references (a procedure
+  using a missing column fails the build) and produces `Booker.Database.dacpac`.
+* `/database/migrations/NNNN_description.sql` holds data-motion scripts that a state-based
+  dacpac cannot infer (column splits, backfills). They run from the pre- or post-deployment
+  script, are idempotent and are journalled in `KB_SchemaVersions`.
+* `/database/seed/` holds reference data (statuses, capabilities, roles, permissions,
+  categories, plans, features, SMS packages, notification templates, industry templates).
+  Seed scripts use `MERGE`-style idempotent upserts or call import procedures.
+* Publish profile settings: `BlockOnPossibleDataLoss=True`, `DropObjectsNotInSource=False`
+  for tables, script generation for review before Production.
+* Failures are detectable: SqlPackage exits non-zero; the pipeline stops; `KB_SchemaVersions`
+  records each migration with a checksum.
+* **Recovery**: take a backup (or point-in-time restore point) before every Production publish.
+  Rollback is "restore from backup" for destructive failures, or deploy the previous dacpac for
+  procedure-only changes. Each migration documents its own recovery note.
+* Local development: SQL Server Developer edition or the `mcr.microsoft.com/mssql/server`
+  container. Publish with the Visual Studio SQL project tools or `dotnet build` +
+  `sqlpackage /Action:Publish`.
