@@ -38,6 +38,9 @@ public sealed class ParameterBuilder
         return Add(name, SqlDbType.DateTime2, value, scale: scale);
     }
 
+    public ParameterBuilder Date(string name, DateOnly? value) =>
+        Add(name, SqlDbType.Date, value?.ToDateTime(TimeOnly.MinValue));
+
     public ParameterBuilder DateTimeOffset(string name, DateTimeOffset? value, byte scale = 0) =>
         Add(name, SqlDbType.DateTimeOffset, value?.ToUniversalTime(), scale: scale);
 
@@ -85,6 +88,48 @@ public sealed class ParameterBuilder
             return record;
         }).ToList();
         return Structured(name, "dbo.KB_TT_IdList", rows);
+    }
+
+    /// <summary>dbo.KB_TT_CultureText: (Culture, TextKey, TextValue) rows.</summary>
+    public ParameterBuilder CultureTexts(string name, IEnumerable<(string Culture, string TextKey, string TextValue)> rows)
+    {
+        SqlMetaData[] metadata =
+        [
+            new("Culture", SqlDbType.VarChar, 10),
+            new("TextKey", SqlDbType.VarChar, 200),
+            new("TextValue", SqlDbType.NVarChar, 400),
+        ];
+        var records = rows.Select(row =>
+        {
+            var record = new SqlDataRecord(metadata);
+            record.SetString(0, row.Culture);
+            record.SetString(1, row.TextKey);
+            record.SetString(2, row.TextValue);
+            return record;
+        }).ToList();
+        return Structured(name, "dbo.KB_TT_CultureText", records);
+    }
+
+    /// <summary>dbo.KB_TT_FieldOption: one row per option and culture.</summary>
+    public ParameterBuilder FieldOptions(string name, IEnumerable<(string OptionKey, short SortOrder, string Culture, string Label)> rows)
+    {
+        SqlMetaData[] metadata =
+        [
+            new("OptionKey", SqlDbType.VarChar, 50),
+            new("SortOrder", SqlDbType.SmallInt),
+            new("Culture", SqlDbType.VarChar, 10),
+            new("Label", SqlDbType.NVarChar, 200),
+        ];
+        var records = rows.Select(row =>
+        {
+            var record = new SqlDataRecord(metadata);
+            record.SetString(0, row.OptionKey);
+            record.SetInt16(1, row.SortOrder);
+            record.SetString(2, row.Culture);
+            record.SetString(3, row.Label);
+            return record;
+        }).ToList();
+        return Structured(name, "dbo.KB_TT_FieldOption", records);
     }
 
     public ParameterBuilder OutputInt(string name) => AddOutput(name, SqlDbType.Int);

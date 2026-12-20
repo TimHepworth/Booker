@@ -36,6 +36,25 @@ public sealed class DbRecord
 
     public byte GetByte(string name) => _reader.GetByte(Ordinal(name));
 
+    public short? GetNullableInt16(string name) => IsNull(name) ? null : GetInt16(name);
+
+    public decimal? GetNullableDecimal(string name) => IsNull(name) ? null : GetDecimal(name);
+
+    public bool? GetNullableBoolean(string name) => IsNull(name) ? null : GetBoolean(name);
+
+    /// <summary>Reads a TIME column.</summary>
+    public TimeOnly GetTimeOnly(string name) => TimeOnly.FromTimeSpan(_reader.GetFieldValue<TimeSpan>(Ordinal(name)));
+
+    /// <summary>Reads a DATE column.</summary>
+    public DateOnly? GetNullableDateOnly(string name) =>
+        IsNull(name) ? null : DateOnly.FromDateTime(_reader.GetDateTime(Ordinal(name)));
+
+    /// <summary>Reads a code column as an enum value. Codes are stored with the enum member's exact name.</summary>
+    public TEnum GetEnum<TEnum>(string name) where TEnum : struct, Enum =>
+        Enum.TryParse<TEnum>(GetString(name), ignoreCase: false, out var value) && Enum.IsDefined(value)
+            ? value
+            : throw new InvalidOperationException($"Column '{name}' holds an unknown {typeof(TEnum).Name} code.");
+
     public bool GetBoolean(string name) => _reader.GetBoolean(Ordinal(name));
 
     public Guid GetGuid(string name) => _reader.GetGuid(Ordinal(name));

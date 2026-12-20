@@ -50,11 +50,30 @@ public sealed class BusinessSettingsViewModel
     public string RowVersion { get; set; } = string.Empty;
 
     public string Slug { get; set; } = string.Empty;
+
+    /// <summary>Industries a business can choose, grouped by category, with localised names. Display only.</summary>
+    public IReadOnlyList<IndustryGroup> IndustryGroups { get; set; } = [];
+
+    public short? CurrentIndustryId { get; set; }
+
+    public string? CurrentIndustryName { get; set; }
 }
+
+public sealed record IndustryGroup(string CategoryName, IReadOnlyList<IndustryChoice> Industries);
+
+public sealed record IndustryChoice(short IndustryId, string Name);
+
+/// <summary>The business's diary setup on the dashboard: industry, template and resolved terms.</summary>
+public sealed record DiarySetupSummary(string IndustryName, string TemplateName, IReadOnlyList<(string Key, string Plural)> Terms);
 
 public sealed class DashboardViewModel
 {
     public required TenantMembership Membership { get; init; }
 
     public required string UserDisplayName { get; init; }
+
+    /// <summary>Null until the business chooses an industry.</summary>
+    public DiarySetupSummary? DiarySetup { get; init; }
+
+    public bool CanManageBusiness { get; init; }
 }

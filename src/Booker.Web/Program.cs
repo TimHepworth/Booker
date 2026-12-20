@@ -22,6 +22,9 @@ var cookieSecurePolicy = builder.Environment.IsDevelopment() ? CookieSecurePolic
 builder.Services.AddBookerApplication();
 builder.Services.AddBookerInfrastructure(builder.Configuration);
 builder.Services.AddBookerLocalization(builder.Configuration);
+builder.Services.AddSingleton<Booker.Application.Configuration.IPlatformTerminology, Booker.Web.Configuration.ResourcePlatformTerminology>();
+builder.Services.AddScoped<Booker.Web.Configuration.CurrentConfiguration>();
+builder.Services.AddScoped<Booker.Web.Configuration.ConfigurationViewReader>();
 builder.Services.AddMemoryCache();
 
 // Render French (and other non-ASCII) text directly instead of as numeric HTML entities.

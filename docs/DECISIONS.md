@@ -48,18 +48,29 @@ Tim's confirmation), **Superseded**.
 * **Alternatives:** 2019 (older features), 2025-only (narrows hosting).
 * **Consequences:** Avoid 2025-only features (native JSON type, vector) unless the minimum moves.
 
-### ADR-005: SDK-style SQL project and dacpac deployment
+### ADR-005: Database changes are SQL command files applied by a migration runner
 
-* **Status:** Accepted
-* **Decision:** `/database/Booker.Database.sqlproj` with Microsoft.Build.Sql; deploy with
-  SqlPackage; data migrations in `/database/migrations` journalled in `KB_SchemaVersions`.
-* **Reason:** Build-time validation of every procedure against the schema is the best defence
-  for a stored-procedure-only system; repeatable, auditable deployments; works in VS 2026 and
-  CI.
-* **Alternatives:** DbUp-style ordered migration scripts (simple, but no compile-time checks;
-  procedures must be re-run manually); EF migrations (forbidden).
-* **Consequences:** Developers write CREATE scripts per object (state-based) and occasional
-  migration scripts for data motion. Publish profiles must block data loss.
+* **Status:** Accepted (revised 20 Dec 2026 at Tim's request; replaces the SQL project and dacpac)
+* **Decision:** Every database change is a plain SQL file in `/database`, applied by
+  `tools/Booker.DbMigrate`:
+  * `migrations/NNNN_Description.sql`: schema changes. Each runs once, in number order, inside a
+    transaction (unless marked `-- kb:no-transaction`), and is journalled with a SHA-256 checksum in
+    `KB_SchemaVersions`. Editing an applied migration, removing one, or adding one with a lower number
+    than an applied one stops the update.
+  * `functions/`, `stored-procedures/`, `seed/`: re-runnable files (`CREATE OR ALTER`, `MERGE`),
+    applied again whenever their checksum changes.
+  * `security/Grants.sql`: runs on every update.
+  * `seed/templates/*.json`: imported and published through the application's own validator
+    after the scripts (ADR-031).
+* **Reason:** Tim wants to control updates and migrations through SQL command files. Explicit,
+  reviewable scripts; the same runner builds every test database, so tests exercise the real
+  deployment path.
+* **Alternatives:** SQL project and dacpac (state-based; build-time reference checks, but the change
+  applied to production is generated, not written); DbUp (would add a dependency for ~300 lines of code);
+  EF migrations (forbidden).
+* **Consequences:** No build-time check that procedures match the schema: the runner applies every
+  procedure to a fresh database in the integration tests, which fails on a missing column instead.
+  Never edit a migration once it has run anywhere; add a new number.
 
 ### ADR-006: Bespoke ADO.NET executor, no Dapper
 
@@ -269,7 +280,7 @@ Tim's confirmation), **Superseded**.
 ### ADR-027: Execute grants applied by a deployment script
 
 * **Status:** Accepted (Phase 1)
-* **Decision:** `kb_app_executor` is created by the dacpac; `security/Grants.sql` runs post-deploy
+* **Decision:** `kb_app_executor` is created by migration 0002; `security/Grants.sql` runs on every update
   and grants EXECUTE on every `KB_SP_` procedure. The runtime login is created once per
   environment with `tools/create-app-login.sql`.
 * **Reason:** A new procedure is granted automatically on the next deploy, and no table
@@ -301,3 +312,43 @@ Tim's confirmation), **Superseded**.
 * **Reason:** Found by the Phase 1 browser tests: with localisation first, a user signing in on a
   new device saw the browser's language instead of their saved one.
 * **Consequences:** Anonymous pages still localise from the cookie or browser.
+
+### ADR-031: Templates stored relationally, with the original JSON kept for export
+
+* **Status:** Accepted (Phase 2)
+* **Decision:** `KB_SP_TemplateVersion_Import` shreds a template file with `OPENJSON` into
+  `KB_DiaryTemplateVersions` and its child tables; the original text and its SHA-256 hash are kept in
+  `SourceJson`/`SourceHash`. The runtime reads only the relational rows (`KB_SP_TemplateVersion_Get`);
+  `SourceJson` is used for export and for validating a business's overrides. Platform templates live in
+  `database/seed/templates/<code>.v<version>.json` and are published by the migration runner.
+* **Reason:** Relational rows can be joined (fields copied to a business, terms, statuses); the original
+  JSON gives an exact export and a cheap "has this file changed?" check.
+* **Consequences:** Published versions are immutable twice over: the procedures refuse (50410) and
+  `KB_TR_*_Immutable` triggers refuse direct changes, even by an administrator. A changed template needs
+  a new version number; businesses stay pinned to the version they chose.
+
+### ADR-032: Template validation with strict C# types, not a JSON Schema library
+
+* **Status:** Accepted (Phase 2)
+* **Decision:** `TemplateValidator` deserialises into strict DTOs (unknown and duplicate properties
+  refused, nullability respected, enums as strings) and then applies the cross-field rules of
+  TEMPLATE_SCHEMA §4, each with a stable code and JSON path.
+* **Reason:** Most rules are cross-field (capability dependencies, references, terminology for enabled
+  capabilities), which JSON Schema cannot express; no extra dependency; one test per rule.
+* **Consequences:** The C# types are the schema. A future Template Designer shows the codes next to
+  fields.
+
+### ADR-033: Business overrides and terms in their own tables
+
+* **Status:** Accepted (Phase 2)
+* **Decision:** `KB_TenantTemplateOverrides` (path → JSON value) and `KB_TenantTerminology` hold a
+  business's changes; the template version is never copied or changed. An override is accepted only if
+  the pinned template lists the path as overridable and the template with every override applied still
+  passes the validator. The resolver ignores (and logs) a stored override the pinned version no longer
+  allows. Terms resolve business → industry → template → platform resources, in the requested culture,
+  then in the default culture.
+* **Reason:** Keeps published templates immutable and makes each business's differences visible and
+  auditable.
+* **Consequences:** Resolved configuration is cached per business for 60 seconds and evicted on change
+  on the server that made it; another server may show the old value for up to a minute.
+

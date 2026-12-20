@@ -125,6 +125,7 @@ public sealed class SqlServerFixture : IAsyncLifetime
         var migrator = new DatabaseMigrator(Path.Combine(RepositoryRoot.Find(), "database"), TextWriter.Null);
         await migrator.CreateDatabaseIfMissingAsync(databaseConnection).ConfigureAwait(false);
         await migrator.MigrateAsync(databaseConnection).ConfigureAwait(false);
+        await new TemplateSeeder(Path.Combine(RepositoryRoot.Find(), "database"), TextWriter.Null).SeedAsync(databaseConnection).ConfigureAwait(false);
     }
 
     private async Task RunScriptAsync(string path, IReadOnlyDictionary<string, string> variables)

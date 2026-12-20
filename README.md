@@ -14,22 +14,24 @@ Read these before changing anything: [CLAUDE.md](CLAUDE.md), [BOOKER_SPECIFICATI
 | `src/Booker.Application` | Use cases and ports (repository interfaces) |
 | `src/Booker.Infrastructure` | ADO.NET stored-procedure executor, repositories, Identity stores |
 | `src/Booker.Web` | ASP.NET Core MVC app, localisation, themes |
-| `database/` | SQL project (tables, `KB_SP_` procedures, seed data) producing a dacpac |
+| `database/` | SQL command files: numbered migrations, `KB_SP_` procedures, seed data, templates |
 | `tests/` | Unit, architecture, integration (SQL Server) and end-to-end (Playwright) tests |
-| `tools/` | `create-app-login.sql`, `generate-resx.py` |
+| `tools/` | `Booker.DbMigrate` (database updater), `create-app-login.sql`, `generate-resx.py` |
 
 ## Running locally (Visual Studio 2026)
 
 You need the .NET 10 SDK and SQL Server 2022 or later (for example Developer edition, or the
 `mcr.microsoft.com/mssql/server:2022-latest` container in Docker Desktop).
 
-1. **Database.** Open `Booker.sln`, right-click `Booker.Database` and choose *Publish* to a
-   database called `Booker`, or from a terminal:
+1. **Database.** Create or update the `Booker` database from the SQL files in `database/`
+   (migrations, procedures, seed data and the industry templates):
 
    ```
-   dotnet build database/Booker.Database.sqlproj
-   sqlpackage /Action:Publish /SourceFile:database/bin/Debug/Booker.Database.dacpac /TargetServerName:localhost /TargetDatabaseName:Booker /TargetTrustServerCertificate:True
+   dotnet run --project tools/Booker.DbMigrate -- --create --connection "Server=localhost;Database=Booker;Integrated Security=True;TrustServerCertificate=True"
    ```
+
+   Run the same command after pulling changes; it applies only what is new. Add `--dry-run` to see
+   what would run. If you deployed the old dacpac before, drop that database and start again.
 
 2. **Application login** (once per machine). The app connects as a login that can only execute
    `KB_SP_` procedures:

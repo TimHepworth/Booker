@@ -45,3 +45,31 @@ Failures seen during development, all fixed before the final run (details in PRO
 
 Not covered yet: performance tests (later phases), accessibility audit tooling, and browsers
 other than Chromium.
+
+## Phase 2: Template configuration and SQL script migrations
+
+| | |
+|---|---|
+| Execution date | 20 Dec 2026, 16:20 UTC |
+| Environment | Cloud workspace, Ubuntu 24.04; .NET SDK 10.0.116; SQL Server 2022 (16.0.4335.5) in Docker; Chromium (Playwright build 1243, pre-installed) |
+| Build command | `dotnet build Booker.sln` |
+| Build result | Succeeded, 0 warnings, 0 errors |
+| Test command | `dotnet test --project tests/<project> --no-build` for each project, with `BOOKER_TEST_SQL_ADMIN` and `BOOKER_E2E_CHROMIUM` set |
+| Result | **284 passed, 0 failed, 0 skipped** |
+
+| Project | Tests | Result |
+|---|---|---|
+| Booker.UnitTests | 170 | Passed |
+| Booker.ArchitectureTests | 40 | Passed |
+| Booker.IntegrationTests | 67 | Passed |
+| Booker.EndToEndTests | 7 | Passed |
+
+Earlier full run the same afternoon (`dotnet test --solution Booker.sln`): 283 passed, 1 failed.
+`DatabaseSecurityTests.Seed_data_is_deployed` expected 2 journalled seed scripts but Phase 2 adds
+three more; the test now counts the files in `database/seed`. During development the migrator also
+stopped on an OPENJSON collation conflict in `KB_SP_TemplateVersion_Import`, fixed before the runs above.
+
+Migration runner checked by hand against a scratch database: first run applied every script and
+published both templates; the second run applied only `security/Grants.sql` and reported both
+templates unchanged; a direct `UPDATE` of a published template version as `sa` failed with error 50410.
+

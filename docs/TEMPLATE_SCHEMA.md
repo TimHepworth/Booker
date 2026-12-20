@@ -248,8 +248,11 @@ future Template Designer can show next to each field.
 * `overridable` lists the JSON paths businesses may change, for example
   `["capabilities.Buffers.cleanupMinutes", "capabilities.Recurrence.enabled",
   "bookingRules.minNoticeMinutes", "diary.slotIntervalMinutes", "terminology.*"]`.
-* Overrides are stored in `KB_BusinessFeatureOverrides`, `KB_TenantSettings` and tenant-scope
-  `KB_IndustryTerminology` rows. They are validated with the same rules as the template.
+* Overrides are stored in `KB_TenantTemplateOverrides` (path → JSON value) and a business's own
+  wording in `KB_TenantTerminology` (ADR-033). An override is accepted only if the pinned version lists
+  the path, and the template with every override applied still passes the validator. Terms resolve
+  business → industry → template → platform resources, in the requested culture, then in the default
+  culture.
 * Overrides can **restrict or tune** behaviour; they can never bypass security, tenant
   isolation, data integrity or entitlements (spec §10). A business cannot switch on a
   capability its plan does not include.
@@ -261,8 +264,12 @@ future Template Designer can show next to each field.
 * **Immutable publishing**: once `Status = Published`, a version's rows cannot be updated
   (procedures refuse, error 50410; a guard trigger backs this up).
 * **Tenants pin a version** (`KB_Tenants.TemplateVersionId`). New versions don't change
-  existing tenants automatically. The admin can offer an upgrade; `KB_SP_Tenant_ApplyTemplate`
-  runs a compatibility check first.
+  existing tenants automatically. `KB_SP_Tenant_ApplyTemplate` pins the industry's current version and
+  copies the template's fields into the business's custom fields, never removing existing fields or
+  values. (The upgrade compatibility report below arrives with the platform admin screens.)
+* **Platform templates** are files named `<code>.v<version>.json` in `database/seed/templates`. The
+  migration runner imports and publishes each one; an unchanged published version is skipped and a
+  changed one stops the update, so a change always needs a new version number.
 * **Appointments are self-contained**: they store their durations, buffers, prices, statuses
   and allocations at booking time, so no template change can corrupt existing appointments
   (spec §13).
@@ -405,10 +412,10 @@ Phase 14 will add as `/database/seed/templates/studio.music-rehearsal.v1.json`.
                "Term.ResourceType.RehearsalRoom": ["Salle de répétition", "Salles de répétition"] }
   },
   "translations": {
-    "en-GB": { "Template.Name": "Music rehearsal rooms", "Industry.MusicRehearsalRooms.Name": "Music rehearsal rooms",
+    "en-GB": { "Template.Name": "Music rehearsal rooms",
                "Service.RoomHire.Name": "Room hire", "Field.BandName.Label": "Band name",
                "Field.Musicians.Label": "Number of musicians", "Field.BacklineRequired.Label": "Backline required" },
-    "fr-FR": { "Template.Name": "Salles de répétition", "Industry.MusicRehearsalRooms.Name": "Salles de répétition musicale",
+    "fr-FR": { "Template.Name": "Salles de répétition",
                "Service.RoomHire.Name": "Location de salle", "Field.BandName.Label": "Nom du groupe",
                "Field.Musicians.Label": "Nombre de musiciens", "Field.BacklineRequired.Label": "Backline nécessaire" }
   },
@@ -432,8 +439,10 @@ Phase 14 will add as `/database/seed/templates/studio.music-rehearsal.v1.json`.
 6. `KB_SP_Appointment_Create` locks the room row and rejects overlapping sessions.
 7. Weekly band rehearsals use the generic recurrence service.
 
-**Files changed for this industry:** the template JSON, one line in the seed manifest that
-imports it, and optional marketing translations. No booking engine, appointment controller,
+**Files changed for this industry:** the template JSON in `database/seed/templates` (the migration
+runner validates and publishes it), one row each for the industry and its EN/FR names in
+`database/seed/005_Industries.sql` (industry and category names are platform data, not template
+data, because several templates can serve one industry over time), and optional marketing translations. No booking engine, appointment controller,
 CRUD service, availability, conflict detection, generic appointment procedure, diary JavaScript
 or appointment schema change. If Phase 14 finds otherwise, the test has failed and the missing
 generic capability must be designed under spec §42.

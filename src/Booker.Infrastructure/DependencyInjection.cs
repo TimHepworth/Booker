@@ -1,6 +1,8 @@
 using Booker.Application.Abstractions;
 using Booker.Application.Auditing;
+using Booker.Application.Configuration;
 using Booker.Application.Preferences;
+using Booker.Application.Templates;
 using Booker.Application.Tenancy;
 using Booker.Domain.Identity;
 using Booker.Infrastructure.Data;
@@ -41,6 +43,10 @@ public static class DependencyInjection
         services.AddScoped<ITenantMembershipRepository, TenantMembershipRepository>();
         services.AddScoped<IUserPreferenceRepository, UserPreferenceRepository>();
         services.AddScoped<IAuditLogWriter, AuditLogWriter>();
+        services.AddScoped<ITemplateRepository, TemplateRepository>();
+        services.AddScoped<IReferenceDataRepository, ReferenceDataRepository>();
+        services.AddScoped<ITenantConfigurationRepository, TenantConfigurationRepository>();
+        services.AddScoped<ICustomFieldRepository, CustomFieldRepository>();
 
         services.AddScoped<IUserStore<BookerUser>, BookerUserStore>();
         services.AddScoped<IRoleStore<BookerRole>, BookerRoleStore>();

@@ -94,4 +94,43 @@ public static class KbProcedures
     {
         public static readonly StoredProcedure Write = new("dbo.KB_SP_AuditLog_Write");
     }
+
+    public static class TemplateVersion
+    {
+        public static readonly StoredProcedure Import = new("dbo.KB_SP_TemplateVersion_Import");
+        public static readonly StoredProcedure Publish = new("dbo.KB_SP_TemplateVersion_Publish");
+        public static readonly StoredProcedure Retire = new("dbo.KB_SP_TemplateVersion_Retire");
+        public static readonly StoredProcedure Find = new("dbo.KB_SP_TemplateVersion_Find");
+        public static readonly StoredProcedure Get = new("dbo.KB_SP_TemplateVersion_Get");
+        public static readonly StoredProcedure Export = new("dbo.KB_SP_TemplateVersion_Export");
+    }
+
+    public static class ReferenceData
+    {
+        public static readonly StoredProcedure BusinessCategoryList = new("dbo.KB_SP_BusinessCategory_List");
+        public static readonly StoredProcedure IndustryList = new("dbo.KB_SP_Industry_List");
+        public static readonly StoredProcedure PlatformTranslationList = new("dbo.KB_SP_PlatformTranslation_List");
+        public static readonly StoredProcedure CapabilityList = new("dbo.KB_SP_Capability_List");
+    }
+
+    public static class TenantConfiguration
+    {
+        public static readonly StoredProcedure Get = new("dbo.KB_SP_TenantConfiguration_Get");
+        public static readonly StoredProcedure ApplyTemplate = new("dbo.KB_SP_Tenant_ApplyTemplate");
+        public static readonly StoredProcedure SetOverride = new("dbo.KB_SP_TenantTemplateOverride_Set");
+        public static readonly StoredProcedure SetTerminology = new("dbo.KB_SP_TenantTerminology_Set");
+    }
+
+    public static class CustomFieldDefinition
+    {
+        public static readonly StoredProcedure List = new("dbo.KB_SP_CustomFieldDefinition_List");
+        public static readonly StoredProcedure Create = new("dbo.KB_SP_CustomFieldDefinition_Create");
+        public static readonly StoredProcedure Update = new("dbo.KB_SP_CustomFieldDefinition_Update");
+    }
+
+    public static class CustomFieldValue
+    {
+        public static readonly StoredProcedure Set = new("dbo.KB_SP_CustomFieldValue_Set");
+        public static readonly StoredProcedure ListForEntity = new("dbo.KB_SP_CustomFieldValue_ListForEntity");
+    }
 }

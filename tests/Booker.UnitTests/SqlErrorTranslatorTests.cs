@@ -14,6 +14,7 @@ public sealed class SqlErrorTranslatorTests
         Assert.IsType<TenantAccessDeniedException>(SqlErrorTranslator.Translate(50403, "x", Original, Procedure));
         Assert.IsType<NotFoundException>(SqlErrorTranslator.Translate(50404, "x", Original, Procedure));
         Assert.IsType<ConcurrencyConflictException>(SqlErrorTranslator.Translate(50409, "x", Original, Procedure));
+        Assert.IsType<ImmutableRecordException>(SqlErrorTranslator.Translate(50410, "x", Original, Procedure));
     }
 
     [Fact]

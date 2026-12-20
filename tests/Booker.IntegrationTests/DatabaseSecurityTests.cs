@@ -78,6 +78,7 @@ public sealed class DatabaseSecurityTests(SqlServerFixture sql)
         Assert.Equal(5, reader.GetInt32(0));
         Assert.Equal(12, reader.GetInt32(1));
         Assert.Equal(1, reader.GetInt32(2));
-        Assert.Equal(2, reader.GetInt32(3)); // seed scripts journalled
+        var seedScripts = Directory.GetFiles(Path.Combine(Booker.Tests.Shared.RepositoryRoot.Find(), "database", "seed"), "*.sql").Length;
+        Assert.Equal(seedScripts, reader.GetInt32(3)); // every seed script journalled
     }
 }

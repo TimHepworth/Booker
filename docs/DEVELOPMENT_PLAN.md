@@ -22,7 +22,7 @@ logic stay out of the engine.
 list dependencies; write the step list and acceptance criteria into PROGRESS.md.
 
 **End:** `dotnet build Booker.sln` succeeds with zero warnings treated as errors in `src`;
-database project builds; dacpac deploys to a clean container; `dotnet test` for relevant suites;
+the migration runner builds a clean database; `dotnet test` for relevant suites;
 architecture tests pass; fix failures; update docs; record results; commit.
 
 ---
@@ -48,8 +48,8 @@ architecture tests pass; fix failures; update docs; record results; commit.
    (nullable, implicit usings, `TreatWarningsAsErrors` in `src`, analyzers);
    `Directory.Packages.props` (central package management); `.editorconfig`; `global.json`
    pinning the SDK feature band.
-2. `Booker.Database.sqlproj` (Microsoft.Build.Sql) with folders per spec §5; security roles;
-   seed framework and `KB_SchemaVersions`.
+2. `/database` SQL command files with folders per spec §5 and the `tools/Booker.DbMigrate` runner
+   (ADR-005, revised); security roles; seed framework and `KB_SchemaVersions`.
 3. Core tables: tenancy, identity, roles/permissions, user preferences, data protection keys,
    audit log, settings; their procedures (DATABASE §7 "Tenancy and identity").
 4. `IDatabaseExecutor`, `StoredProcedure`, `ParameterBuilder`, `DbRecord`, `MultiResultReader`,
@@ -63,7 +63,7 @@ architecture tests pass; fix failures; update docs; record results; commit.
 8. Layouts (`_MarketingLayout`, `_AppLayout`), Bootstrap 5.3, Bootstrap Icons, design tokens,
    theme selector (light/dark/system, no flash), language selector (en-GB/fr-FR), RESX
    infrastructure, JS i18n bundle endpoint.
-9. Test projects: unit, integration (Testcontainers SQL Server, dacpac deploy fixture, app-role
+9. Test projects: unit, integration (SQL Server, migration-runner deploy fixture, app-role
    login), architecture (dependency rules, no inline SQL, procedure naming, no EF), E2E
    skeleton with the Phase 1 journeys.
 

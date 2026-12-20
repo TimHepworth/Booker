@@ -4,14 +4,50 @@ _Last updated: 20 Dec 2026_
 
 ## Current phase
 
-**Phase 1: Foundation**, implemented and tested, **awaiting Tim's review**.
-Phase 0 was reviewed and merged (PR #1). Tim confirmed the bespoke diary (ADR-020) and the
-Free plan rule of 1 bookable resource plus 1 staff member (ADR-029).
+**Phase 2: Template configuration**, implemented and tested, **awaiting Tim's review**.
+Phases 0 and 1 are merged (PR #1, PR #2). At Tim's request the dacpac was replaced by SQL
+command files and a migration runner (ADR-005, revised) in the same pull request.
 
 ## Build status
 
-`dotnet build Booker.sln`: succeeded, 0 warnings, 0 errors (20 Dec 2026). All 147 tests pass.
+`dotnet build Booker.sln`: succeeded, 0 warnings, 0 errors (20 Dec 2026). All 284 tests pass.
 See [TEST_RESULTS.md](TEST_RESULTS.md).
+
+## Phase 2 completion report (spec §45)
+
+| | |
+|---|---|
+| **PHASE** | 2: Template configuration (plus the switch to SQL script migrations) |
+| **STATUS** | Complete, pending review |
+| **IMPLEMENTED** | Database updates as SQL command files: numbered migrations run once with checksums, re-runnable procedures/functions/seeds, grants on every run, and the `tools/Booker.DbMigrate` runner (`--create`, `--dry-run`, `--skip-templates`), also used by the test fixture. Capability catalogue (22 capabilities, code and seed kept in step by a test); template JSON format 1.0 with `TemplateValidator` (strict types plus ~60 cross-field rules with stable codes); import, publish, retire, find, get and export of template versions; immutability of published versions in procedures and triggers; `salon.treatment` and `education.lessons` templates (13 industries) published by the runner; business categories, industries and their EN/FR names; applying an industry to a business (pins the version, copies fields); configuration resolver (template, overrides, capability defaults, subscription filter placeholder for Phase 9) with caching; validated business overrides; terminology with the business → industry → template → platform fallback per culture; custom field definitions, options, labels and values; settings page industry choice; dashboard card with industry, template and resolved terms |
+| **DATABASE OBJECTS CREATED** | Migration `0003_Template_Configuration.sql`: 22 tables (`KB_BusinessCategories`, `KB_Capabilities`, `KB_CapabilityFeatureRequirements`, `KB_DiaryTemplates`, `KB_DiaryTemplateVersions`, `KB_Industries`, `KB_DiaryTemplateFeatures`, `KB_TemplateDefaultResourceTypes`, `KB_TemplateDefaultServices`, `KB_TemplateServiceRequirements`, `KB_TemplateFieldDefinitions`, `KB_TemplateFieldOptions`, `KB_TemplateStatuses`, `KB_IndustryTerminology`, `KB_Translations`, `KB_TenantTemplateOverrides`, `KB_TenantTerminology`, `KB_CustomFieldDefinitions`, `KB_CustomFieldLabels`, `KB_CustomFieldOptions`, `KB_CustomFieldOptionLabels`, `KB_CustomFieldValues`); `KB_Tenants.IndustryId` and `TemplateVersionId`; 10 immutability triggers; table types `KB_TT_CultureText`, `KB_TT_FieldOption`; function `KB_FN_MemberHasPermission`; 19 new `KB_SP_` procedures (60 in total); seeds for categories, capabilities and industries |
+| **FILES CREATED OR MODIFIED** | `database/migrations/**`, `database/runner/**`, `database/functions/**`, `database/stored-procedures/**` (all now `CREATE OR ALTER`), `database/seed/**` including `seed/templates/*.json`, `database/security/Grants.sql`; removed `database/Booker.Database.sqlproj` and its folders; `tools/Booker.DbMigrate/**`; `src/Booker.Domain/Configuration/**`, `src/Booker.Application/Templates/**`, `src/Booker.Application/Configuration/**`, new repositories in `src/Booker.Infrastructure/Repositories`, `KbProcedures`, `ParameterBuilder`, `DbRecord`, `SqlErrorTranslator` (50410); `src/Booker.Web/Configuration/**`, settings and dashboard views, RESX (`Term.*`, settings and dashboard keys); tests in all four projects; docs: DECISIONS (ADR-005 revised, ADR-031 to 033), DATABASE §9, ARCHITECTURE, TEMPLATE_SCHEMA, DEVELOPMENT_PLAN, README, PROGRESS, TEST_RESULTS |
+| **TESTS EXECUTED** | 284: unit 170, architecture 40, integration 67, end-to-end 7. All passed |
+| **BUILD RESULT** | Succeeded, 0 warnings |
+| **ARCHITECTURAL COMPLIANCE** | Pass: no inline SQL (the runner only executes the files in `/database`); every procedure catalogued; migrations contain no procedures; repeatable files use `CREATE OR ALTER` |
+| **STORED PROCEDURE COMPLIANCE** | Pass: naming, no dynamic SQL, executed by the application login only through `kb_app_executor` grants |
+| **TENANT ISOLATION** | Pass: another business's owner cannot apply a template, set overrides or terms, use custom field definitions or read values of a business they don't belong to (database-enforced, tested) |
+| **THEME COMPLIANCE** | Pass: new views use existing components and tokens only |
+| **LOCALISATION COMPLIANCE** | Pass: en/fr parity for new keys; templates must carry every term and text in both cultures (validator); industry and category names in both languages; E2E checks terms in English and French |
+| **INDUSTRY INDEPENDENCE** | Pass: an architecture test reads every template, industry and category code from the seed files and fails if any appears in `src` or `tools`; no code compares industry or template codes. Both templates resolve through the same generic code |
+| **KNOWN ISSUES** | See below |
+| **NEXT PHASE** | Phase 3: Core business management, after review |
+
+### Phase 2 notes and known limitations
+
+* **Local databases deployed from the old dacpac** have no migration journal. Drop and recreate
+  them with `dotnet run --project tools/Booker.DbMigrate -- --create --connection "…"`.
+* There is no screen yet for a business to change overridable settings or its own terms; the
+  services, procedures and tests exist, and the screens come with the settings work in Phase 3.
+* Resolved configuration is cached for 60 seconds per business. A change made on one server shows
+  on other servers within a minute (ADR-033).
+* Upgrading a business to a newer template version with a compatibility report is not built; a
+  business can re-apply its industry, which pins the current version and adds new fields only.
+* The migration runner has no build-time check that procedures match tables (the dacpac had one).
+  The integration tests deploy every script to a fresh database on every run, which catches it.
+* Bugs found by the Phase 2 tests and fixed: OPENJSON key/value columns use a binary collation,
+  so comparisons with table codes failed until `COLLATE DATABASE_DEFAULT` was added; the
+  integration tests' seed-script count was hard-coded.
 
 ## Phase 1 completion report (spec §45)
 
@@ -144,4 +180,4 @@ Tim's Phase 0 focus points:
 
 ## Next action
 
-Tim reviews the Phase 1 pull request. After approval, Phase 2 (Template configuration) starts.
+Tim reviews the Phase 2 pull request. After approval, Phase 3 (Core business management) starts.
