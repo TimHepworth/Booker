@@ -1,0 +1,38 @@
+@using Booker.Domain.Tenancy
+@model NewBusinessViewModel
+@{
+    Layout = "_AppLayout";
+    ViewData["Title"] = L["Business.AddAnother"];
+}
+<div class="kb-page-header">
+    <h1 class="h4 mb-0">@L["Business.AddAnother"]</h1>
+</div>
+<div class="card kb-card kb-form-card">
+    <div class="card-body">
+        <form method="post" asp-antiforgery="true" action="/app/businesses/new" novalidate>
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+            <div class="mb-3">
+                <label asp-for="BusinessName" class="form-label"></label>
+                <input asp-for="BusinessName" class="form-control" autocomplete="organization" />
+                <span asp-validation-for="BusinessName" class="invalid-feedback d-block"></span>
+            </div>
+            <div class="row g-3 mb-3">
+                <div class="col-md-7">
+                    <label asp-for="TimeZoneId" class="form-label"></label>
+                    <select asp-for="TimeZoneId" class="form-select" asp-items="@(new SelectList(TimeZoneChoices.All))"></select>
+                </div>
+                <div class="col-md-5">
+                    <label asp-for="CurrencyCode" class="form-label"></label>
+                    <select asp-for="CurrencyCode" class="form-select">
+                        @foreach (var currency in Currencies.Supported)
+                        {
+                            <option value="@currency">@L["Currency." + currency]</option>
+                        }
+                    </select>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary">@L["Business.Create"]</button>
+        </form>
+    </div>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

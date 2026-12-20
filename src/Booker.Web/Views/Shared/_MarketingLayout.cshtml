@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="@System.Globalization.CultureInfo.CurrentUICulture.Name"
+      data-theme-pref="@(User.Identity?.IsAuthenticated == true ? User.FindFirst(BookerClaimTypes.Theme)?.Value : null)">
+<head>
+    <partial name="_Head" />
+</head>
+<body class="kb-marketing d-flex flex-column min-vh-100">
+    <a class="visually-hidden-focusable kb-skip-link" href="#main">@L["Common.SkipToContent"]</a>
+    <header class="border-bottom kb-surface">
+        <nav class="navbar navbar-expand-lg" aria-label="@L["Nav.Main"]">
+            <div class="container">
+                <a class="navbar-brand fw-semibold d-flex align-items-center gap-2" href="/">
+                    <i class="bi bi-calendar2-check kb-brand-icon" aria-hidden="true"></i>KeyBooker
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#kb-marketing-nav"
+                        aria-controls="kb-marketing-nav" aria-expanded="false" aria-label="@L["Nav.Toggle"]">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="kb-marketing-nav">
+                    <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-1">
+                        <li class="nav-item"><partial name="_LanguageSelector" /></li>
+                        <li class="nav-item"><partial name="_ThemeSelector" /></li>
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <li class="nav-item"><a class="btn btn-primary ms-lg-2" href="/app">@L["Nav.OpenApp"]</a></li>
+                        }
+                        else
+                        {
+                            <li class="nav-item"><a class="nav-link" href="/login">@L["Nav.Login"]</a></li>
+                            <li class="nav-item"><a class="btn btn-primary ms-lg-2" href="/register">@L["Nav.StartFree"]</a></li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+    <main id="main" class="flex-grow-1">
+        @RenderBody()
+    </main>
+    <footer class="border-top py-4 kb-surface">
+        <div class="container d-flex flex-column flex-sm-row justify-content-between gap-2 small text-body-secondary">
+            <span>© @DateTime.UtcNow.Year KeyBooker</span>
+            <span class="d-flex gap-3"><a href="/privacy">@L["Nav.Privacy"]</a><a href="/terms">@L["Nav.Terms"]</a></span>
+        </div>
+    </footer>
+    <partial name="_Toast" />
+    <partial name="_Scripts" />
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

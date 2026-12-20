@@ -1,0 +1,36 @@
+@model LoginViewModel
+@{
+    ViewData["Title"] = L["Login.Title"];
+}
+<div class="container py-5 kb-narrow-sm">
+    <div class="card kb-card">
+        <div class="card-body p-4 p-md-5">
+            <h1 class="h3 mb-4">@L["Login.Title"]</h1>
+            <form method="post" asp-antiforgery="true" action="/login" novalidate>
+                <input type="hidden" asp-for="ReturnUrl" />
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+                <div class="mb-3">
+                    <label asp-for="Email" class="form-label"></label>
+                    <input asp-for="Email" class="form-control" autocomplete="username" />
+                    <span asp-validation-for="Email" class="invalid-feedback d-block"></span>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="Password" class="form-label"></label>
+                    <input asp-for="Password" class="form-control" autocomplete="current-password" />
+                    <span asp-validation-for="Password" class="invalid-feedback d-block"></span>
+                </div>
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div class="form-check">
+                        <input asp-for="RememberMe" class="form-check-input" />
+                        <label asp-for="RememberMe" class="form-check-label"></label>
+                    </div>
+                    <a href="/account/forgot-password" class="small">@L["Login.Forgot"]</a>
+                </div>
+                <button type="submit" class="btn btn-primary w-100">@L["Login.Submit"]</button>
+            </form>
+        </div>
+    </div>
+    <p class="text-center mt-3">@L["Login.NoAccount"] <a href="/register">@L["Nav.StartFree"]</a></p>
+    <p class="text-center small"><a href="/account/resend-confirmation">@L["Login.ResendConfirmation"]</a></p>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

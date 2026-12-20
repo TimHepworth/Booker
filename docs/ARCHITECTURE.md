@@ -56,10 +56,10 @@ are re-checked at the start of each phase.
 | SMS | Twilio | 8.x | Behind `ISmsProvider` |
 | CSS | Bootstrap | 5.3.x | Colour modes via `data-bs-theme` |
 | Icons | Bootstrap Icons | 1.13.x | |
-| JS | jQuery | 4.x (3.7.x fallback if a plugin needs it) | Plus native ES modules and Fetch |
+| JS | jQuery | 3.7.1 (needed by unobtrusive validation, ADR-028) | Plus native ES modules and Fetch |
 | Unit/integration tests | xUnit v3 | 4.x | |
 | Real database tests | Testcontainers.MsSql | 4.x | SQL Server Linux container |
-| Architecture tests | ArchUnitNET (xUnit v3) + Roslyn source scanning | 0.13.x / 5.x | ADR-021 |
+| Architecture tests | Reflection + Roslyn source scanning (xUnit v3) | Roslyn 5.x | ADR-021 |
 | End-to-end tests | Microsoft.Playwright (.NET) | 1.6x | |
 
 Third-party dependencies outside this table need a recorded decision.

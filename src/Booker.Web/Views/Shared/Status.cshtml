@@ -1,0 +1,10 @@
+@model int
+@{
+    ViewData["Title"] = L["Status.Title"];
+    var key = Model switch { 403 => "Status.403", 404 => "Status.404", 429 => "Status.429", >= 500 => "Status.500", _ => "Status.Other" };
+}
+<div class="container py-5 kb-narrow text-center">
+    <p class="display-6 fw-semibold mb-2">@Model</p>
+    <h1 class="h4 mb-3">@L[key]</h1>
+    <a class="btn btn-primary" href="/">@L["Common.BackHome"]</a>
+</div>

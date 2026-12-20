@@ -448,7 +448,7 @@ Procedures are added phase by phase. This list fixes the naming and responsibili
 
 **Tenancy and identity (Phase 1)**
 `KB_SP_Tenant_Create`, `KB_SP_Tenant_Get` (T), `KB_SP_Tenant_GetPublicProfileBySlug`,
-`KB_SP_Tenant_Update` (T), `KB_SP_Tenant_IsSlugAvailable`, `KB_SP_Tenant_ListForUser`,
+`KB_SP_Tenant_Update` (T), `KB_SP_Tenant_IsSlugAvailable`, `KB_SP_TenantUser_ListForUser`,
 `KB_SP_TenantUser_GetMembership`, `KB_SP_TenantUser_List` (T), `KB_SP_TenantUser_UpdateRole` (T),
 `KB_SP_TenantInvitation_Create` (T), `KB_SP_TenantInvitation_Accept`,
 `KB_SP_User_Create`, `KB_SP_User_Update`, `KB_SP_User_Delete`, `KB_SP_User_GetById`,

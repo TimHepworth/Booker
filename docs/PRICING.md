@@ -66,13 +66,13 @@ or "what is the `MaximumStaff` limit?".
 
 ---
 
-## 3. Open question P2 (Q2 in ARCHITECTURE): Free plan and resource-based industries
+## 3. Free plan and resource-based industries (P2, decided)
 
 The specification gives Free "All industry templates" but puts "Resource scheduling" in
 Standard. Taken literally, a single-room studio, a rehearsal room or a one-bay garage could
 choose its template on Free but not take a booking.
 
-**Proposed rule (needs Tim's confirmation):** the Free plan may use **one bookable resource as
+**Rule (accepted by Tim, 20 Dec 2026, ADR-029):** the Free plan may use **one bookable resource as
 the diary column**, mirroring its one staff member (`MaximumBookableResources = 1`).
 `ResourceScheduling` (Standard) unlocks multiple resources and bookings that need staff **and**
 resources together. This keeps every template genuinely usable on Free, and keeps the upgrade

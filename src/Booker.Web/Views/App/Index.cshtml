@@ -1,0 +1,39 @@
+@model DashboardViewModel
+@{
+    Layout = "_AppLayout";
+    ViewData["Title"] = L["Nav.Dashboard"];
+}
+<div class="kb-page-header">
+    <div>
+        <h1 class="h4 mb-1">@L["Dashboard.Welcome", Model.UserDisplayName]</h1>
+        <p class="text-body-secondary mb-0" data-kb-business-name>@Model.Membership.TenantDisplayName</p>
+    </div>
+</div>
+<div class="row g-3">
+    <div class="col-lg-7">
+        <div class="card kb-card h-100">
+            <div class="card-body">
+                <h2 class="h6 mb-3">@L["Dashboard.Business"]</h2>
+                <dl class="row mb-0 kb-details">
+                    <dt class="col-sm-5">@L["Field.YourRole"]</dt>
+                    <dd class="col-sm-7" data-kb-role>@L["Role." + Model.Membership.RoleCode]</dd>
+                    <dt class="col-sm-5">@L["Field.BookingPage"]</dt>
+                    <dd class="col-sm-7"><code>/book/@Model.Membership.Slug</code></dd>
+                    <dt class="col-sm-5">@L["Field.TimeZone"]</dt>
+                    <dd class="col-sm-7">@Model.Membership.TimeZoneId</dd>
+                    <dt class="col-sm-5">@L["Field.Currency"]</dt>
+                    <dd class="col-sm-7">@L["Currency." + Model.Membership.CurrencyCode]</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="card kb-card h-100 kb-empty">
+            <div class="card-body text-center d-flex flex-column justify-content-center">
+                <i class="bi bi-calendar2-week display-6 kb-accent" aria-hidden="true"></i>
+                <h2 class="h6 mt-3">@L["Dashboard.Empty.Title"]</h2>
+                <p class="text-body-secondary small mb-0">@L["Dashboard.Empty.Body"]</p>
+            </div>
+        </div>
+    </div>
+</div>

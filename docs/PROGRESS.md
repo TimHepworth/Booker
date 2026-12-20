@@ -4,13 +4,58 @@ _Last updated: 20 Dec 2026_
 
 ## Current phase
 
-**Phase 0: Architecture**, documentation complete, **awaiting Tim's review**.
-Phase 1 must not start until Phase 0 is reviewed and approved.
+**Phase 1: Foundation**, implemented and tested, **awaiting Tim's review**.
+Phase 0 was reviewed and merged (PR #1). Tim confirmed the bespoke diary (ADR-020) and the
+Free plan rule of 1 bookable resource plus 1 staff member (ADR-029).
 
 ## Build status
 
-No application code exists yet, so there is nothing to build. No build or test commands have
-been run. See [TEST_RESULTS.md](TEST_RESULTS.md).
+`dotnet build Booker.sln`: succeeded, 0 warnings, 0 errors (20 Dec 2026). All 147 tests pass.
+See [TEST_RESULTS.md](TEST_RESULTS.md).
+
+## Phase 1 completion report (spec §45)
+
+| | |
+|---|---|
+| **PHASE** | 1: Foundation |
+| **STATUS** | Complete, pending review |
+| **IMPLEMENTED** | Solution and SQL project; stored-procedure data layer (`IDatabaseExecutor`, `StoredProcedure`, `ParameterBuilder`, `DbRecord`, `MultiResultReader`, `SqlSession` unit of work, `SqlErrorTranslator`, `KbProcedures`); ASP.NET Core Identity on custom `KB_SP_` stores (users, platform roles, claims, logins, tokens, lockout, security stamp, 2FA storage); SQL data protection key ring; registration with business creation, email confirmation (development mailbox), login, logout, lockout, password reset and change; tenancy (business registration with unique slug, verified tenant context, business switching, permission policies); marketing and app layouts; light/dark/system themes without flash; English and French with saved preference and a JS i18n bundle; security headers with CSP nonces; rate limiting on authentication |
+| **DATABASE OBJECTS CREATED** | 16 tables (`KB_Users`, `KB_UserClaims`, `KB_UserLogins`, `KB_UserTokens`, `KB_PlatformRoles`, `KB_UserPlatformRoles`, `KB_PlatformRoleClaims`, `KB_Tenants`, `KB_Roles`, `KB_Permissions`, `KB_RolePermissions`, `KB_TenantUsers`, `KB_UserPreferences`, `KB_DataProtectionKeys`, `KB_AuditLogs`, `KB_SchemaVersions`); 8 indexes; table type `KB_TT_IdList`; role `kb_app_executor`; 41 `KB_SP_` procedures; seed data for 5 business roles, 12 permissions and the platform administrator role |
+| **FILES CREATED OR MODIFIED** | `Booker.sln`, `global.json`, `Directory.Build.props`, `Directory.Packages.props`, `.editorconfig`, `.gitignore`, `README.md`; `database/**`; `src/Booker.Domain/**`, `src/Booker.Application/**`, `src/Booker.Infrastructure/**`, `src/Booker.Web/**`; `tests/**` (4 test projects); `tools/create-app-login.sql`, `tools/generate-resx.py`; docs: PROGRESS, TEST_RESULTS, DECISIONS, ARCHITECTURE, DATABASE, PRICING |
+| **TESTS EXECUTED** | 147: unit 59, architecture 39, integration 43, end-to-end (Playwright Chromium) 6. All passed |
+| **BUILD RESULT** | Succeeded, 0 warnings (warnings are errors in `src/`) |
+| **ARCHITECTURAL COMPLIANCE** | Pass: layering tests; no EF; Roslyn scan finds no SQL strings, no `CommandType.Text`, no `AddWithValue`, `CommandText` only in the executor |
+| **STORED PROCEDURE COMPLIANCE** | Pass: every catalogued procedure exists, follows `KB_SP_<Entity>_<Action>`, has no dynamic SQL; the runtime login can execute procedures but is refused `SELECT`/`UPDATE`/`DELETE` on tables (tested) |
+| **TENANT ISOLATION** | Pass: a user cannot list, switch to, update or point preferences at another owner's business (repository, database and web tests); switching to a non-member business returns access denied |
+| **THEME COMPLIANCE** | Pass: colours only in `tokens.css`; no inline styles; theme applies before first paint and follows the user to a new browser (E2E); system theme follows the OS (E2E) |
+| **LOCALISATION COMPLIANCE** | Pass: en/fr key and placeholder parity; every key used exists; no hard-coded view text; saved language wins over the browser's on a new device (E2E) |
+| **INDUSTRY INDEPENDENCE** | Pass: no industry terms in Domain, Application, Infrastructure or procedures (test). No booking engine yet |
+| **KNOWN ISSUES** | See below |
+| **NEXT PHASE** | Phase 2: Template configuration (after review) |
+
+### Bugs found and fixed by the Phase 1 tests
+
+1. The "I agree to the terms" checkbox always failed browser validation, so nobody could register
+   from a browser. Replaced `[Range(true, true)]` with a `MustBeTrue` validator and client adapter.
+2. Signing in on a new device showed the browser's language instead of the saved one, because
+   localisation ran before authentication. Pipeline reordered (ADR-030).
+3. Error status pages re-ran the tenant middleware in the same request and crashed with a 500.
+4. The application role could not use table-valued parameter types; `Grants.sql` now grants
+   `EXECUTE` on every `KB_TT_` type.
+5. A cancelled request was reported as a database error; it is now an `OperationCanceledException`.
+6. Forms now declare `asp-antiforgery="true"` explicitly, with an architecture test.
+
+### Known issues and limitations
+
+* **Email** is only written to the development mailbox. A real provider is needed before any
+  public environment (planned with notifications; see DEVELOPMENT_PLAN).
+* **Two-factor authentication**: the stores persist authenticator keys and recovery codes, but
+  there is no 2FA set-up page yet.
+* **Data protection keys** are stored in SQL Server unencrypted at rest (ASP.NET logs a warning).
+  Production needs a certificate or key vault to protect them (Phase 15, deployment).
+* **Staff invitations** to an existing business are not built yet (Phase 3, staff).
+* End-to-end tests ran here with the Chromium already in this environment; on a new machine
+  Playwright's browser must be installed once (README).
 
 ## Environment inspection (20 Dec 2026)
 
@@ -78,11 +123,13 @@ Tim's Phase 0 focus points:
 
 ## Completed requirements
 
-* Phase 0 architecture documentation.
+* Phase 0 architecture documentation (merged).
+* Phase 1 foundation (this report).
 
 ## Outstanding requirements
 
-* Phases 1–15 (see DEVELOPMENT_PLAN.md).
+* Phases 2–15 (see DEVELOPMENT_PLAN.md).
+* Phase 1 follow-ups listed under known issues.
 * Commit DEPLOYMENT.md in Phase 15.
 
 ## Open questions for Tim
@@ -90,14 +137,11 @@ Tim's Phase 0 focus points:
 | # | Question | Proposed default | Needed by |
 |---|---|---|---|
 | Q1 | Hosting target | Host-agnostic design; Azure UK South suggested | Phase 15 |
-| Q2 / P2 | Free plan with resource-based industries | 1 bookable resource on Free (PRICING §3) | Phase 9 |
 | Q3 | Stripe Connect account configuration | Direct charges, business as merchant (ADR-017) | Phase 10 |
 | Q4 | SMS sender identity | Alphanumeric sender id | Phase 12 |
 | Q5 | Travel time source | Configured buffers; mapping API later | Phase 6 |
 | P1 | EUR prices for plans and SMS packages | Tim sets them in Stripe | Phase 10 |
-| ADR-020 | Bespoke diary vs FullCalendar Premium licence | Bespoke | Phase 5 |
 
 ## Next action
 
-Tim reviews the Phase 0 documents and answers or accepts the proposed defaults. Then Phase 1
-(Foundation) starts, on a machine with the .NET 10 SDK and Docker or SQL Server available.
+Tim reviews the Phase 1 pull request. After approval, Phase 2 (Template configuration) starts.

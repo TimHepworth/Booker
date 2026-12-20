@@ -1,0 +1,177 @@
+using System.Data;
+using Microsoft.Data.SqlClient;
+using Microsoft.Data.SqlClient.Server;
+
+namespace Booker.Infrastructure.Data;
+
+/// <summary>
+/// Builds explicitly typed stored procedure parameters. AddWithValue is never used (spec §7).
+/// Keep a reference to read output and return values after execution.
+/// </summary>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Naming", "CA1720:Identifier contains type name", Justification = "Method names deliberately mirror SQL Server type names (INT, DECIMAL, CHAR).")]
+public sealed class ParameterBuilder
+{
+    private const string ReturnValueName = "@__return";
+    private readonly List<SqlParameter> _parameters = [];
+
+    internal IReadOnlyList<SqlParameter> Parameters => _parameters;
+
+    public ParameterBuilder Int(string name, int? value) => Add(name, SqlDbType.Int, value);
+
+    public ParameterBuilder BigInt(string name, long? value) => Add(name, SqlDbType.BigInt, value);
+
+    public ParameterBuilder SmallInt(string name, short? value) => Add(name, SqlDbType.SmallInt, value);
+
+    public ParameterBuilder TinyInt(string name, byte? value) => Add(name, SqlDbType.TinyInt, value);
+
+    public ParameterBuilder Bit(string name, bool? value) => Add(name, SqlDbType.Bit, value);
+
+    public ParameterBuilder UniqueIdentifier(string name, Guid? value) => Add(name, SqlDbType.UniqueIdentifier, value);
+
+    public ParameterBuilder DateTime2(string name, DateTime? value, byte scale = 0)
+    {
+        if (value is { Kind: DateTimeKind.Local })
+        {
+            throw new ArgumentException("Booker stores UTC instants only. Convert before passing.", nameof(value));
+        }
+
+        return Add(name, SqlDbType.DateTime2, value, scale: scale);
+    }
+
+    public ParameterBuilder DateTimeOffset(string name, DateTimeOffset? value, byte scale = 0) =>
+        Add(name, SqlDbType.DateTimeOffset, value?.ToUniversalTime(), scale: scale);
+
+    public ParameterBuilder Decimal(string name, decimal? value, byte precision = 19, byte scale = 4) =>
+        Add(name, SqlDbType.Decimal, value, precision: precision, scale: scale);
+
+    /// <param name="size">Declared length, or -1 for NVARCHAR(MAX).</param>
+    public ParameterBuilder NVarChar(string name, string? value, int size) => AddString(name, SqlDbType.NVarChar, value, size);
+
+    /// <param name="size">Declared length, or -1 for VARCHAR(MAX).</param>
+    public ParameterBuilder VarChar(string name, string? value, int size) => AddString(name, SqlDbType.VarChar, value, size);
+
+    public ParameterBuilder Char(string name, string? value, int size) => AddString(name, SqlDbType.Char, value, size);
+
+    public ParameterBuilder Binary(string name, byte[]? value, int size) => Add(name, SqlDbType.Binary, value, size: size);
+
+    public ParameterBuilder VarBinary(string name, byte[]? value, int size) => Add(name, SqlDbType.VarBinary, value, size: size);
+
+    /// <summary>Table-valued parameter. <paramref name="typeName"/> must be a dbo.KB_TT_ type.</summary>
+    public ParameterBuilder Structured(string name, string typeName, IReadOnlyCollection<SqlDataRecord> rows)
+    {
+        ArgumentNullException.ThrowIfNull(rows);
+        if (!typeName.StartsWith("dbo.KB_TT_", StringComparison.Ordinal))
+        {
+            throw new ArgumentException("Table types must be dbo.KB_TT_ types.", nameof(typeName));
+        }
+
+        _parameters.Add(new SqlParameter(Validate(name), SqlDbType.Structured)
+        {
+            TypeName = typeName,
+            // SqlClient requires null (not an empty enumerable) for an empty TVP.
+            Value = rows.Count == 0 ? null : rows,
+        });
+        return this;
+    }
+
+    /// <summary>Convenience for dbo.KB_TT_IdList.</summary>
+    public ParameterBuilder IdList(string name, IEnumerable<long> ids)
+    {
+        var metadata = new SqlMetaData("Id", SqlDbType.BigInt);
+        var rows = ids.Distinct().Select(id =>
+        {
+            var record = new SqlDataRecord(metadata);
+            record.SetInt64(0, id);
+            return record;
+        }).ToList();
+        return Structured(name, "dbo.KB_TT_IdList", rows);
+    }
+
+    public ParameterBuilder OutputInt(string name) => AddOutput(name, SqlDbType.Int);
+
+    public ParameterBuilder OutputBigInt(string name) => AddOutput(name, SqlDbType.BigInt);
+
+    public ParameterBuilder OutputUniqueIdentifier(string name) => AddOutput(name, SqlDbType.UniqueIdentifier);
+
+    public ParameterBuilder OutputNVarChar(string name, int size) => AddOutput(name, SqlDbType.NVarChar, size);
+
+    public ParameterBuilder ReturnValue()
+    {
+        _parameters.Add(new SqlParameter(ReturnValueName, SqlDbType.Int) { Direction = ParameterDirection.ReturnValue });
+        return this;
+    }
+
+    /// <summary>Reads an output parameter after execution. Returns default for NULL.</summary>
+    public T? GetOutput<T>(string name)
+    {
+        var parameter = _parameters.SingleOrDefault(p => p.ParameterName == name && p.Direction is ParameterDirection.Output or ParameterDirection.InputOutput)
+                        ?? throw new InvalidOperationException($"No output parameter named {name}.");
+        return parameter.Value is null or DBNull ? default : (T)parameter.Value;
+    }
+
+    public int GetReturnValue()
+    {
+        var parameter = _parameters.SingleOrDefault(p => p.Direction == ParameterDirection.ReturnValue)
+                        ?? throw new InvalidOperationException("No return value parameter was added.");
+        return parameter.Value is int value ? value : 0;
+    }
+
+    private ParameterBuilder AddString(string name, SqlDbType type, string? value, int size)
+    {
+        if (size != -1 && value is not null && value.Length > size)
+        {
+            throw new ArgumentException($"Value for {name} exceeds its declared length of {size}.", nameof(value));
+        }
+
+        return Add(name, type, value, size: size);
+    }
+
+    private ParameterBuilder Add(string name, SqlDbType type, object? value, int? size = null, byte? precision = null, byte? scale = null)
+    {
+        var parameter = new SqlParameter(Validate(name), type) { Value = value ?? DBNull.Value };
+        if (size is not null)
+        {
+            parameter.Size = size.Value;
+        }
+
+        if (precision is not null)
+        {
+            parameter.Precision = precision.Value;
+        }
+
+        if (scale is not null)
+        {
+            parameter.Scale = scale.Value;
+        }
+
+        _parameters.Add(parameter);
+        return this;
+    }
+
+    private ParameterBuilder AddOutput(string name, SqlDbType type, int? size = null)
+    {
+        var parameter = new SqlParameter(Validate(name), type) { Direction = ParameterDirection.Output };
+        if (size is not null)
+        {
+            parameter.Size = size.Value;
+        }
+
+        _parameters.Add(parameter);
+        return this;
+    }
+
+    private string Validate(string name)
+    {
+        if (string.IsNullOrWhiteSpace(name) || name[0] != '@')
+        {
+            throw new ArgumentException("Parameter names must start with '@'.", nameof(name));
+        }
+
+        if (_parameters.Any(p => p.ParameterName == name))
+        {
+            throw new ArgumentException($"Parameter {name} was added twice.", nameof(name));
+        }
+
+        return name;
+    }
+}
