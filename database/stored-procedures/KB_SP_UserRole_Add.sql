@@ -1,4 +1,4 @@
-CREATE PROCEDURE dbo.KB_SP_UserRole_Add
+CREATE OR ALTER PROCEDURE dbo.KB_SP_UserRole_Add
     @UserId          BIGINT,
     @NormalizedName  NVARCHAR (256)
 AS

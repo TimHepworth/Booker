@@ -1,4 +1,4 @@
-CREATE PROCEDURE dbo.KB_SP_Tenant_IsSlugAvailable
+CREATE OR ALTER PROCEDURE dbo.KB_SP_Tenant_IsSlugAvailable
     @Slug VARCHAR (80)
 AS
 /*  Purpose : Check whether a public booking slug is free. Result: scalar BIT. */

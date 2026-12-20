@@ -1,4 +1,4 @@
-CREATE PROCEDURE dbo.KB_SP_RoleClaim_List
+CREATE OR ALTER PROCEDURE dbo.KB_SP_RoleClaim_List
     @RoleId INT
 AS
 /*  Purpose : List a platform role's claims. */

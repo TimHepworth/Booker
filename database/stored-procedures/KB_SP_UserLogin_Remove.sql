@@ -1,4 +1,4 @@
-CREATE PROCEDURE dbo.KB_SP_UserLogin_Remove
+CREATE OR ALTER PROCEDURE dbo.KB_SP_UserLogin_Remove
     @UserId         BIGINT,
     @LoginProvider  NVARCHAR (128),
     @ProviderKey    NVARCHAR (256)

@@ -71,13 +71,13 @@ public sealed class DatabaseSecurityTests(SqlServerFixture sql)
             SELECT (SELECT COUNT(*) FROM dbo.KB_Roles),
                    (SELECT COUNT(*) FROM dbo.KB_Permissions),
                    (SELECT COUNT(*) FROM dbo.KB_PlatformRoles WHERE Name = N'PlatformAdministrator'),
-                   (SELECT COUNT(*) FROM dbo.KB_SchemaVersions WHERE ScriptKind = 'Seed')
+                   (SELECT COUNT(*) FROM dbo.KB_SchemaVersions WHERE ScriptName LIKE N'seed/%')
             """;
         await using var reader = await command.ExecuteReaderAsync(TestContext.Current.CancellationToken);
         Assert.True(await reader.ReadAsync(TestContext.Current.CancellationToken));
         Assert.Equal(5, reader.GetInt32(0));
         Assert.Equal(12, reader.GetInt32(1));
         Assert.Equal(1, reader.GetInt32(2));
-        Assert.Equal(3, reader.GetInt32(3)); // seed scripts journalled
+        Assert.Equal(2, reader.GetInt32(3)); // seed scripts journalled
     }
 }

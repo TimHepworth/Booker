@@ -1,23 +1,21 @@
 using System.Security.Cryptography;
-using System.Text.RegularExpressions;
 using Booker.Tests.Shared;
 using Microsoft.Data.SqlClient;
-using Microsoft.SqlServer.Dac;
+using Booker.DbMigrate;
 using Testcontainers.MsSql;
 
 namespace Booker.IntegrationTests;
 
 /// <summary>
-/// Gives the test run its own Booker database, deployed from the dacpac exactly as production is, and a
+/// Gives the test run its own Booker database, built from the /database SQL scripts by the same migrator production uses, and a
 /// least-privilege application login created with tools/create-app-login.sql.
 /// SQL Server comes from BOOKER_TEST_SQL_ADMIN (an administrator connection string) when it is set,
 /// otherwise from a disposable Testcontainers SQL Server (Docker required).
 /// The administrator SQL in this class is test set-up only; application code never runs inline SQL.
 /// </summary>
-public sealed partial class SqlServerFixture : IAsyncLifetime
+public sealed class SqlServerFixture : IAsyncLifetime
 {
     private const string AdminVariable = "BOOKER_TEST_SQL_ADMIN";
-    private static readonly string[] BuildConfigurations = ["Debug", "Release"];
     private MsSqlContainer? _container;
     private BookerWebFactory? _web;
 
@@ -29,6 +27,20 @@ public sealed partial class SqlServerFixture : IAsyncLifetime
     public string DatabaseName { get; } = "BookerTest_" + Guid.NewGuid().ToString("N")[..10];
 
     private string AppLogin { get; } = "kb_test_" + Guid.NewGuid().ToString("N")[..10];
+
+    private readonly List<string> _scratchDatabases = [];
+
+    /// <summary>Connection string (administrator) for a new, empty database name that is dropped after the run.</summary>
+    public string NewScratchDatabase()
+    {
+        var name = "BookerScratch_" + Guid.NewGuid().ToString("N")[..10];
+        lock (_scratchDatabases)
+        {
+            _scratchDatabases.Add(name);
+        }
+
+        return new SqlConnectionStringBuilder(AdminConnectionString) { InitialCatalog = name }.ConnectionString;
+    }
 
     public BookerWebFactory Web => _web ??= new BookerWebFactory(AppConnectionString);
 
@@ -44,7 +56,7 @@ public sealed partial class SqlServerFixture : IAsyncLifetime
 
         AdminConnectionString = new SqlConnectionStringBuilder(server) { InitialCatalog = "master", TrustServerCertificate = true }.ConnectionString;
 
-        DeployDacpac();
+        await DeployAsync().ConfigureAwait(false);
 
         var appPassword = "Kb!" + Convert.ToHexString(RandomNumberGenerator.GetBytes(16)) + "a";
         await RunScriptAsync(
@@ -87,6 +99,16 @@ public sealed partial class SqlServerFixture : IAsyncLifetime
             END
             IF SUSER_ID(N'{AppLogin}') IS NOT NULL DROP LOGIN [{AppLogin}];
             """).ConfigureAwait(false);
+        foreach (var scratch in _scratchDatabases)
+        {
+            await ExecuteAdminAsync(connection, $"""
+                IF DB_ID(N'{scratch}') IS NOT NULL
+                BEGIN
+                    ALTER DATABASE [{scratch}] SET SINGLE_USER WITH ROLLBACK IMMEDIATE;
+                    DROP DATABASE [{scratch}];
+                END
+                """).ConfigureAwait(false);
+        }
     }
 
     /// <summary>Opens an administrator connection to the test database (for assertions only).</summary>
@@ -97,34 +119,18 @@ public sealed partial class SqlServerFixture : IAsyncLifetime
         return connection;
     }
 
-    private void DeployDacpac()
+    private async Task DeployAsync()
     {
-        var root = RepositoryRoot.Find();
-        var dacpac = BuildConfigurations
-            .Select(c => Path.Combine(root, "database", "bin", c, "Booker.Database.dacpac"))
-            .Where(File.Exists)
-            .OrderByDescending(File.GetLastWriteTimeUtc)
-            .FirstOrDefault()
-            ?? throw new InvalidOperationException("Booker.Database.dacpac not found. Build database/Booker.Database.sqlproj first.");
-
-        using var package = DacPackage.Load(dacpac);
-        var services = new DacServices(AdminConnectionString);
-        services.Deploy(package, DatabaseName, upgradeExisting: false, new DacDeployOptions { CreateNewDatabase = true, BlockOnPossibleDataLoss = true });
+        var databaseConnection = new SqlConnectionStringBuilder(AdminConnectionString) { InitialCatalog = DatabaseName }.ConnectionString;
+        var migrator = new DatabaseMigrator(Path.Combine(RepositoryRoot.Find(), "database"), TextWriter.Null);
+        await migrator.CreateDatabaseIfMissingAsync(databaseConnection).ConfigureAwait(false);
+        await migrator.MigrateAsync(databaseConnection).ConfigureAwait(false);
     }
 
     private async Task RunScriptAsync(string path, IReadOnlyDictionary<string, string> variables)
     {
-        var script = await File.ReadAllTextAsync(path).ConfigureAwait(false);
-        foreach (var (name, value) in variables)
-        {
-            script = script.Replace($"$({name})", value, StringComparison.Ordinal);
-        }
-
-        await using var connection = await OpenAdminAsync().ConfigureAwait(false);
-        foreach (var batch in GoSeparator().Split(script).Where(b => !string.IsNullOrWhiteSpace(b)))
-        {
-            await ExecuteAdminAsync(connection, batch).ConfigureAwait(false);
-        }
+        var connection = new SqlConnectionStringBuilder(AdminConnectionString) { InitialCatalog = DatabaseName }.ConnectionString;
+        await DatabaseMigrator.RunFileAsync(connection, path, variables).ConfigureAwait(false);
     }
 
     private static async Task ExecuteAdminAsync(SqlConnection connection, string sql)
@@ -133,7 +139,4 @@ public sealed partial class SqlServerFixture : IAsyncLifetime
         command.CommandText = sql;
         await command.ExecuteNonQueryAsync().ConfigureAwait(false);
     }
-
-    [GeneratedRegex(@"^\s*GO\s*$", RegexOptions.Multiline | RegexOptions.IgnoreCase)]
-    private static partial Regex GoSeparator();
 }

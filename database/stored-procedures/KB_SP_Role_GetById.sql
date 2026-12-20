@@ -1,4 +1,4 @@
-CREATE PROCEDURE dbo.KB_SP_Role_GetById
+CREATE OR ALTER PROCEDURE dbo.KB_SP_Role_GetById
     @RoleId INT
 AS
 /*  Purpose : Find a platform role. */

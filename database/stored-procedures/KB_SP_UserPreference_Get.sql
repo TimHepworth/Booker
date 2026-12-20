@@ -1,4 +1,4 @@
-CREATE PROCEDURE dbo.KB_SP_UserPreference_Get
+CREATE OR ALTER PROCEDURE dbo.KB_SP_UserPreference_Get
     @UserId BIGINT
 AS
 /*  Purpose : Get a user's language, theme and last business. Result: zero or one row. */

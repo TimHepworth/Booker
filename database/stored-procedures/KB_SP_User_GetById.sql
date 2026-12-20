@@ -1,4 +1,4 @@
-CREATE PROCEDURE dbo.KB_SP_User_GetById
+CREATE OR ALTER PROCEDURE dbo.KB_SP_User_GetById
     @UserId BIGINT
 AS
 /*  Purpose : Find an Identity user. Result: zero or one user row. */

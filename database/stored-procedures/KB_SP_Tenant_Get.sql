@@ -1,4 +1,4 @@
-CREATE PROCEDURE dbo.KB_SP_Tenant_Get
+CREATE OR ALTER PROCEDURE dbo.KB_SP_Tenant_Get
     @TenantId INT
 AS
 /*  Purpose : Get the current tenant's profile.

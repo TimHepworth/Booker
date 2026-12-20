@@ -1,4 +1,4 @@
-CREATE PROCEDURE dbo.KB_SP_UserClaim_List
+CREATE OR ALTER PROCEDURE dbo.KB_SP_UserClaim_List
     @UserId BIGINT
 AS
 /*  Purpose : List a user's claims. */

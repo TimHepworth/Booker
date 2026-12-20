@@ -1,4 +1,4 @@
-CREATE PROCEDURE dbo.KB_SP_User_Update
+CREATE OR ALTER PROCEDURE dbo.KB_SP_User_Update
     @UserId                    BIGINT,
     @ExpectedConcurrencyStamp  NVARCHAR (256),
     @UserName                  NVARCHAR (256),

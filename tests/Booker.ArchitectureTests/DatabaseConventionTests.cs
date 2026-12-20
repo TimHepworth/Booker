@@ -9,31 +9,49 @@ public sealed partial class DatabaseConventionTests
 {
     private static readonly string Database = Path.Combine(Source.Root, "database");
 
-    public static TheoryData<string, string, string> FolderRules => new()
+    public static TheoryData<string, string, string> RepeatableFolders => new()
     {
-        { "tables", "TABLE", "KB_" },
         { "stored-procedures", "PROCEDURE", "KB_SP_" },
         { "functions", "FUNCTION", "KB_FN_" },
-        { "types", "TYPE", "KB_TT_" },
     };
 
     [Theory]
-    [MemberData(nameof(FolderRules))]
-    public void Objects_use_the_KB_prefixes_and_match_their_file_names(string folder, string objectType, string prefix)
+    [MemberData(nameof(RepeatableFolders))]
+    public void Repeatable_objects_use_CREATE_OR_ALTER_with_the_KB_prefix_and_their_file_name(string folder, string objectType, string prefix)
     {
         var path = Path.Combine(Database, folder);
         if (!Directory.Exists(path))
         {
-            return; // e.g. no functions yet
+            return; // no functions yet
         }
 
         foreach (var file in Directory.EnumerateFiles(path, "*.sql"))
         {
-            var match = Regex.Match(File.ReadAllText(file), $@"\bCREATE\s+(OR\s+ALTER\s+)?{objectType}\s+dbo\.(?<name>\w+)", RegexOptions.IgnoreCase);
-            Assert.True(match.Success, $"{Source.Relative(file)} does not create a dbo {objectType}.");
+            var match = Regex.Match(File.ReadAllText(file), $@"\bCREATE\s+OR\s+ALTER\s+{objectType}\s+dbo\.(?<name>\w+)", RegexOptions.IgnoreCase);
+            Assert.True(match.Success, $"{Source.Relative(file)} must use CREATE OR ALTER {objectType} dbo.<name> so it can be re-applied.");
             var name = match.Groups["name"].Value;
             Assert.StartsWith(prefix, name, StringComparison.Ordinal);
             Assert.Equal(Path.GetFileNameWithoutExtension(file), name);
+        }
+    }
+
+    [Fact]
+    public void Migrations_are_numbered_and_create_only_KB_objects()
+    {
+        var files = Directory.EnumerateFiles(Path.Combine(Database, "migrations"), "*.sql").ToList();
+        Assert.NotEmpty(files);
+        foreach (var file in files)
+        {
+            Assert.Matches(@"^\d{4}_[A-Za-z0-9_]+\.sql$", Path.GetFileName(file));
+            var sql = StripComments(File.ReadAllText(file));
+            foreach (Match created in Regex.Matches(sql, @"\bCREATE\s+(?<kind>TABLE|TYPE|VIEW)\s+dbo\.(?<name>\w+)", RegexOptions.IgnoreCase))
+            {
+                var prefix = string.Equals(created.Groups["kind"].Value, "TYPE", StringComparison.OrdinalIgnoreCase) ? "KB_TT_" : "KB_";
+                Assert.True(created.Groups["name"].Value.StartsWith(prefix, StringComparison.Ordinal), $"{Source.Relative(file)}: {created.Value}");
+            }
+
+            Assert.False(Regex.IsMatch(sql, @"\bCREATE\s+(OR\s+ALTER\s+)?(PROCEDURE|PROC|FUNCTION)\b", RegexOptions.IgnoreCase),
+                $"{Source.Relative(file)}: procedures and functions belong in their own re-runnable files, not in migrations.");
         }
     }
 

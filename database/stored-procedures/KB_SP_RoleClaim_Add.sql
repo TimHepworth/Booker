@@ -1,4 +1,4 @@
-CREATE PROCEDURE dbo.KB_SP_RoleClaim_Add
+CREATE OR ALTER PROCEDURE dbo.KB_SP_RoleClaim_Add
     @RoleId      INT,
     @ClaimType   NVARCHAR (256),
     @ClaimValue  NVARCHAR (1024)

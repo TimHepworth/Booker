@@ -1,4 +1,4 @@
-CREATE PROCEDURE dbo.KB_SP_UserRole_List
+CREATE OR ALTER PROCEDURE dbo.KB_SP_UserRole_List
     @UserId BIGINT
 AS
 /*  Purpose : List a user's platform role names. */

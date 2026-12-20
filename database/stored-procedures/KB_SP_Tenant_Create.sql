@@ -1,4 +1,4 @@
-CREATE PROCEDURE dbo.KB_SP_Tenant_Create
+CREATE OR ALTER PROCEDURE dbo.KB_SP_Tenant_Create
     @ActorUserId     BIGINT,
     @Slug            VARCHAR (80),
     @DisplayName     NVARCHAR (200),

@@ -1,4 +1,4 @@
-CREATE PROCEDURE dbo.KB_SP_AuditLog_Write
+CREATE OR ALTER PROCEDURE dbo.KB_SP_AuditLog_Write
     @TenantId     INT,
     @ActorUserId  BIGINT,
     @ActorKind    VARCHAR (20),

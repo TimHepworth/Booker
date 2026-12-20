@@ -1,4 +1,4 @@
-CREATE PROCEDURE dbo.KB_SP_UserClaim_ListUsersForClaim
+CREATE OR ALTER PROCEDURE dbo.KB_SP_UserClaim_ListUsersForClaim
     @ClaimType   NVARCHAR (256),
     @ClaimValue  NVARCHAR (1024)
 AS
