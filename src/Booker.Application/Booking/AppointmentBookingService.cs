@@ -74,11 +74,13 @@ public sealed class AppointmentBookingService(
 
     /// <summary>
     /// Moves an appointment (drag and drop) and optionally changes its length (resize). It keeps its staff and
-    /// resources; the new time must suit them.
+    /// resources unless <paramref name="staffIds"/> or <paramref name="resourceIds"/> name new ones (a drag to
+    /// another diary column); the new time must suit them, with the same checks as a new booking.
     /// </summary>
     public async Task<byte[]> RescheduleAsync(
         int tenantId, long? actorUserId, long appointmentId, byte[] expectedRowVersion, DateTime newStartUtc, int? newDurationMinutes = null,
-        BookingSource source = BookingSource.Staff, bool ignoreWorkingHours = false, CancellationToken cancellationToken = default)
+        BookingSource source = BookingSource.Staff, bool ignoreWorkingHours = false, IReadOnlyList<int>? staffIds = null,
+        IReadOnlyList<int>? resourceIds = null, CancellationToken cancellationToken = default)
     {
         var existing = await appointments.GetAsync(tenantId, appointmentId, cancellationToken).ConfigureAwait(false) ?? throw new NotFoundException();
         var services = existing.Services.Select(s => new BookingServiceLine(s.ServiceId, s.DurationMinutes)).ToList();
@@ -103,8 +105,8 @@ public sealed class AppointmentBookingService(
             StartUtc = newStartUtc,
             Services = services,
             Attendees = [.. existing.ActiveAttendees.Select(a => new BookingAttendee(a.CustomerId, a.ServiceRecipientId, a.Places))],
-            StaffIds = [.. existing.Staff.Select(s => s.OwnerId).Distinct()],
-            ResourceIds = [.. existing.Resources.Select(r => r.OwnerId).Distinct()],
+            StaffIds = staffIds ?? [.. existing.Staff.Select(s => s.OwnerId).Distinct()],
+            ResourceIds = resourceIds ?? [.. existing.Resources.Select(r => r.OwnerId).Distinct()],
             LocationId = existing.Appointment.LocationId,
             AddressId = existing.Appointment.AddressId,
             Capacity = existing.Appointment.Capacity,
