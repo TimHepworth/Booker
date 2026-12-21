@@ -132,6 +132,58 @@ public sealed class ParameterBuilder
         return Structured(name, "dbo.KB_TT_FieldOption", records);
     }
 
+    /// <summary>dbo.KB_TT_WeeklyInterval: (DayOfWeek ISO 1-7, StartLocal, EndLocal, Kind) rows.</summary>
+    public ParameterBuilder WeeklyIntervals(string name, IEnumerable<Domain.Management.WeeklyInterval> intervals)
+    {
+        SqlMetaData[] metadata =
+        [
+            new("DayOfWeek", SqlDbType.TinyInt),
+            new("StartLocal", SqlDbType.Time, 0, 0),
+            new("EndLocal", SqlDbType.Time, 0, 0),
+            new("Kind", SqlDbType.VarChar, 10),
+        ];
+        var records = intervals.Select(interval =>
+        {
+            var record = new SqlDataRecord(metadata);
+            record.SetByte(0, checked((byte)interval.DayOfWeek));
+            record.SetTimeSpan(1, interval.Start.ToTimeSpan());
+            record.SetTimeSpan(2, interval.End.ToTimeSpan());
+            record.SetString(3, interval.Kind.ToString());
+            return record;
+        }).ToList();
+        return Structured(name, "dbo.KB_TT_WeeklyInterval", records);
+    }
+
+    /// <summary>dbo.KB_TT_ServiceRequirement: (Ordinal, Kind, ResourceTypeId, Quantity) rows, numbered in order from 1.</summary>
+    public ParameterBuilder ServiceRequirements(string name, IEnumerable<(string Kind, int? ResourceTypeId, int Quantity)> requirements)
+    {
+        SqlMetaData[] metadata =
+        [
+            new("Ordinal", SqlDbType.TinyInt),
+            new("Kind", SqlDbType.VarChar, 10),
+            new("ResourceTypeId", SqlDbType.Int),
+            new("Quantity", SqlDbType.TinyInt),
+        ];
+        var records = requirements.Select((requirement, index) =>
+        {
+            var record = new SqlDataRecord(metadata);
+            record.SetByte(0, checked((byte)(index + 1)));
+            record.SetString(1, requirement.Kind);
+            if (requirement.ResourceTypeId is { } typeId)
+            {
+                record.SetInt32(2, typeId);
+            }
+            else
+            {
+                record.SetDBNull(2);
+            }
+
+            record.SetByte(3, checked((byte)requirement.Quantity));
+            return record;
+        }).ToList();
+        return Structured(name, "dbo.KB_TT_ServiceRequirement", records);
+    }
+
     public ParameterBuilder OutputInt(string name) => AddOutput(name, SqlDbType.Int);
 
     public ParameterBuilder OutputBigInt(string name) => AddOutput(name, SqlDbType.BigInt);

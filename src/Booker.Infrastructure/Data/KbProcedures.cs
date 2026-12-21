@@ -76,6 +76,7 @@ public static class KbProcedures
     {
         public static readonly StoredProcedure GetMembership = new("dbo.KB_SP_TenantUser_GetMembership");
         public static readonly StoredProcedure ListForUser = new("dbo.KB_SP_TenantUser_ListForUser");
+        public static readonly StoredProcedure ListMembers = new("dbo.KB_SP_TenantUser_ListMembers");
     }
 
     public static class UserPreference
@@ -132,5 +133,128 @@ public static class KbProcedures
     {
         public static readonly StoredProcedure Set = new("dbo.KB_SP_CustomFieldValue_Set");
         public static readonly StoredProcedure ListForEntity = new("dbo.KB_SP_CustomFieldValue_ListForEntity");
+    }
+
+    public static class Location
+    {
+        public static readonly StoredProcedure List = new("dbo.KB_SP_Location_List");
+        public static readonly StoredProcedure Get = new("dbo.KB_SP_Location_Get");
+        public static readonly StoredProcedure Create = new("dbo.KB_SP_Location_Create");
+        public static readonly StoredProcedure Update = new("dbo.KB_SP_Location_Update");
+    }
+
+    public static class LocationWorkingHours
+    {
+        public static readonly StoredProcedure Replace = new("dbo.KB_SP_LocationWorkingHours_Replace");
+    }
+
+    public static class LocationClosure
+    {
+        public static readonly StoredProcedure Add = new("dbo.KB_SP_LocationClosure_Add");
+        public static readonly StoredProcedure Remove = new("dbo.KB_SP_LocationClosure_Remove");
+    }
+
+    public static class Staff
+    {
+        public static readonly StoredProcedure List = new("dbo.KB_SP_Staff_List");
+        public static readonly StoredProcedure Get = new("dbo.KB_SP_Staff_Get");
+        public static readonly StoredProcedure Create = new("dbo.KB_SP_Staff_Create");
+        public static readonly StoredProcedure Update = new("dbo.KB_SP_Staff_Update");
+    }
+
+    public static class StaffAvailability
+    {
+        public static readonly StoredProcedure Replace = new("dbo.KB_SP_StaffAvailability_Replace");
+    }
+
+    public static class StaffTimeOff
+    {
+        public static readonly StoredProcedure Add = new("dbo.KB_SP_StaffTimeOff_Add");
+        public static readonly StoredProcedure Remove = new("dbo.KB_SP_StaffTimeOff_Remove");
+    }
+
+    public static class StaffService
+    {
+        public static readonly StoredProcedure ReplaceForStaff = new("dbo.KB_SP_StaffService_ReplaceForStaff");
+        public static readonly StoredProcedure ReplaceForService = new("dbo.KB_SP_StaffService_ReplaceForService");
+    }
+
+    public static class StaffLocation
+    {
+        public static readonly StoredProcedure Replace = new("dbo.KB_SP_StaffLocation_Replace");
+    }
+
+    public static class ResourceType
+    {
+        public static readonly StoredProcedure List = new("dbo.KB_SP_ResourceType_List");
+        public static readonly StoredProcedure Create = new("dbo.KB_SP_ResourceType_Create");
+    }
+
+    public static class Resource
+    {
+        public static readonly StoredProcedure List = new("dbo.KB_SP_Resource_List");
+        public static readonly StoredProcedure Get = new("dbo.KB_SP_Resource_Get");
+        public static readonly StoredProcedure Create = new("dbo.KB_SP_Resource_Create");
+        public static readonly StoredProcedure Update = new("dbo.KB_SP_Resource_Update");
+    }
+
+    public static class ResourceAvailability
+    {
+        public static readonly StoredProcedure Replace = new("dbo.KB_SP_ResourceAvailability_Replace");
+    }
+
+    public static class ResourceClosure
+    {
+        public static readonly StoredProcedure Add = new("dbo.KB_SP_ResourceClosure_Add");
+        public static readonly StoredProcedure Remove = new("dbo.KB_SP_ResourceClosure_Remove");
+    }
+
+    public static class ServiceCategory
+    {
+        public static readonly StoredProcedure List = new("dbo.KB_SP_ServiceCategory_List");
+        public static readonly StoredProcedure Save = new("dbo.KB_SP_ServiceCategory_Save");
+        public static readonly StoredProcedure Delete = new("dbo.KB_SP_ServiceCategory_Delete");
+    }
+
+    public static class Service
+    {
+        public static readonly StoredProcedure List = new("dbo.KB_SP_Service_List");
+        public static readonly StoredProcedure Get = new("dbo.KB_SP_Service_Get");
+        public static readonly StoredProcedure Create = new("dbo.KB_SP_Service_Create");
+        public static readonly StoredProcedure Update = new("dbo.KB_SP_Service_Update");
+    }
+
+    public static class Customer
+    {
+        public static readonly StoredProcedure Search = new("dbo.KB_SP_Customer_Search");
+        public static readonly StoredProcedure Get = new("dbo.KB_SP_Customer_Get");
+        public static readonly StoredProcedure History = new("dbo.KB_SP_Customer_History");
+        public static readonly StoredProcedure Create = new("dbo.KB_SP_Customer_Create");
+        public static readonly StoredProcedure Update = new("dbo.KB_SP_Customer_Update");
+        public static readonly StoredProcedure SetArchived = new("dbo.KB_SP_Customer_SetArchived");
+    }
+
+    public static class CustomerContact
+    {
+        public static readonly StoredProcedure Add = new("dbo.KB_SP_CustomerContact_Add");
+        public static readonly StoredProcedure Remove = new("dbo.KB_SP_CustomerContact_Remove");
+    }
+
+    public static class CustomerNote
+    {
+        public static readonly StoredProcedure Add = new("dbo.KB_SP_CustomerNote_Add");
+        public static readonly StoredProcedure Remove = new("dbo.KB_SP_CustomerNote_Remove");
+    }
+
+    public static class ServiceRecipient
+    {
+        public static readonly StoredProcedure Create = new("dbo.KB_SP_ServiceRecipient_Create");
+        public static readonly StoredProcedure Update = new("dbo.KB_SP_ServiceRecipient_Update");
+    }
+
+    public static class Onboarding
+    {
+        public static readonly StoredProcedure Get = new("dbo.KB_SP_Onboarding_Get");
+        public static readonly StoredProcedure SetStep = new("dbo.KB_SP_Onboarding_SetStep");
     }
 }

@@ -352,3 +352,57 @@ Tim's confirmation), **Superseded**.
 * **Consequences:** Resolved configuration is cached per business for 60 seconds and evicted on change
   on the server that made it; another server may show the old value for up to a minute.
 
+### ADR-034: Management screens driven by capabilities, not industries
+
+* **Status:** Accepted (Phase 3)
+* **Decision:** `ManagementFeatures` is derived only from the resolved configuration (capabilities, their
+  parameters and the template's resource types). Screens show or hide staff, resources, group capacity,
+  buffers, time-based pricing, service recipients and customer addresses from it, and all labels come
+  from terminology. No code reads an industry or template code.
+* **Reason:** The core test in CLAUDE.md: a new industry must work through configuration alone. A salon
+  and a driving instructor use the same controllers and views (tested end to end).
+* **Consequences:** A new kind of field or screen needs a capability, not an `if` on the industry.
+
+### ADR-035: Customer communication preferences as columns
+
+* **Status:** Accepted (Phase 3)
+* **Decision:** SMS and email reminder preferences live on `KB_Customers`, with `PreferencesUpdatedUtc`.
+* **Reason:** They are one-to-one with the customer and always read together; a separate table added a
+  join and a write for no benefit. Marketing consent stays out until it is needed.
+
+### ADR-036: Local dates for location closures, UTC for time off and resource closures
+
+* **Status:** Accepted (Phase 3)
+* **Decision:** Location closures store local dates. Staff time off and resource closures store UTC
+  instants; screens take local date and time in the business's time zone and convert with
+  `ManagementRules.ToUtc`. Weekly hours are local times.
+* **Reason:** A bank holiday is a calendar day; a staff member's afternoon off is an instant range that
+  the availability engine (Phase 5) compares with UTC appointments. Conversion handles clock changes.
+
+### ADR-037: Customer history from the audit log
+
+* **Status:** Accepted (Phase 3)
+* **Decision:** Every customer write is audited, and the customer page lists that audit trail
+  (`KB_SP_Customer_History`). Appointment history joins in when appointments exist.
+* **Reason:** Real data from day one without a second history table.
+
+### ADR-038: Onboarding wizard is resumable and never forces a redirect
+
+* **Status:** Accepted (Phase 3)
+* **Decision:** The wizard covers spec §17 steps 3–9 (industry, business details, location, staff,
+  services, rules, review). The furthest step reached is stored and only moves forward; the dashboard
+  shows a "continue setting up" card. Template defaults fill each step. Nothing redirects users into the
+  wizard; every step's data can also be edited in the normal screens.
+* **Reason:** Owners often want to look around first, and invited staff should never see the wizard.
+
+### ADR-039: Minimum SQL Server version is 2019, at compatibility level 130 or above
+
+* **Status:** Accepted (Phase 3)
+* **Decision:** Scripts avoid features newer than SQL Server 2019 and compatibility level 130. The
+  override check in `0003` validates a single JSON value with `ISJSON(N'{"v":' + ValueJson + N'}')`
+  instead of the two-argument `ISJSON` (SQL Server 2022, level 160).
+* **Reason:** Tim's development server is SQL Server 2019. SQL Server 2017 cannot be supported because
+  the database uses a UTF-8 collation.
+* **Consequences:** Tim's server is 2019 RTM; later cumulative updates fixed UTF-8 collation bugs, so
+  applying the latest CU is recommended.
+

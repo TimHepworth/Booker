@@ -1,0 +1,71 @@
+@model LocationPageModel
+@{
+    Layout = "_AppLayout";
+    var singular = await Config.TermAsync("Term.Location");
+    var isNew = Model.Form.LocationId is null;
+    ViewData["Title"] = isNew ? L["Common.AddNew", singular].Value : Model.Form.Name;
+    var action = isNew ? "/app/locations/new" : $"/app/locations/{Model.Form.LocationId}";
+}
+<div class="kb-page-header">
+    <div class="min-w-0">
+        <a class="small" href="/app/locations">@L["Common.BackTo", await Config.TermAsync("Term.Location", plural: true)]</a>
+        <h1 class="h4 mb-0 text-truncate">@ViewData["Title"]</h1>
+    </div>
+</div>
+<form method="post" asp-antiforgery="true" action="@action" novalidate data-kb-location-form>
+    <input type="hidden" name="Form.RowVersion" value="@Model.Form.RowVersion" />
+    <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+    <div class="row g-3">
+        <div class="col-xl-6">
+            <div class="card kb-card h-100">
+                <div class="card-body">
+                    <h2 class="h6 mb-3">@L["Locations.Details"]</h2>
+                    <div class="mb-3">
+                        <label asp-for="Form.Name" class="form-label"></label>
+                        <input asp-for="Form.Name" class="form-control" />
+                    </div>
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-7">
+                            <label asp-for="Form.TimeZoneId" class="form-label"></label>
+                            <select asp-for="Form.TimeZoneId" class="form-select" asp-items="@(new SelectList(TimeZoneChoices.All))"></select>
+                        </div>
+                        <div class="col-md-5">
+                            <label asp-for="Form.Phone" class="form-label"></label>
+                            <input asp-for="Form.Phone" class="form-control" type="tel" />
+                        </div>
+                    </div>
+                    <partial name="_Address" model="@(("Form.Address", Model.Form.Address))" />
+                    <div class="row g-3">
+                        <div class="col-6">
+                            <label asp-for="Form.SortOrder" class="form-label"></label>
+                            <input asp-for="Form.SortOrder" class="form-control" type="number" min="0" max="999" />
+                        </div>
+                        <div class="col-6 d-flex align-items-end">
+                            <div class="form-check">
+                                <input asp-for="Form.IsActive" class="form-check-input" />
+                                <label asp-for="Form.IsActive" class="form-check-label"></label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-6">
+            <div class="card kb-card h-100">
+                <div class="card-body">
+                    <h2 class="h6 mb-1">@L["Locations.OpeningHours"]</h2>
+                    <p class="form-text mt-0">@L["Locations.OpeningHours.Help"]</p>
+                    <partial name="_WeekEditor" model="@(new WeekEditorModel("Hours", Model.Hours, AllowBreaks: false))" />
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="kb-form-actions">
+        <button type="submit" class="btn btn-primary">@L["Common.Save"]</button>
+    </div>
+</form>
+@if (!isNew)
+{
+    <partial name="_Closures" model="@(new ClosuresModel($"/app/locations/{Model.Form.LocationId}/closures", WholeDays: true,
+        Model.Closures.Select(c => new ClosureRow(c.LocationClosureId, c.StartDate.ToString("d"), c.EndDate.ToString("d"), c.Reason)).ToList()))" />
+}

@@ -1,0 +1,34 @@
+@model (string Prefix, AddressInput Address)
+@{
+    string Id(string f) => (Model.Prefix + "." + f).Replace('.', '_');
+    string N(string f) => Model.Prefix + "." + f;
+}
+<fieldset class="mb-3" data-kb-address>
+    <legend class="form-label fs-6">@L["Field.Address"]</legend>
+    <div class="row g-2">
+        <div class="col-12">
+            <label class="form-label small" for="@Id("Line1")">@L["Field.AddressLine1"]</label>
+            <input class="form-control" id="@Id("Line1")" name="@N("Line1")" value="@Model.Address.Line1" maxlength="200" autocomplete="address-line1" />
+        </div>
+        <div class="col-12">
+            <label class="form-label small" for="@Id("Line2")">@L["Field.AddressLine2"]</label>
+            <input class="form-control" id="@Id("Line2")" name="@N("Line2")" value="@Model.Address.Line2" maxlength="200" autocomplete="address-line2" />
+        </div>
+        <div class="col-md-5">
+            <label class="form-label small" for="@Id("City")">@L["Field.City"]</label>
+            <input class="form-control" id="@Id("City")" name="@N("City")" value="@Model.Address.City" maxlength="100" autocomplete="address-level2" />
+        </div>
+        <div class="col-md-3">
+            <label class="form-label small" for="@Id("Region")">@L["Field.Region"]</label>
+            <input class="form-control" id="@Id("Region")" name="@N("Region")" value="@Model.Address.Region" maxlength="100" autocomplete="address-level1" />
+        </div>
+        <div class="col-6 col-md-2">
+            <label class="form-label small" for="@Id("PostalCode")">@L["Field.PostalCode"]</label>
+            <input class="form-control" id="@Id("PostalCode")" name="@N("PostalCode")" value="@Model.Address.PostalCode" maxlength="20" autocomplete="postal-code" />
+        </div>
+        <div class="col-6 col-md-2">
+            <label class="form-label small" for="@Id("CountryCode")">@L["Field.CountryCode"]</label>
+            <input class="form-control text-uppercase" id="@Id("CountryCode")" name="@N("CountryCode")" value="@Model.Address.CountryCode" maxlength="2" autocomplete="country" />
+        </div>
+    </div>
+</fieldset>

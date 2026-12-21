@@ -1,0 +1,165 @@
+@using Booker.Domain.Configuration
+@model ServicePageModel
+@{
+    Layout = "_AppLayout";
+    var singular = await Config.TermAsync("Term.Service");
+    var staffTerm = await Config.TermAsync("Term.Staff", plural: true);
+    var staffSingular = await Config.TermAsync("Term.Staff");
+    var isNew = Model.Form.ServiceId is null;
+    ViewData["Title"] = isNew ? L["Common.AddNew", singular].Value : Model.Form.Name;
+    var action = isNew ? "/app/services/new" : $"/app/services/{Model.Form.ServiceId}";
+    var f = Model.Features;
+}
+<div class="kb-page-header">
+    <div class="min-w-0">
+        <a class="small" href="/app/services">@L["Common.BackTo", await Config.TermAsync("Term.Service", plural: true)]</a>
+        <h1 class="h4 mb-0 text-truncate">@ViewData["Title"]</h1>
+    </div>
+</div>
+<form method="post" asp-antiforgery="true" action="@action" novalidate data-kb-service-form>
+    <input type="hidden" name="Form.RowVersion" value="@Model.Form.RowVersion" />
+    <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+    <div class="row g-3">
+        <div class="col-xl-7">
+            <div class="card kb-card h-100">
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label asp-for="Form.Name" class="form-label"></label>
+                        <input asp-for="Form.Name" class="form-control" />
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="Form.Description" class="form-label"></label>
+                        <textarea asp-for="Form.Description" class="form-control" rows="2"></textarea>
+                    </div>
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label asp-for="Form.ServiceCategoryId" class="form-label"></label>
+                            <select asp-for="Form.ServiceCategoryId" class="form-select"
+                                    asp-items="@(new SelectList(Model.Categories, "ServiceCategoryId", "Name"))">
+                                <option value="">@L["Services.Uncategorised"]</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Form.DurationMinutes" class="form-label"></label>
+                            <div class="input-group">
+                                <input asp-for="Form.DurationMinutes" class="form-control" type="number" min="5" max="1440" step="5" />
+                                <span class="input-group-text">@L["Common.MinutesShort"]</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label asp-for="Form.PricingMode" class="form-label"></label>
+                            <select asp-for="Form.PricingMode" class="form-select">
+                                @foreach (var mode in f.PricingModes)
+                                {
+                                    <option value="@mode" selected="@(mode == Model.Form.PricingMode)">@L["Pricing." + mode]</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Form.PriceAmount" class="form-label"></label>
+                            <div class="input-group">
+                                <span class="input-group-text">@Model.CurrencyCode</span>
+                                <input asp-for="Form.PriceAmount" class="form-control" type="number" min="0" step="0.01" />
+                            </div>
+                            <div class="form-text">@L["Services.Price.Help"]</div>
+                        </div>
+                    </div>
+                    @if (f.UsesBuffers)
+                    {
+                        <div class="row g-3 mb-3" data-kb-buffers>
+                            <div class="col-6">
+                                <label asp-for="Form.PreparationMinutes" class="form-label"></label>
+                                <input asp-for="Form.PreparationMinutes" class="form-control" type="number" min="0" max="240" step="5" />
+                            </div>
+                            <div class="col-6">
+                                <label asp-for="Form.CleanupMinutes" class="form-label"></label>
+                                <input asp-for="Form.CleanupMinutes" class="form-control" type="number" min="0" max="240" step="5" />
+                            </div>
+                        </div>
+                    }
+                    @if (f.UsesGroupCapacity)
+                    {
+                        <div class="mb-3" data-kb-capacity>
+                            <label asp-for="Form.Capacity" class="form-label"></label>
+                            <input asp-for="Form.Capacity" class="form-control" type="number" min="1" max="@f.MaxCapacity" />
+                            <div class="form-text">@L["Services.Capacity.Help", f.MaxCapacity]</div>
+                        </div>
+                    }
+                    <partial name="_ColourPicker" model="@(("Form.ColourKey", Model.Form.ColourKey))" />
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label asp-for="Form.SortOrder" class="form-label"></label>
+                            <input asp-for="Form.SortOrder" class="form-control" type="number" min="0" max="999" />
+                        </div>
+                        <div class="col-md-8 d-flex flex-column justify-content-end">
+                            <div class="form-check">
+                                <input asp-for="Form.IsOnlineBookable" class="form-check-input" />
+                                <label asp-for="Form.IsOnlineBookable" class="form-check-label"></label>
+                            </div>
+                            <div class="form-check">
+                                <input asp-for="Form.IsActive" class="form-check-input" />
+                                <label asp-for="Form.IsActive" class="form-check-label"></label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-5">
+            <div class="card kb-card h-100">
+                <div class="card-body">
+                    <h2 class="h6">@L["Services.Requirements"]</h2>
+                    <p class="form-text mt-0">@L["Services.Requirements.Help"]</p>
+                    @if (f.UsesStaff)
+                    {
+                        <div class="form-check mb-3">
+                            <input asp-for="Form.NeedsStaff" class="form-check-input" />
+                            <label class="form-check-label" for="Form_NeedsStaff">@L["Services.NeedsStaff", staffSingular]</label>
+                        </div>
+                    }
+                    @if (f.UsesResources)
+                    {
+                        <fieldset class="mb-3" data-kb-resource-types>
+                            <legend class="form-label fs-6">@L["Services.NeedsResources"]</legend>
+                            @if (Model.ResourceTypes.Count == 0)
+                            {
+                                <p class="small text-body-secondary">@L["Services.NoResourceTypes"]</p>
+                            }
+                            @foreach (var type in Model.ResourceTypes)
+                            {
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="rt_@type.ResourceTypeId" name="Form.ResourceTypeIds" value="@type.ResourceTypeId"
+                                           checked="@Model.Form.ResourceTypeIds.Contains(type.ResourceTypeId)" />
+                                    <label class="form-check-label" for="rt_@type.ResourceTypeId">@(type.Name ?? await Config.TermAsync("Term.ResourceType." + type.TypeKey))</label>
+                                </div>
+                            }
+                        </fieldset>
+                    }
+                    @if (f.UsesStaff)
+                    {
+                        <fieldset data-kb-staff-assignment>
+                            <legend class="form-label fs-6">@L["Services.WhoProvides", staffTerm]</legend>
+                            @if (Model.Staff.Count == 0)
+                            {
+                                <p class="small text-body-secondary">@L["Common.NoneYet", staffTerm]</p>
+                            }
+                            @foreach (var member in Model.Staff)
+                            {
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="st_@member.StaffId" name="Form.StaffIds" value="@member.StaffId"
+                                           checked="@Model.Form.StaffIds.Contains(member.StaffId)" />
+                                    <label class="form-check-label" for="st_@member.StaffId">@member.DisplayName</label>
+                                </div>
+                            }
+                        </fieldset>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="kb-form-actions">
+        <button type="submit" class="btn btn-primary">@L["Common.Save"]</button>
+    </div>
+</form>

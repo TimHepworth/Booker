@@ -76,4 +76,7 @@ public sealed class DashboardViewModel
     public DiarySetupSummary? DiarySetup { get; init; }
 
     public bool CanManageBusiness { get; init; }
+
+    /// <summary>Onboarding progress; the dashboard offers to continue until the wizard is finished.</summary>
+    public Booker.Application.Management.OnboardingState? Onboarding { get; init; }
 }

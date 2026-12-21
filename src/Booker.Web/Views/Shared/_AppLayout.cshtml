@@ -4,6 +4,9 @@
     var path = Context.Request.Path.Value ?? string.Empty;
     string Active(string prefix, bool exact = false) =>
         (exact ? path.Equals(prefix, StringComparison.OrdinalIgnoreCase) : path.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)) ? "active" : string.Empty;
+    bool Can(string permission) => Tenant.HasTenant && Tenant.HasPermission(permission);
+    var resolved = Tenant.HasTenant ? await Config.GetAsync() : null;
+    var features = resolved is null ? Booker.Application.Management.ManagementFeatures.Default : Booker.Application.Management.ManagementFeatures.From(resolved);
 }
 <!DOCTYPE html>
 <html lang="@System.Globalization.CultureInfo.CurrentUICulture.Name" data-theme-pref="@User.FindFirst(BookerClaimTypes.Theme)?.Value">
@@ -24,8 +27,25 @@
                 </a>
                 <ul class="nav flex-column kb-nav">
                     <li class="nav-item"><a class="nav-link @Active("/app", exact: true)" href="/app"><i class="bi bi-speedometer2" aria-hidden="true"></i>@L["Nav.Dashboard"]</a></li>
-                    @if (Tenant.HasTenant && Tenant.HasPermission(Booker.Domain.Tenancy.Permissions.BusinessManage))
+                    @if (Can(Booker.Domain.Tenancy.Permissions.CustomersView))
                     {
+                        <li class="nav-item"><a class="nav-link @Active("/app/customers")" href="/app/customers" data-kb-nav="customers"><i class="bi bi-people" aria-hidden="true"></i>@await Config.TermAsync("Term.Customer", plural: true)</a></li>
+                    }
+                    @if (Can(Booker.Domain.Tenancy.Permissions.ServicesManage))
+                    {
+                        <li class="nav-item"><a class="nav-link @Active("/app/services")" href="/app/services" data-kb-nav="services"><i class="bi bi-list-check" aria-hidden="true"></i>@await Config.TermAsync("Term.Service", plural: true)</a></li>
+                    }
+                    @if (features.UsesStaff && Can(Booker.Domain.Tenancy.Permissions.StaffManage))
+                    {
+                        <li class="nav-item"><a class="nav-link @Active("/app/staff")" href="/app/staff" data-kb-nav="staff"><i class="bi bi-person-badge" aria-hidden="true"></i>@await Config.TermAsync("Term.Staff", plural: true)</a></li>
+                    }
+                    @if (features.UsesResources && Can(Booker.Domain.Tenancy.Permissions.ResourcesManage))
+                    {
+                        <li class="nav-item"><a class="nav-link @Active("/app/resources")" href="/app/resources" data-kb-nav="resources"><i class="bi bi-door-open" aria-hidden="true"></i>@await Config.TermAsync("Term.Resource", plural: true)</a></li>
+                    }
+                    @if (Can(Booker.Domain.Tenancy.Permissions.BusinessManage))
+                    {
+                        <li class="nav-item"><a class="nav-link @Active("/app/locations")" href="/app/locations" data-kb-nav="locations"><i class="bi bi-geo-alt" aria-hidden="true"></i>@await Config.TermAsync("Term.Location", plural: true)</a></li>
                         <li class="nav-item"><a class="nav-link @Active("/app/settings")" href="/app/settings"><i class="bi bi-gear" aria-hidden="true"></i>@L["Nav.Settings"]</a></li>
                     }
                     <li class="nav-item"><a class="nav-link @Active("/app/businesses")" href="/app/businesses"><i class="bi bi-buildings" aria-hidden="true"></i>@L["Nav.Businesses"]</a></li>

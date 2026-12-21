@@ -1,17 +1,50 @@
 # Booker Progress
 
-_Last updated: 20 Dec 2026_
+_Last updated: 21 Dec 2026_
 
 ## Current phase
 
-**Phase 2: Template configuration**, implemented and tested, **awaiting Tim's review**.
-Phases 0 and 1 are merged (PR #1, PR #2). At Tim's request the dacpac was replaced by SQL
-command files and a migration runner (ADR-005, revised) in the same pull request.
+**Phase 3: Core business management**, implemented and tested, **awaiting Tim's review**.
+Phases 0–2 are merged (PR #1, #2, #3). PR #4 fixes migration `0003` for SQL Server 2019.
 
 ## Build status
 
-`dotnet build Booker.sln`: succeeded, 0 warnings, 0 errors (20 Dec 2026). All 284 tests pass.
+`dotnet build Booker.sln`: succeeded, 0 warnings, 0 errors (21 Dec 2026). All 326 tests pass.
 See [TEST_RESULTS.md](TEST_RESULTS.md).
+
+## Phase 3 completion report (spec §45)
+
+| | |
+|---|---|
+| **PHASE** | 3: Core business management |
+| **STATUS** | Complete, pending review |
+| **IMPLEMENTED** | Locations (address, time zone, weekly opening hours with split hours, closures by date); staff (directory, link to a user, colour, bookable, working hours and breaks, time off by kind, services, locations); services (categories, duration, pricing modes allowed by the template, price, buffers, capacity for group services, staff and resource requirements, online visibility, colour); resources (types copied from the template, capacity, weekly availability, closures; only with the `ResourceAllocation` capability); customers (paged search, create, edit, archive, address when the template needs it, reminder preferences, extra contacts, notes including confidential, service recipients with template custom fields, history from the audit log); onboarding wizard for spec §17 steps 3–9, resumable, filled from template defaults; dashboard "continue setting up" card; navigation labels from terminology |
+| **DATABASE OBJECTS CREATED** | Migration `0004_Business_Management.sql`: 20 tables (see DATABASE §4.3–4.7 "as built"), table types `KB_TT_WeeklyInterval` and `KB_TT_ServiceRequirement`, index on `KB_AuditLogs`; 48 new `KB_SP_` procedures (108 in total); `KB_SP_Tenant_ApplyTemplate` now copies resource types |
+| **FILES CREATED OR MODIFIED** | `database/migrations/0004_*`, `database/stored-procedures/**`; `src/Booker.Domain/Management/**`; `src/Booker.Application/Management/**`; repositories, `KbProcedures`, `ParameterBuilder`, `DbRecord` in Infrastructure; Web controllers (Locations, Staff, Services, Resources, Customers, Onboarding), `ManagementControllerBase`, `BookerExceptionFilter`, view models, views and shared editors (week, colour, address, custom fields, closures), `site.css`, `tools/generate-resx.py` and RESX (about 200 keys in English and French); tests in all four projects; docs: PROGRESS, DECISIONS (ADR-034 to 039), DATABASE, TEST_RESULTS |
+| **TESTS EXECUTED** | 326: unit 184, architecture 40, integration 92, end-to-end 10. All passed |
+| **BUILD RESULT** | Succeeded, 0 warnings |
+| **ARCHITECTURAL COMPLIANCE** | Pass: no inline SQL, every procedure catalogued, edits touching several tables run in one transaction |
+| **STORED PROCEDURE COMPLIANCE** | Pass: naming, no dynamic SQL, every procedure takes `@TenantId` and checks ownership of every id it is given |
+| **TENANT ISOLATION** | Pass: for every aggregate, another business's owner gets "not found" on read and write, and posts to another business's records change nothing (database and web tests) |
+| **THEME COMPLIANCE** | Pass: colours are palette keys mapped to tokens; architecture tests (no literal colours, no inline styles) pass |
+| **LOCALISATION COMPLIANCE** | Pass: en/fr parity; French layout checked at 375 px with no horizontal overflow (end to end) |
+| **INDUSTRY INDEPENDENCE** | Pass: screens are driven by capabilities (ADR-034); a salon and a driving instructor go through the same onboarding and customer screens with different terms and fields (end to end) |
+| **KNOWN ISSUES** | See below |
+| **NEXT PHASE** | Phase 4: Generic booking engine, after review |
+
+### Phase 3 notes and known limitations
+
+* Errors in a service recipient's custom fields show only as a message at the top of the page, not
+  beside the field.
+* `KB_SP_CustomFieldValue_Set` (Phase 2) does not check that the entity belongs to the business. The
+  controllers only save values after a write that proves ownership, in the same transaction. The
+  procedure should get its own check.
+* Staff hours per location are stored but not offered on screen (all hours apply at every location).
+* Per-service resource capacity, per-resource prices, service areas and packages are deferred (DATABASE).
+* Apart from onboarding step 8, there is still no screen for a business to change its overridable
+  settings or its own terms.
+* Tim's development server is SQL Server 2019 RTM. The migrations now run on 2019 (PR #4), but later
+  cumulative updates fixed UTF-8 collation bugs, so the latest CU is recommended (ADR-039).
 
 ## Phase 2 completion report (spec §45)
 
@@ -160,11 +193,13 @@ Tim's Phase 0 focus points:
 ## Completed requirements
 
 * Phase 0 architecture documentation (merged).
-* Phase 1 foundation (this report).
+* Phase 1 foundation.
+* Phase 2 template configuration and SQL script migrations.
+* Phase 3 core business management (this report).
 
 ## Outstanding requirements
 
-* Phases 2–15 (see DEVELOPMENT_PLAN.md).
+* Phases 4–15 (see DEVELOPMENT_PLAN.md).
 * Phase 1 follow-ups listed under known issues.
 * Commit DEPLOYMENT.md in Phase 15.
 
@@ -180,4 +215,4 @@ Tim's Phase 0 focus points:
 
 ## Next action
 
-Tim reviews the Phase 2 pull request. After approval, Phase 3 (Core business management) starts.
+Tim reviews the Phase 3 pull request and PR #4. After approval, Phase 4 (Generic booking engine) starts.

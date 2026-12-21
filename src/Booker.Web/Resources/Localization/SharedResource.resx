@@ -15,18 +15,86 @@
   <data name="Business.NoneSelected" xml:space="preserve"><value>Choose a business</value></data>
   <data name="Business.Open" xml:space="preserve"><value>Open</value></data>
   <data name="Business.Switch" xml:space="preserve"><value>Switch business</value></data>
+  <data name="Capability.Buffers.cleanupMinutes" xml:space="preserve"><value>Default time after (minutes)</value></data>
+  <data name="Capability.Buffers.preparationMinutes" xml:space="preserve"><value>Default time before (minutes)</value></data>
+  <data name="Capability.GroupSessions.defaultCapacity" xml:space="preserve"><value>Default places per session</value></data>
+  <data name="Capability.GroupSessions.maxCapacity" xml:space="preserve"><value>Most places per session</value></data>
+  <data name="Capability.Recurrence.horizonWeeks" xml:space="preserve"><value>Repeat up to (weeks ahead)</value></data>
+  <data name="Capability.Recurrence.maxOccurrences" xml:space="preserve"><value>Most repeats in a series</value></data>
+  <data name="Capability.TravelBuffer.defaultMinutes" xml:space="preserve"><value>Travel time (minutes)</value></data>
+  <data name="Capability.WaitingList.offerExpiryMinutes" xml:space="preserve"><value>Waiting list offer lasts (minutes)</value></data>
+  <data name="Categories.Deleted" xml:space="preserve"><value>Category removed.</value></data>
+  <data name="Categories.Help" xml:space="preserve"><value>Group your list for you and your customers.</value></data>
+  <data name="Categories.New" xml:space="preserve"><value>New category</value></data>
+  <data name="Categories.Saved" xml:space="preserve"><value>Category saved.</value></data>
+  <data name="Categories.Title" xml:space="preserve"><value>Categories</value></data>
   <data name="CheckEmail.Body" xml:space="preserve"><value>We’ve sent you a link to confirm your email address. Open it to finish setting up your account.</value></data>
   <data name="CheckEmail.Title" xml:space="preserve"><value>Check your email</value></data>
+  <data name="Closures.Add" xml:space="preserve"><value>Add closure</value></data>
+  <data name="Closures.Added" xml:space="preserve"><value>Closure added.</value></data>
+  <data name="Closures.Help.Days" xml:space="preserve"><value>Whole days when nothing can be booked here, such as public holidays.</value></data>
+  <data name="Closures.Help.Times" xml:space="preserve"><value>Times when this can’t be booked, such as maintenance. Leave the times empty for whole days.</value></data>
+  <data name="Closures.None" xml:space="preserve"><value>No upcoming closures.</value></data>
+  <data name="Closures.Range" xml:space="preserve"><value>{0} to {1}</value></data>
+  <data name="Closures.Removed" xml:space="preserve"><value>Closure removed.</value></data>
+  <data name="Closures.Title" xml:space="preserve"><value>Closures</value></data>
+  <data name="Colour.amber" xml:space="preserve"><value>Amber</value></data>
+  <data name="Colour.blue" xml:space="preserve"><value>Blue</value></data>
+  <data name="Colour.green" xml:space="preserve"><value>Green</value></data>
+  <data name="Colour.pink" xml:space="preserve"><value>Pink</value></data>
+  <data name="Colour.purple" xml:space="preserve"><value>Purple</value></data>
+  <data name="Colour.red" xml:space="preserve"><value>Red</value></data>
+  <data name="Colour.slate" xml:space="preserve"><value>Slate</value></data>
+  <data name="Colour.teal" xml:space="preserve"><value>Teal</value></data>
+  <data name="Common.Add" xml:space="preserve"><value>Add</value></data>
+  <data name="Common.AddNew" xml:space="preserve"><value>Add {0}</value></data>
   <data name="Common.BackHome" xml:space="preserve"><value>Back to the home page</value></data>
+  <data name="Common.BackTo" xml:space="preserve"><value>Back to {0}</value></data>
   <data name="Common.Close" xml:space="preserve"><value>Close</value></data>
+  <data name="Common.HideInactive" xml:space="preserve"><value>Hide inactive</value></data>
+  <data name="Common.Inactive" xml:space="preserve"><value>Inactive</value></data>
+  <data name="Common.MinutesShort" xml:space="preserve"><value>min</value></data>
+  <data name="Common.Next" xml:space="preserve"><value>Next</value></data>
+  <data name="Common.NoneSelected" xml:space="preserve"><value>None</value></data>
+  <data name="Common.NoneYet" xml:space="preserve"><value>No {0} yet.</value></data>
+  <data name="Common.PageOf" xml:space="preserve"><value>Page {0} of {1}</value></data>
+  <data name="Common.Pages" xml:space="preserve"><value>Pages</value></data>
+  <data name="Common.Previous" xml:space="preserve"><value>Previous</value></data>
+  <data name="Common.Remove" xml:space="preserve"><value>Remove</value></data>
+  <data name="Common.Rename" xml:space="preserve"><value>Rename</value></data>
   <data name="Common.Save" xml:space="preserve"><value>Save changes</value></data>
+  <data name="Common.SaveShort" xml:space="preserve"><value>Save</value></data>
+  <data name="Common.Search" xml:space="preserve"><value>Search</value></data>
   <data name="Common.Send" xml:space="preserve"><value>Send</value></data>
+  <data name="Common.ShowInactive" xml:space="preserve"><value>Show inactive</value></data>
   <data name="Common.SkipToContent" xml:space="preserve"><value>Skip to main content</value></data>
   <data name="ConfirmEmail.Failed" xml:space="preserve"><value>This confirmation link isn’t valid or has expired.</value></data>
   <data name="ConfirmEmail.Success" xml:space="preserve"><value>Your email address is confirmed.</value></data>
   <data name="ConfirmEmail.Title" xml:space="preserve"><value>Email confirmation</value></data>
+  <data name="Contacts.Added" xml:space="preserve"><value>Contact added.</value></data>
+  <data name="Contacts.Kind.Email" xml:space="preserve"><value>Email</value></data>
+  <data name="Contacts.Kind.Mobile" xml:space="preserve"><value>Mobile</value></data>
+  <data name="Contacts.Kind.Phone" xml:space="preserve"><value>Phone</value></data>
+  <data name="Contacts.KindLabel" xml:space="preserve"><value>Type</value></data>
+  <data name="Contacts.Label" xml:space="preserve"><value>Label, such as work</value></data>
+  <data name="Contacts.None" xml:space="preserve"><value>None added.</value></data>
+  <data name="Contacts.Removed" xml:space="preserve"><value>Contact removed.</value></data>
+  <data name="Contacts.Title" xml:space="preserve"><value>Other contact details</value></data>
+  <data name="Contacts.Value" xml:space="preserve"><value>Number or address</value></data>
   <data name="Currency.EUR" xml:space="preserve"><value>Euro (EUR)</value></data>
   <data name="Currency.GBP" xml:space="preserve"><value>Pound sterling (GBP)</value></data>
+  <data name="Customers.Archive" xml:space="preserve"><value>Archive</value></data>
+  <data name="Customers.Archived" xml:space="preserve"><value>Archived.</value></data>
+  <data name="Customers.ArchivedBadge" xml:space="preserve"><value>Archived</value></data>
+  <data name="Customers.BusinessLanguage" xml:space="preserve"><value>Same as the business</value></data>
+  <data name="Customers.IncludeArchived" xml:space="preserve"><value>Include archived</value></data>
+  <data name="Customers.NoMatches" xml:space="preserve"><value>Nothing matches your search.</value></data>
+  <data name="Customers.Preferences" xml:space="preserve"><value>Preferences</value></data>
+  <data name="Customers.Restore" xml:space="preserve"><value>Restore</value></data>
+  <data name="Customers.Restored" xml:space="preserve"><value>Restored.</value></data>
+  <data name="Customers.Saved" xml:space="preserve"><value>Saved.</value></data>
+  <data name="Customers.Search" xml:space="preserve"><value>Search by name, email or phone</value></data>
+  <data name="Customers.Total" xml:space="preserve"><value>{0} found</value></data>
   <data name="Dashboard.Business" xml:space="preserve"><value>Your business</value></data>
   <data name="Dashboard.Empty.Body" xml:space="preserve"><value>Appointments, staff and services will appear here as they’re added in upcoming releases.</value></data>
   <data name="Dashboard.Empty.Title" xml:space="preserve"><value>Your diary is on its way</value></data>
@@ -49,31 +117,122 @@ Please confirm your email address to finish setting up KeyBooker:
 {0}
 
 If it wasn’t you, you can ignore this email.</value></data>
+  <data name="Error.AddressRequired" xml:space="preserve"><value>Enter an address. This business visits its customers.</value></data>
+  <data name="Error.BreakOutsideHours" xml:space="preserve"><value>Each break must fall inside that day’s working hours.</value></data>
   <data name="Error.BusinessNameInvalid" xml:space="preserve"><value>Enter a business name between 2 and 200 characters.</value></data>
+  <data name="Error.CategoryDuplicate" xml:space="preserve"><value>There is already a category with that name.</value></data>
+  <data name="Error.CategoryNameRequired" xml:space="preserve"><value>Enter a category name of up to 100 characters.</value></data>
+  <data name="Error.ColourInvalid" xml:space="preserve"><value>Choose one of the colours shown.</value></data>
   <data name="Error.ConcurrencyConflict" xml:space="preserve"><value>Someone else changed this while you were editing. Reload the page to see the latest version.</value></data>
+  <data name="Error.ContactInvalid" xml:space="preserve"><value>Enter a valid contact detail.</value></data>
   <data name="Error.CultureNotSupported" xml:space="preserve"><value>Choose a supported language.</value></data>
   <data name="Error.CurrencyNotSupported" xml:space="preserve"><value>Choose GBP or EUR.</value></data>
+  <data name="Error.DateRangeInvalid" xml:space="preserve"><value>The end must be after the start.</value></data>
+  <data name="Error.Duplicate" xml:space="preserve"><value>That already exists.</value></data>
+  <data name="Error.FieldChoice" xml:space="preserve"><value>Choose one of the options.</value></data>
+  <data name="Error.FieldDate" xml:space="preserve"><value>Enter a valid date.</value></data>
+  <data name="Error.FieldNumber" xml:space="preserve"><value>Enter a number.</value></data>
+  <data name="Error.FieldRange" xml:space="preserve"><value>That number is outside the allowed range.</value></data>
+  <data name="Error.FieldRequired" xml:space="preserve"><value>This field is required.</value></data>
+  <data name="Error.FieldTooLong" xml:space="preserve"><value>That is too long.</value></data>
+  <data name="Error.HoursBreakOutsideHours" xml:space="preserve"><value>Each break must fall inside that day’s working hours.</value></data>
+  <data name="Error.HoursBreaksNotAllowed" xml:space="preserve"><value>Breaks can’t be set here.</value></data>
+  <data name="Error.HoursIncomplete" xml:space="preserve"><value>Enter both a start and an end time for each open day and break.</value></data>
+  <data name="Error.HoursIntervalInvalid" xml:space="preserve"><value>Each closing time must be after its opening time.</value></data>
+  <data name="Error.HoursInvalid" xml:space="preserve"><value>Each closing time must be after its opening time.</value></data>
+  <data name="Error.HoursNoneOpen" xml:space="preserve"><value>Choose at least one open day.</value></data>
+  <data name="Error.HoursOverlap" xml:space="preserve"><value>Times on the same day overlap.</value></data>
   <data name="Error.IndustryNotAvailable" xml:space="preserve"><value>That industry isn’t available yet. Please choose another.</value></data>
+  <data name="Error.NoteInvalid" xml:space="preserve"><value>Enter a note of up to 4,000 characters.</value></data>
+  <data name="Error.OnboardingStepInvalid" xml:space="preserve"><value>That set-up step doesn’t exist.</value></data>
+  <data name="Error.OverrideInvalid" xml:space="preserve"><value>That value isn’t allowed.</value></data>
+  <data name="Error.OverrideNotAllowed" xml:space="preserve"><value>Your diary template doesn’t let you change that setting.</value></data>
+  <data name="Error.RecipientFieldsInvalid" xml:space="preserve"><value>Check the details entered: one of them isn’t valid.</value></data>
+  <data name="Error.RecipientNameRequired" xml:space="preserve"><value>Enter a name of up to 200 characters.</value></data>
+  <data name="Error.RequirementInvalid" xml:space="preserve"><value>A requirement isn’t valid.</value></data>
+  <data name="Error.RuleOutOfRange" xml:space="preserve"><value>A value is outside the allowed range.</value></data>
+  <data name="Error.ServiceBufferInvalid" xml:space="preserve"><value>Time before and after must be between 0 and 240 minutes.</value></data>
+  <data name="Error.ServiceBuffersNotAvailable" xml:space="preserve"><value>Your diary template doesn’t use time before and after.</value></data>
+  <data name="Error.ServiceCapacityInvalid" xml:space="preserve"><value>That capacity isn’t allowed for your diary template.</value></data>
+  <data name="Error.ServiceDurationInvalid" xml:space="preserve"><value>Duration must be 5 to 1,440 minutes, in steps of 5.</value></data>
+  <data name="Error.ServiceNameRequired" xml:space="preserve"><value>Enter a name.</value></data>
+  <data name="Error.ServicePriceRequired" xml:space="preserve"><value>Enter a price, or choose free.</value></data>
+  <data name="Error.ServicePricingModeNotAvailable" xml:space="preserve"><value>Your diary template doesn’t use hourly pricing.</value></data>
+  <data name="Error.ServiceRequirementInvalid" xml:space="preserve"><value>A requirement isn’t valid.</value></data>
+  <data name="Error.ServiceResourcesNotAvailable" xml:space="preserve"><value>Your diary template doesn’t use resources.</value></data>
+  <data name="Error.ServiceStaffNotAvailable" xml:space="preserve"><value>Your diary template doesn’t assign staff.</value></data>
+  <data name="Error.ServicesNoneChosen" xml:space="preserve"><value>Choose at least one to start with. You can add more later.</value></data>
   <data name="Error.SlugInvalid" xml:space="preserve"><value>That booking page address isn’t valid.</value></data>
   <data name="Error.SlugUnavailable" xml:space="preserve"><value>That booking page address is already taken.</value></data>
+  <data name="Error.StaffNameRequired" xml:space="preserve"><value>Enter a name, and a valid email address if you add one.</value></data>
   <data name="Error.TimeZoneInvalid" xml:space="preserve"><value>Choose a time zone from the list.</value></data>
+  <data name="Error.TypeDuplicate" xml:space="preserve"><value>There is already a type with that name.</value></data>
+  <data name="Error.TypeNameRequired" xml:space="preserve"><value>Enter a type name of up to 100 characters, using letters or numbers.</value></data>
+  <data name="Error.UserNotMember" xml:space="preserve"><value>That login doesn’t belong to this business.</value></data>
   <data name="Error.ValidationFailed" xml:space="preserve"><value>Something in the form isn’t valid. Please check and try again.</value></data>
   <data name="Field.AcceptTerms" xml:space="preserve"><value>I agree to the terms of service and privacy notice</value></data>
+  <data name="Field.Active" xml:space="preserve"><value>Active</value></data>
+  <data name="Field.Address" xml:space="preserve"><value>Address</value></data>
+  <data name="Field.AddressLine1" xml:space="preserve"><value>Address line 1</value></data>
+  <data name="Field.AddressLine2" xml:space="preserve"><value>Address line 2</value></data>
+  <data name="Field.Bookable" xml:space="preserve"><value>Can be booked</value></data>
   <data name="Field.BookingPage" xml:space="preserve"><value>Booking page</value></data>
   <data name="Field.BusinessName" xml:space="preserve"><value>Business name</value></data>
+  <data name="Field.Capacity" xml:space="preserve"><value>Capacity</value></data>
+  <data name="Field.Category" xml:space="preserve"><value>Category</value></data>
+  <data name="Field.City" xml:space="preserve"><value>Town or city</value></data>
+  <data name="Field.Cleanup" xml:space="preserve"><value>Time after (minutes)</value></data>
+  <data name="Field.Colour" xml:space="preserve"><value>Colour</value></data>
   <data name="Field.ConfirmPassword" xml:space="preserve"><value>Confirm password</value></data>
+  <data name="Field.CountryCode" xml:space="preserve"><value>Country code</value></data>
   <data name="Field.Currency" xml:space="preserve"><value>Currency</value></data>
   <data name="Field.CurrentPassword" xml:space="preserve"><value>Current password</value></data>
   <data name="Field.DefaultLanguage" xml:space="preserve"><value>Default language</value></data>
+  <data name="Field.Description" xml:space="preserve"><value>Description</value></data>
+  <data name="Field.Duration" xml:space="preserve"><value>Duration</value></data>
+  <data name="Field.DurationShort" xml:space="preserve"><value>Minutes</value></data>
   <data name="Field.Email" xml:space="preserve"><value>Email address</value></data>
+  <data name="Field.EmailReminders" xml:space="preserve"><value>Email reminders</value></data>
+  <data name="Field.EndDate" xml:space="preserve"><value>To</value></data>
+  <data name="Field.EndTime" xml:space="preserve"><value>End time (optional)</value></data>
+  <data name="Field.FamilyName" xml:space="preserve"><value>Last name</value></data>
+  <data name="Field.GivenName" xml:space="preserve"><value>First name</value></data>
+  <data name="Field.LinkedUser" xml:space="preserve"><value>KeyBooker login</value></data>
+  <data name="Field.Location" xml:space="preserve"><value>Location</value></data>
+  <data name="Field.Name" xml:space="preserve"><value>Name</value></data>
+  <data name="Field.NeedsStaff" xml:space="preserve"><value>Needs a member of staff</value></data>
   <data name="Field.NewPassword" xml:space="preserve"><value>New password</value></data>
+  <data name="Field.Note" xml:space="preserve"><value>Note</value></data>
+  <data name="Field.OnlineBookable" xml:space="preserve"><value>Can be booked online</value></data>
   <data name="Field.Password" xml:space="preserve"><value>Password</value></data>
+  <data name="Field.Phone" xml:space="preserve"><value>Phone</value></data>
+  <data name="Field.PostalCode" xml:space="preserve"><value>Postcode</value></data>
+  <data name="Field.PreferredLanguage" xml:space="preserve"><value>Language for messages</value></data>
+  <data name="Field.Preparation" xml:space="preserve"><value>Time before (minutes)</value></data>
+  <data name="Field.Price" xml:space="preserve"><value>Price</value></data>
+  <data name="Field.PricePerHour" xml:space="preserve"><value>Price per hour</value></data>
+  <data name="Field.PricingMode" xml:space="preserve"><value>Pricing</value></data>
+  <data name="Field.Reason" xml:space="preserve"><value>Reason</value></data>
+  <data name="Field.Region" xml:space="preserve"><value>County or region</value></data>
   <data name="Field.RememberMe" xml:space="preserve"><value>Keep me signed in</value></data>
+  <data name="Field.ResourceType" xml:space="preserve"><value>Type</value></data>
+  <data name="Field.SmsReminders" xml:space="preserve"><value>Text message reminders</value></data>
+  <data name="Field.SortOrder" xml:space="preserve"><value>Order in lists</value></data>
+  <data name="Field.StartDate" xml:space="preserve"><value>From</value></data>
+  <data name="Field.StartTime" xml:space="preserve"><value>Start time (optional)</value></data>
+  <data name="Field.TimeOffKind" xml:space="preserve"><value>Type</value></data>
   <data name="Field.TimeZone" xml:space="preserve"><value>Time zone</value></data>
   <data name="Field.YourName" xml:space="preserve"><value>Your name</value></data>
   <data name="Field.YourRole" xml:space="preserve"><value>Your role</value></data>
   <data name="Forgot.Body" xml:space="preserve"><value>Enter your email address and we’ll send you a link to choose a new password.</value></data>
   <data name="Forgot.Sent" xml:space="preserve"><value>If an account exists for that address, we’ve sent a reset link.</value></data>
+  <data name="History.AppointmentsNote" xml:space="preserve"><value>{0} will be listed here as they are booked.</value></data>
+  <data name="History.Customer.Archived" xml:space="preserve"><value>Archived</value></data>
+  <data name="History.Customer.Created" xml:space="preserve"><value>Created</value></data>
+  <data name="History.Customer.Restored" xml:space="preserve"><value>Restored</value></data>
+  <data name="History.Customer.Updated" xml:space="preserve"><value>Details changed</value></data>
+  <data name="History.Since" xml:space="preserve"><value>Record created {0}.</value></data>
+  <data name="History.Title" xml:space="preserve"><value>History</value></data>
   <data name="Home.Cta" xml:space="preserve"><value>Create your free account</value></data>
   <data name="Home.Eyebrow" xml:space="preserve"><value>Appointment booking for every kind of business</value></data>
   <data name="Home.Feature.Diary" xml:space="preserve"><value>A diary designed for your industry</value></data>
@@ -84,6 +243,11 @@ If it wasn’t you, you can ignore this email.</value></data>
   <data name="Home.Lead" xml:space="preserve"><value>Simple, affordable appointment booking with a diary that fits your industry. Only pay for the SMS reminders you need.</value></data>
   <data name="Home.NoCard" xml:space="preserve"><value>No credit card required.</value></data>
   <data name="Home.Title" xml:space="preserve"><value>Simple, affordable appointment booking</value></data>
+  <data name="Hours.BreakEnd" xml:space="preserve"><value>Break until</value></data>
+  <data name="Hours.BreakStart" xml:space="preserve"><value>Break from</value></data>
+  <data name="Hours.Closes" xml:space="preserve"><value>Until</value></data>
+  <data name="Hours.Day" xml:space="preserve"><value>Day</value></data>
+  <data name="Hours.Opens" xml:space="preserve"><value>From</value></data>
   <data name="Identity.ConcurrencyFailure" xml:space="preserve"><value>Your account was changed elsewhere. Please try again.</value></data>
   <data name="Identity.DuplicateEmail" xml:space="preserve"><value>An account with this email address already exists.</value></data>
   <data name="Identity.DuplicateUserName" xml:space="preserve"><value>An account with this email address already exists.</value></data>
@@ -98,6 +262,10 @@ If it wasn’t you, you can ignore this email.</value></data>
   <data name="Identity.PasswordTooShort" xml:space="preserve"><value>Your password must be at least 10 characters.</value></data>
   <data name="Js.Theme.SaveFailed" xml:space="preserve"><value>Your theme couldn’t be saved to your account. It will still apply on this device.</value></data>
   <data name="Language.Label" xml:space="preserve"><value>Language</value></data>
+  <data name="Locations.Details" xml:space="preserve"><value>Details</value></data>
+  <data name="Locations.OpeningHours" xml:space="preserve"><value>Opening hours</value></data>
+  <data name="Locations.OpeningHours.Help" xml:space="preserve"><value>Tick the days you’re open. Times are local to this location.</value></data>
+  <data name="Locations.Saved" xml:space="preserve"><value>Saved.</value></data>
   <data name="Lockout.Body" xml:space="preserve"><value>Too many unsuccessful attempts. Please try again in 15 minutes, or reset your password.</value></data>
   <data name="Lockout.Title" xml:space="preserve"><value>Account temporarily locked</value></data>
   <data name="Login.Forgot" xml:space="preserve"><value>Forgotten your password?</value></data>
@@ -108,7 +276,7 @@ If it wasn’t you, you can ignore this email.</value></data>
   <data name="Nav.Account" xml:space="preserve"><value>Your account</value></data>
   <data name="Nav.AccountSecurity" xml:space="preserve"><value>Account security</value></data>
   <data name="Nav.Businesses" xml:space="preserve"><value>Businesses</value></data>
-  <data name="Nav.ComingSoonNote" xml:space="preserve"><value>Diary, customers, staff and services arrive in the next releases.</value></data>
+  <data name="Nav.ComingSoonNote" xml:space="preserve"><value>The appointment diary arrives in the next release.</value></data>
   <data name="Nav.Dashboard" xml:space="preserve"><value>Dashboard</value></data>
   <data name="Nav.Login" xml:space="preserve"><value>Log in</value></data>
   <data name="Nav.Logout" xml:space="preserve"><value>Log out</value></data>
@@ -119,9 +287,63 @@ If it wasn’t you, you can ignore this email.</value></data>
   <data name="Nav.StartFree" xml:space="preserve"><value>Start free</value></data>
   <data name="Nav.Terms" xml:space="preserve"><value>Terms</value></data>
   <data name="Nav.Toggle" xml:space="preserve"><value>Open menu</value></data>
+  <data name="Notes.Add" xml:space="preserve"><value>Add note</value></data>
+  <data name="Notes.Added" xml:space="preserve"><value>Note added.</value></data>
+  <data name="Notes.Confidential" xml:space="preserve"><value>Confidential: only people who can manage customers see it</value></data>
+  <data name="Notes.ConfidentialBadge" xml:space="preserve"><value>Confidential</value></data>
+  <data name="Notes.New" xml:space="preserve"><value>Add a note</value></data>
+  <data name="Notes.None" xml:space="preserve"><value>No notes yet.</value></data>
+  <data name="Notes.Removed" xml:space="preserve"><value>Note removed.</value></data>
+  <data name="Notes.Title" xml:space="preserve"><value>Notes</value></data>
+  <data name="Onboarding.Card.Continue" xml:space="preserve"><value>Continue set-up</value></data>
+  <data name="Onboarding.Card.Start" xml:space="preserve"><value>Start set-up</value></data>
+  <data name="Onboarding.Card.Text" xml:space="preserve"><value>Step {0} of {1}. It takes a few minutes.</value></data>
+  <data name="Onboarding.Card.Title" xml:space="preserve"><value>Finish setting up your business</value></data>
+  <data name="Onboarding.ChangeIndustry" xml:space="preserve"><value>Choose a different industry</value></data>
+  <data name="Onboarding.Continue" xml:space="preserve"><value>Save and continue</value></data>
+  <data name="Onboarding.Feature.Buffers" xml:space="preserve"><value>Time before and after appointments</value></data>
+  <data name="Onboarding.Feature.Groups" xml:space="preserve"><value>Several people can book the same time</value></data>
+  <data name="Onboarding.Feature.Premises" xml:space="preserve"><value>You can work at your customers’ addresses</value></data>
+  <data name="Onboarding.Feature.Recipients" xml:space="preserve"><value>Bookings can be for {0}</value></data>
+  <data name="Onboarding.Feature.Resources" xml:space="preserve"><value>Bookings use your {0}</value></data>
+  <data name="Onboarding.Feature.Staff" xml:space="preserve"><value>Bookings are assigned to your {0}</value></data>
+  <data name="Onboarding.Finish" xml:space="preserve"><value>Finish set-up</value></data>
+  <data name="Onboarding.Finish.Help" xml:space="preserve"><value>You’re ready to take bookings.</value></data>
+  <data name="Onboarding.Finished" xml:space="preserve"><value>Set-up complete. Welcome to KeyBooker!</value></data>
+  <data name="Onboarding.Hours.Help" xml:space="preserve"><value>When are you open? You can add more locations and closures later.</value></data>
+  <data name="Onboarding.Industry.Help" xml:space="preserve"><value>Your industry sets up your diary, booking rules and the words KeyBooker uses.</value></data>
+  <data name="Onboarding.Preferences.Help" xml:space="preserve"><value>The rules your industry usually uses. Change them if they don’t suit you.</value></data>
+  <data name="Onboarding.Preferences.None" xml:space="preserve"><value>Your diary template has no booking preferences to set.</value></data>
+  <data name="Onboarding.Progress" xml:space="preserve"><value>Step {0} of {1}. You can stop at any time and carry on later.</value></data>
+  <data name="Onboarding.Resources.Help" xml:space="preserve"><value>How many of each do you have?</value></data>
+  <data name="Onboarding.Services.Create" xml:space="preserve"><value>Create {0} and continue</value></data>
+  <data name="Onboarding.Services.Existing" xml:space="preserve"><value>You already have these {0}. You can change them at any time.</value></data>
+  <data name="Onboarding.Services.Help" xml:space="preserve"><value>We’ve suggested some {0} for your industry. Untick any you don’t offer and set your prices.</value></data>
+  <data name="Onboarding.Services.Include" xml:space="preserve"><value>Include</value></data>
+  <data name="Onboarding.Staff.Help" xml:space="preserve"><value>You’re already on the list. Add anyone else who takes bookings, or continue. Team: {0}.</value></data>
+  <data name="Onboarding.Staff.NotNeeded" xml:space="preserve"><value>Your diary template doesn’t assign bookings to people, so there is nothing to do here.</value></data>
+  <data name="Onboarding.Step.3" xml:space="preserve"><value>Industry</value></data>
+  <data name="Onboarding.Step.4" xml:space="preserve"><value>Diary template</value></data>
+  <data name="Onboarding.Step.5" xml:space="preserve"><value>Opening hours</value></data>
+  <data name="Onboarding.Step.6" xml:space="preserve"><value>Team</value></data>
+  <data name="Onboarding.Step.7" xml:space="preserve"><value>What you offer</value></data>
+  <data name="Onboarding.Step.8" xml:space="preserve"><value>Booking preferences</value></data>
+  <data name="Onboarding.Step.9" xml:space="preserve"><value>Finish</value></data>
+  <data name="Onboarding.Steps" xml:space="preserve"><value>Set-up steps</value></data>
+  <data name="Onboarding.Summary.Locations" xml:space="preserve"><value>Locations: {0}</value></data>
+  <data name="Onboarding.Summary.Services" xml:space="preserve"><value>Bookable items: {0}</value></data>
+  <data name="Onboarding.Summary.Staff" xml:space="preserve"><value>Team members: {0}</value></data>
+  <data name="Onboarding.Template.Help" xml:space="preserve"><value>This is the diary set-up for your industry. You can change any of it later.</value></data>
+  <data name="Onboarding.Title" xml:space="preserve"><value>Set up your business</value></data>
+  <data name="Pricing.Fixed" xml:space="preserve"><value>Fixed price</value></data>
+  <data name="Pricing.Free" xml:space="preserve"><value>Free</value></data>
+  <data name="Pricing.PerHour" xml:space="preserve"><value>Price per hour</value></data>
+  <data name="Pricing.PerHourFormat" xml:space="preserve"><value>{0} per hour</value></data>
   <data name="Privacy.Draft" xml:space="preserve"><value>The full legal text will be published before commercial launch.</value></data>
   <data name="Privacy.Intro" xml:space="preserve"><value>KeyBooker processes the personal data you give us to run your account and your business’s bookings.</value></data>
   <data name="Privacy.Title" xml:space="preserve"><value>Privacy notice</value></data>
+  <data name="Recipients.Added" xml:space="preserve"><value>Added.</value></data>
+  <data name="Recipients.Saved" xml:space="preserve"><value>Saved.</value></data>
   <data name="Register.CurrencyHelp" xml:space="preserve"><value>The currency you charge customers in. It doesn’t depend on your language.</value></data>
   <data name="Register.HaveAccount" xml:space="preserve"><value>Already have an account?</value></data>
   <data name="Register.PasswordHelp" xml:space="preserve"><value>At least 10 characters, with upper and lower case letters and a number.</value></data>
@@ -133,12 +355,36 @@ If it wasn’t you, you can ignore this email.</value></data>
   <data name="Reset.Done" xml:space="preserve"><value>Your password has been reset.</value></data>
   <data name="Reset.Submit" xml:space="preserve"><value>Save password</value></data>
   <data name="Reset.Title" xml:space="preserve"><value>Choose a new password</value></data>
+  <data name="ResourceTypes.New" xml:space="preserve"><value>New type</value></data>
+  <data name="ResourceTypes.Saved" xml:space="preserve"><value>Type added.</value></data>
+  <data name="ResourceTypes.Title" xml:space="preserve"><value>Types</value></data>
+  <data name="Resources.AnyLocation" xml:space="preserve"><value>Not tied to a location</value></data>
+  <data name="Resources.Availability" xml:space="preserve"><value>Availability</value></data>
+  <data name="Resources.Availability.Help" xml:space="preserve"><value>When this can be booked. Leave every day unticked to follow the location’s opening hours.</value></data>
+  <data name="Resources.CapacityShort" xml:space="preserve"><value>capacity {0}</value></data>
+  <data name="Resources.Saved" xml:space="preserve"><value>Saved.</value></data>
   <data name="Role.BusinessManager" xml:space="preserve"><value>Manager</value></data>
   <data name="Role.BusinessOwner" xml:space="preserve"><value>Owner</value></data>
   <data name="Role.ReadOnly" xml:space="preserve"><value>Read only</value></data>
   <data name="Role.Receptionist" xml:space="preserve"><value>Receptionist</value></data>
   <data name="Role.StaffMember" xml:space="preserve"><value>Staff member</value></data>
+  <data name="Rule.bookingRules.cancellationNoticeMinutes" xml:space="preserve"><value>Cancellation notice (minutes)</value></data>
+  <data name="Rule.bookingRules.maxAdvanceDays" xml:space="preserve"><value>How far ahead people can book (days)</value></data>
+  <data name="Rule.bookingRules.minNoticeMinutes" xml:space="preserve"><value>Minimum notice for bookings (minutes)</value></data>
+  <data name="Rule.diary.slotIntervalMinutes" xml:space="preserve"><value>Diary time slots (minutes)</value></data>
   <data name="Security.ChangePassword" xml:space="preserve"><value>Change password</value></data>
+  <data name="Services.Capacity.Help" xml:space="preserve"><value>How many people can book the same time. Up to {0}.</value></data>
+  <data name="Services.Minutes" xml:space="preserve"><value>{0} min</value></data>
+  <data name="Services.NeedsResources" xml:space="preserve"><value>Also needs</value></data>
+  <data name="Services.NeedsStaff" xml:space="preserve"><value>Needs a {0}</value></data>
+  <data name="Services.NoResourceTypes" xml:space="preserve"><value>No resource types yet.</value></data>
+  <data name="Services.NotOnline" xml:space="preserve"><value>Not online</value></data>
+  <data name="Services.Price.Help" xml:space="preserve"><value>Leave empty for free services.</value></data>
+  <data name="Services.Requirements" xml:space="preserve"><value>What it needs</value></data>
+  <data name="Services.Requirements.Help" xml:space="preserve"><value>What must be free for each booking.</value></data>
+  <data name="Services.Saved" xml:space="preserve"><value>Saved.</value></data>
+  <data name="Services.Uncategorised" xml:space="preserve"><value>No category</value></data>
+  <data name="Services.WhoProvides" xml:space="preserve"><value>{0} who provide it</value></data>
   <data name="Settings.Business" xml:space="preserve"><value>Business details</value></data>
   <data name="Settings.Industry" xml:space="preserve"><value>Your industry</value></data>
   <data name="Settings.Industry.Choose" xml:space="preserve"><value>Choose your industry</value></data>
@@ -147,6 +393,14 @@ If it wasn’t you, you can ignore this email.</value></data>
   <data name="Settings.Industry.Save" xml:space="preserve"><value>Use this industry</value></data>
   <data name="Settings.Industry.Saved" xml:space="preserve"><value>Industry saved. Your diary has been set up for it.</value></data>
   <data name="Settings.Saved" xml:space="preserve"><value>Business details saved.</value></data>
+  <data name="Staff.Details" xml:space="preserve"><value>Details</value></data>
+  <data name="Staff.HasLogin" xml:space="preserve"><value>Has a login</value></data>
+  <data name="Staff.LinkedUser.Help" xml:space="preserve"><value>Link a team member’s login so their own appointments can be shown to them.</value></data>
+  <data name="Staff.NoLogin" xml:space="preserve"><value>No login</value></data>
+  <data name="Staff.NotBookable" xml:space="preserve"><value>Not bookable</value></data>
+  <data name="Staff.Saved" xml:space="preserve"><value>Saved.</value></data>
+  <data name="Staff.WorkingHours" xml:space="preserve"><value>Working hours</value></data>
+  <data name="Staff.WorkingHours.Help" xml:space="preserve"><value>Tick working days. Add a break if there is one.</value></data>
   <data name="Status.403" xml:space="preserve"><value>You don’t have access to this page.</value></data>
   <data name="Status.404" xml:space="preserve"><value>We couldn’t find that page.</value></data>
   <data name="Status.429" xml:space="preserve"><value>Too many attempts. Please wait a minute and try again.</value></data>
@@ -175,11 +429,24 @@ If it wasn’t you, you can ignore this email.</value></data>
   <data name="Theme.Label" xml:space="preserve"><value>Theme</value></data>
   <data name="Theme.Light" xml:space="preserve"><value>Light</value></data>
   <data name="Theme.System" xml:space="preserve"><value>System</value></data>
+  <data name="TimeOff.Add" xml:space="preserve"><value>Add time off</value></data>
+  <data name="TimeOff.Added" xml:space="preserve"><value>Time off added.</value></data>
+  <data name="TimeOff.Help" xml:space="preserve"><value>Dates and times are in {0}.</value></data>
+  <data name="TimeOff.Kind.Holiday" xml:space="preserve"><value>Holiday</value></data>
+  <data name="TimeOff.Kind.Other" xml:space="preserve"><value>Other</value></data>
+  <data name="TimeOff.Kind.Sickness" xml:space="preserve"><value>Sickness</value></data>
+  <data name="TimeOff.Kind.TimeOff" xml:space="preserve"><value>Time off</value></data>
+  <data name="TimeOff.None" xml:space="preserve"><value>No upcoming time off.</value></data>
+  <data name="TimeOff.Removed" xml:space="preserve"><value>Time off removed.</value></data>
+  <data name="TimeOff.TimesHelp" xml:space="preserve"><value>Leave the times empty for whole days.</value></data>
+  <data name="TimeOff.Title" xml:space="preserve"><value>Holidays and time off</value></data>
   <data name="Validation.AcceptTerms" xml:space="preserve"><value>You need to agree to the terms to continue.</value></data>
+  <data name="Validation.CountryCode" xml:space="preserve"><value>Use a two-letter country code, such as GB or FR.</value></data>
   <data name="Validation.Email" xml:space="preserve"><value>Enter a valid email address.</value></data>
   <data name="Validation.Length" xml:space="preserve"><value>{0} must be between {2} and {1} characters.</value></data>
   <data name="Validation.MaxLength" xml:space="preserve"><value>{0} must be {1} characters or fewer.</value></data>
   <data name="Validation.PasswordLength" xml:space="preserve"><value>Your password must be at least {2} characters.</value></data>
   <data name="Validation.PasswordMismatch" xml:space="preserve"><value>The passwords don’t match.</value></data>
+  <data name="Validation.Range" xml:space="preserve"><value>{0} must be between {1} and {2}.</value></data>
   <data name="Validation.Required" xml:space="preserve"><value>Enter {0}.</value></data>
 </root>

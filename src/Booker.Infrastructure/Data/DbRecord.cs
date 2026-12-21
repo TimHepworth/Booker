@@ -45,6 +45,9 @@ public sealed class DbRecord
     /// <summary>Reads a TIME column.</summary>
     public TimeOnly GetTimeOnly(string name) => TimeOnly.FromTimeSpan(_reader.GetFieldValue<TimeSpan>(Ordinal(name)));
 
+    /// <summary>Reads a non-null DATE column.</summary>
+    public DateOnly GetDateOnly(string name) => DateOnly.FromDateTime(_reader.GetDateTime(Ordinal(name)));
+
     /// <summary>Reads a DATE column.</summary>
     public DateOnly? GetNullableDateOnly(string name) =>
         IsNull(name) ? null : DateOnly.FromDateTime(_reader.GetDateTime(Ordinal(name)));

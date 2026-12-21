@@ -1,0 +1,62 @@
+@model ClosuresModel
+<div class="card kb-card mt-3" id="closures" data-kb-closures>
+    <div class="card-body">
+        <h2 class="h6 mb-1">@L["Closures.Title"]</h2>
+        <p class="form-text mt-0">@L[Model.WholeDays ? "Closures.Help.Days" : "Closures.Help.Times"]</p>
+        @if (Model.Rows.Count == 0)
+        {
+            <p class="text-body-secondary small">@L["Closures.None"]</p>
+        }
+        else
+        {
+            <ul class="list-group mb-3">
+                @foreach (var row in Model.Rows)
+                {
+                    <li class="list-group-item d-flex justify-content-between align-items-center gap-2" data-kb-closure>
+                        <span class="min-w-0">
+                            <span class="d-block">@L["Closures.Range", row.Start, row.End]</span>
+                            @if (!string.IsNullOrEmpty(row.Reason))
+                            {
+                                <span class="small text-body-secondary d-block text-truncate">@row.Reason</span>
+                            }
+                        </span>
+                        <form method="post" asp-antiforgery="true" action="@Model.PostUrl/@row.Id/remove">
+                            <button type="submit" class="btn btn-sm btn-outline-danger">@L["Common.Remove"]</button>
+                        </form>
+                    </li>
+                }
+            </ul>
+        }
+        <form method="post" asp-antiforgery="true" action="@Model.PostUrl" class="row g-2 align-items-end">
+            <div class="col-6 col-md-3">
+                <label class="form-label small" for="closure_start">@L["Field.StartDate"]</label>
+                <input class="form-control form-control-sm" type="date" id="closure_start" name="StartDate" required />
+            </div>
+            @if (!Model.WholeDays)
+            {
+                <div class="col-6 col-md-2">
+                    <label class="form-label small" for="closure_start_time">@L["Field.StartTime"]</label>
+                    <input class="form-control form-control-sm" type="time" step="300" id="closure_start_time" name="StartTime" />
+                </div>
+            }
+            <div class="col-6 col-md-3">
+                <label class="form-label small" for="closure_end">@L["Field.EndDate"]</label>
+                <input class="form-control form-control-sm" type="date" id="closure_end" name="EndDate" required />
+            </div>
+            @if (!Model.WholeDays)
+            {
+                <div class="col-6 col-md-2">
+                    <label class="form-label small" for="closure_end_time">@L["Field.EndTime"]</label>
+                    <input class="form-control form-control-sm" type="time" step="300" id="closure_end_time" name="EndTime" />
+                </div>
+            }
+            <div class="col-12 @(Model.WholeDays ? "col-md-4" : "col-md-2")">
+                <label class="form-label small" for="closure_reason">@L["Field.Reason"]</label>
+                <input class="form-control form-control-sm" id="closure_reason" name="Reason" maxlength="200" />
+            </div>
+            <div class="col-12">
+                <button type="submit" class="btn btn-sm btn-outline-primary">@L["Closures.Add"]</button>
+            </div>
+        </form>
+    </div>
+</div>

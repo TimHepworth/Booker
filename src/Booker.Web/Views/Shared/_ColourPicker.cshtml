@@ -1,0 +1,12 @@
+@model (string Name, string Value)
+<fieldset class="mb-3">
+    <legend class="form-label fs-6">@L["Field.Colour"]</legend>
+    <div class="kb-swatches">
+        @foreach (var key in Booker.Domain.Configuration.ConfigurationConstants.PaletteKeys)
+        {
+            var id = Model.Name.Replace('.', '_') + "_" + key;
+            <input type="radio" class="btn-check" name="@Model.Name" id="@id" value="@key" checked="@(key == Model.Value)" />
+            <label class="kb-swatch kb-palette-@key" for="@id" title="@L["Colour." + key]"><span class="visually-hidden">@L["Colour." + key]</span></label>
+        }
+    </div>
+</fieldset>

@@ -40,4 +40,8 @@ public sealed class TenantMembershipRepository(IDatabaseExecutor db) : ITenantMe
             r => new BusinessSummary(r.GetInt32("TenantId"), r.GetGuid("PublicId"), r.GetString("DisplayName"), r.GetString("Slug"), r.GetString("RoleCode")),
             new ParameterBuilder().BigInt("@UserId", userId),
             cancellationToken);
+
+    public Task<IReadOnlyList<(long UserId, string DisplayName)>> ListMembersAsync(int tenantId, CancellationToken cancellationToken = default) =>
+        db.QueryAsync(KbProcedures.TenantUser.ListMembers, r => (r.GetInt64("UserId"), r.GetString("DisplayName")),
+            new ParameterBuilder().Int("@TenantId", tenantId), cancellationToken);
 }

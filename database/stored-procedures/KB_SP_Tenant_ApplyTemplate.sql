@@ -6,7 +6,7 @@ AS
 /*  Purpose : Set the business's industry and pin the current published version of that industry's template.
               Copies the template's field definitions (with labels and options) into the business's custom
               fields when the business does not already have a field with the same key. Existing fields and
-              values are never removed.
+              values are never removed. Adds the template's resource types the business does not have yet.
     Tenancy : Tenant-scoped. The actor needs Business.Manage in this business (50403 otherwise).
     Errors  : 50400 IndustryNotAvailable, 50403.
     Result  : One row: TemplateVersionId.
@@ -67,6 +67,13 @@ BEGIN
         ON tr.ScopeCode = 'TemplateVersion' AND tr.ScopeId = @TemplateVersionId
        AND tr.TextKey = 'Field.' + a.FieldKey + '.Option.' + o.OptionKey + '.Label'
      WHERE o.TenantId = @TenantId;
+
+    -- The template's resource types become the business's, named by terminology (Term.ResourceType.<Key>).
+    INSERT dbo.KB_ResourceTypes (TenantId, TypeKey, Name, IsPooled, DefaultCapacity, SortOrder)
+    SELECT @TenantId, rt.ResourceTypeKey, NULL, rt.IsPooled, rt.DefaultCapacity, rt.SortOrder
+      FROM dbo.KB_TemplateDefaultResourceTypes AS rt
+     WHERE rt.TemplateVersionId = @TemplateVersionId
+       AND NOT EXISTS (SELECT 1 FROM dbo.KB_ResourceTypes AS x WHERE x.TenantId = @TenantId AND x.TypeKey = rt.ResourceTypeKey);
 
     INSERT dbo.KB_AuditLogs (TenantId, ActorUserId, ActorKind, Action, EntityType, EntityId, DetailsJson)
     VALUES (@TenantId, @ActorUserId, 'User', 'Tenant.TemplateApplied', 'Tenant', CAST(@TenantId AS VARCHAR (64)),
