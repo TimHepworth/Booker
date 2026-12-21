@@ -1,0 +1,21 @@
+@model Booker.Application.Notifications.SmsLowBalanceWarning?
+@if (Model is { } warning)
+{
+    var culture = System.Globalization.CultureInfo.CurrentCulture;
+    <div class="alert @(warning.AvailableCredits == 0 || warning.NotSentThisWeek > 0 ? "alert-danger" : "alert-warning") d-flex flex-column flex-md-row align-items-md-center gap-2"
+         role="status" data-kb-sms-low-balance="@warning.AvailableCredits">
+        <i class="bi bi-exclamation-triangle fs-5" aria-hidden="true"></i>
+        <div class="flex-grow-1">
+            <p class="mb-0 fw-semibold">@L["Sms.Low.Title", warning.AvailableCredits.ToString("N0", culture)]</p>
+            @if (warning.NotSentThisWeek > 0)
+            {
+                <p class="mb-0 small" data-kb-sms-not-sent="@warning.NotSentThisWeek">@L["Sms.Low.NotSent", warning.NotSentThisWeek]</p>
+            }
+            else
+            {
+                <p class="mb-0 small">@(warning.AutoTopUpOn ? L["Sms.Low.AutoOn"] : L["Sms.Low.Text"])</p>
+            }
+        </div>
+        <a class="btn btn-sm btn-primary" href="/app/sms" data-kb-sms-low-buy>@L["Sms.Low.Buy"]</a>
+    </div>
+}

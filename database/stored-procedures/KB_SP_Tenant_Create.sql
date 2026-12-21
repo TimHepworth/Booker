@@ -56,6 +56,12 @@ BEGIN
         -- Every business has an SMS wallet from the start, on every plan (spec §25–§26).
         INSERT dbo.KB_SmsWallets (TenantId) VALUES (@TenantId);
 
+        -- SMS messages are off until the business switches them on; reminders then go 24 h and 2 h before, and
+        -- low-balance alerts at 50, 20 and 0 credits (spec §27–§28).
+        INSERT dbo.KB_SmsSettings (TenantId) VALUES (@TenantId);
+        INSERT dbo.KB_SmsReminderRules (TenantId, LeadMinutes) VALUES (@TenantId, 1440), (@TenantId, 120);
+        INSERT dbo.KB_SmsBalanceNotifications (TenantId, Threshold) VALUES (@TenantId, 50), (@TenantId, 20), (@TenantId, 0);
+
         COMMIT;
     END TRY
     BEGIN CATCH

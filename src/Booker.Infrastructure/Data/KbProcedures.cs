@@ -235,6 +235,7 @@ public static class KbProcedures
         public static readonly StoredProcedure Create = new("dbo.KB_SP_Customer_Create");
         public static readonly StoredProcedure Update = new("dbo.KB_SP_Customer_Update");
         public static readonly StoredProcedure SetArchived = new("dbo.KB_SP_Customer_SetArchived");
+        public static readonly StoredProcedure SetSmsOptOut = new("dbo.KB_SP_Customer_SetSmsOptOut");
     }
 
     public static class CustomerContact
@@ -488,5 +489,66 @@ public static class KbProcedures
         public static readonly StoredProcedure Complete = new("dbo.KB_SP_SmsCreditPurchase_Complete");
         public static readonly StoredProcedure Expire = new("dbo.KB_SP_SmsCreditPurchase_Expire");
         public static readonly StoredProcedure ApplyRefund = new("dbo.KB_SP_SmsCreditPurchase_ApplyRefund");
+        public static readonly StoredProcedure SetPaymentIntent = new("dbo.KB_SP_SmsCreditPurchase_SetPaymentIntent");
+        public static readonly StoredProcedure CompletePaymentIntent = new("dbo.KB_SP_SmsCreditPurchase_CompletePaymentIntent");
+        public static readonly StoredProcedure FailPaymentIntent = new("dbo.KB_SP_SmsCreditPurchase_FailPaymentIntent");
+        public static readonly StoredProcedure Abandon = new("dbo.KB_SP_SmsCreditPurchase_Abandon");
+    }
+
+    public static class Notification
+    {
+        public static readonly StoredProcedure ScheduleFromOutbox = new("dbo.KB_SP_Notification_ScheduleFromOutbox");
+        public static readonly StoredProcedure PlanReminders = new("dbo.KB_SP_Notification_PlanReminders");
+    }
+
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Naming", "CA1711:Identifiers should not have incorrect suffix", Justification = "Mirrors the KB_NotificationQueue table and its procedures.")]
+    public static class NotificationQueue
+    {
+        public static readonly StoredProcedure Claim = new("dbo.KB_SP_NotificationQueue_Claim");
+        public static readonly StoredProcedure GetSmsContext = new("dbo.KB_SP_NotificationQueue_GetSmsContext");
+        public static readonly StoredProcedure GetEmailContext = new("dbo.KB_SP_NotificationQueue_GetEmailContext");
+        public static readonly StoredProcedure Complete = new("dbo.KB_SP_NotificationQueue_Complete");
+        public static readonly StoredProcedure Retry = new("dbo.KB_SP_NotificationQueue_Retry");
+        public static readonly StoredProcedure ListForTenant = new("dbo.KB_SP_NotificationQueue_ListForTenant");
+    }
+
+    public static class NotificationTemplate
+    {
+        public static readonly StoredProcedure ListForTenant = new("dbo.KB_SP_NotificationTemplate_ListForTenant");
+        public static readonly StoredProcedure Save = new("dbo.KB_SP_NotificationTemplate_Save");
+    }
+
+    public static class SmsSettings
+    {
+        public static readonly StoredProcedure Get = new("dbo.KB_SP_SmsSettings_Get");
+        public static readonly StoredProcedure Save = new("dbo.KB_SP_SmsSettings_Save");
+    }
+
+    public static class SmsReminderRule
+    {
+        public static readonly StoredProcedure Add = new("dbo.KB_SP_SmsReminderRule_Add");
+        public static readonly StoredProcedure Remove = new("dbo.KB_SP_SmsReminderRule_Remove");
+    }
+
+    public static class SmsBalanceNotification
+    {
+        public static readonly StoredProcedure SetThresholds = new("dbo.KB_SP_SmsBalanceNotification_SetThresholds");
+        public static readonly StoredProcedure EvaluateAll = new("dbo.KB_SP_SmsBalanceNotification_EvaluateAll");
+    }
+
+    public static class SmsMessage
+    {
+        public static readonly StoredProcedure Create = new("dbo.KB_SP_SmsMessage_Create");
+        public static readonly StoredProcedure SetStatus = new("dbo.KB_SP_SmsMessage_SetStatus");
+        public static readonly StoredProcedure ApplyProviderStatus = new("dbo.KB_SP_SmsMessage_ApplyProviderStatus");
+        public static readonly StoredProcedure MarkSettled = new("dbo.KB_SP_SmsMessage_MarkSettled");
+        public static readonly StoredProcedure ListUnsettled = new("dbo.KB_SP_SmsMessage_ListUnsettled");
+    }
+
+    public static class SmsAutoTopUp
+    {
+        public static readonly StoredProcedure Configure = new("dbo.KB_SP_SmsAutoTopUp_Configure");
+        public static readonly StoredProcedure SetPaymentMethod = new("dbo.KB_SP_SmsAutoTopUp_SetPaymentMethod");
+        public static readonly StoredProcedure Begin = new("dbo.KB_SP_SmsAutoTopUp_Begin");
     }
 }

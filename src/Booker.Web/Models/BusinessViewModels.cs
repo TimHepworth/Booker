@@ -82,6 +82,9 @@ public sealed class DashboardViewModel
 
     public Booker.Application.Entitlements.EntitlementSet? Entitlements { get; init; }
 
+    /// <summary>The SMS low-balance warning (spec §28), for those who buy SMS credits.</summary>
+    public Booker.Application.Notifications.SmsLowBalanceWarning? SmsWarning { get; init; }
+
     /// <summary>Onboarding progress; the dashboard offers to continue until the wizard is finished.</summary>
     public Booker.Application.Management.OnboardingState? Onboarding { get; init; }
 }

@@ -492,3 +492,70 @@ New in Phase 11:
   French.
 * `Phase11SmsCreditsTests` (2 end-to-end, English/light and French/dark): buy credits, wait, the page polls and
   shows them, history; axe finds nothing serious; no sideways scroll at phone width.
+
+## Phase 12: SMS reminders
+
+| | |
+|---|---|
+| Execution date | 21 Dec 2026 |
+| Environment | Cloud workspace, Ubuntu 24.04; .NET SDK 10.0.116; SQL Server 2022 in Docker; Chromium (Playwright, pre-installed); Node.js 22; Stripe.net 53.3.0 |
+| Build command | `dotnet build Booker.sln --no-incremental` |
+| Build result | Succeeded, 0 warnings, 0 errors |
+| Test command | `dotnet test --project tests/<project> --no-build` for each project, with `BOOKER_TEST_SQL_ADMIN` and `BOOKER_E2E_CHROMIUM` set; `node --test "tests/js/*.test.mjs"` (20 passed) |
+| Result | **650 passed, 0 failed, 0 skipped** |
+| Twilio and Stripe (live APIs) | **Not run** (no credentials in this workspace; `api.twilio.com` is not allowed by the network). The Twilio adapter is tested against a scripted HTTP handler, the rest with a scripted provider. Steps in [STRIPE_TESTING.md](STRIPE_TESTING.md) §7–§8 |
+
+| Project | Tests | Result |
+|---|---|---|
+| Booker.UnitTests | 349 | Passed |
+| Booker.ArchitectureTests | 45 | Passed |
+| Booker.IntegrationTests | 227 | Passed |
+| Booker.EndToEndTests | 29 | Passed |
+
+The migrator also ran on a fresh database and again over an existing Phase 12 database (procedures re-applied, no
+errors).
+
+New in Phase 12:
+
+* `SmsSegmentCalculatorTests` (16 unit): GSM-7 160/153 and UCS-2 70/67 splits, extension characters counted twice
+  and never split, French against the official GSM table (é, è, à in it; ê, ô, ç, À not), emoji pairs.
+* `SmsMessagingTests` (32 unit): UK and French numbers to E.164; tokens in the appointment's time zone and
+  language; the preview's encoding and credits; sender id rules; every reason a message is stopped just before
+  sending; the **Twilio adapter** against a scripted handler (request form with smart encoding off, sender id,
+  callback; 21211 and 21610 as refusals; 429, 5xx, 401, network and missing configuration as temporary; status
+  and billed segments, `failed` billed 0); callback signature, tampering and account checks; the signature
+  matches the vector of Twilio's own validator tests.
+* `SmsNotificationTests` (18 integration, SQL Server, scripted provider): **on every plan** a booking sends one
+  confirmation and plans the 2-hour reminder only (the 24-hour one would be stale); repeating the pass sends
+  nothing twice; the reminder is sent once when due; callbacks settle billed segments (2 billed for an estimate of
+  1 takes one more credit, once); French customers get French text; customers who declined SMS or have no number
+  get nothing; nothing at all while the business has SMS off; **cancel and move withdraw reminders**, the moved
+  appointment gets a new one, cancellation and "moved" messages go out; a cancellation the scheduler has not seen
+  yet is caught just before sending; **no credits: nothing sent, one email, balance 0, and nothing sent after a
+  later top-up**; a provider outage returns the credits and the retry sends and charges once; an invalid number is
+  never charged; `failed` refunded, `undelivered` not, no status moving backwards; a status check settles a
+  message with no callback; STOP opts the customer out; unsigned or other-account callbacks refused;
+  **low-balance emails once per threshold, re-armed after top-up, no credits used**, thresholds editable;
+  **automatic top-up** needs a card and consent, is off by default and can be switched off; charges once while
+  processing, credits only on `payment_intent.succeeded` (twice delivered, credited once), stops at the monthly
+  limit; a decline or authentication requirement adds nothing, pauses and emails; another business's messages,
+  history and rules are out of reach and a pass for one business leaves the other's queue alone. Each ends with the
+  wallet reconciling.
+* `SmsSettingsWebTests` (5 integration, over HTTP): settings, reminder times, thresholds, wording and reset to the
+  default; a refused sender id; the preview JSON (GSM and Unicode, segments, characters that forced Unicode) and
+  its antiforgery check; the dashboard warning appears once SMS is on and goes after a top-up; saving a card
+  through setup Checkout and switching automatic top-up on only with the authorisation ticked.
+* `sms-preview.test.mjs` (3 Node): the preview waits until typing stops, ignores a late answer and shows nothing
+  when refused.
+* `Phase12SmsMessagesTests` (2 end-to-end, English/light and French/dark): switch reminders on, the live preview
+  turns Unicode with an emoji and counts 2 segments for 200 characters, the dashboard warns about the empty
+  balance; axe finds nothing serious; no sideways scroll at phone width.
+
+The first runs found: reminder text assertions written against the wrong template; a callback test that sent the
+signature header twice; a 404 from the callback endpoint turned into 400 by the status-page re-execution
+(antiforgery on the re-executed POST; status pages are now off for that endpoint); remove buttons below 4.5:1
+contrast on the list background; and, under full-suite load, the browser test typing before the preview script was
+listening (the script now marks the box ready and the test waits for it). Also found in review: a SELECT that
+found no row could keep the previous business's values in the automatic top-up loop (variables are now reset for
+every business), and payment-intent webhooks for ordinary Checkout purchases could have reached the automatic
+top-up procedures (they now only match automatic purchases). All fixed; re-run: passed.

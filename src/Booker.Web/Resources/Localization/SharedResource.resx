@@ -1086,4 +1086,93 @@ If it wasn’t you, you can ignore this email.</value></data>
   <data name="Error.Sms.ReservationNotConsumed" xml:space="preserve"><value>The message has not been sent yet.</value></data>
   <data name="Error.Sms.ReserveInvalid" xml:space="preserve"><value>The number of credits to hold is not valid.</value></data>
   <data name="Error.Sms.UsageInvalid" xml:space="preserve"><value>The billed segment count is not valid.</value></data>
+  <data name="Nav.SmsSettings" xml:space="preserve"><value>SMS messages</value></data>
+  <data name="Sms.Settings.Title" xml:space="preserve"><value>SMS messages</value></data>
+  <data name="Sms.Settings.Intro" xml:space="preserve"><value>Text your customers about their appointments. Each message uses prepaid credits.</value></data>
+  <data name="Sms.Settings.Credits" xml:space="preserve"><value>{0} credits</value></data>
+  <data name="Sms.Settings.Saved" xml:space="preserve"><value>Saved.</value></data>
+  <data name="Sms.Settings.Messages" xml:space="preserve"><value>Messages to send</value></data>
+  <data name="Sms.Settings.MessagesHelp" xml:space="preserve"><value>Only appointment messages are sent, never marketing, and only to customers who have agreed to SMS and have a mobile number.</value></data>
+  <data name="Sms.Settings.Kind.confirmations" xml:space="preserve"><value>Booking confirmation</value></data>
+  <data name="Sms.Settings.Kind.reminders" xml:space="preserve"><value>Appointment reminders</value></data>
+  <data name="Sms.Settings.Kind.reschedules" xml:space="preserve"><value>Appointment moved</value></data>
+  <data name="Sms.Settings.Kind.cancellations" xml:space="preserve"><value>Appointment cancelled</value></data>
+  <data name="Sms.Settings.Kind.Confirmation" xml:space="preserve"><value>Confirmation</value></data>
+  <data name="Sms.Settings.Kind.Reminder" xml:space="preserve"><value>Reminder</value></data>
+  <data name="Sms.Settings.Kind.Reschedule" xml:space="preserve"><value>Appointment moved</value></data>
+  <data name="Sms.Settings.Kind.Cancellation" xml:space="preserve"><value>Cancellation</value></data>
+  <data name="Sms.Settings.Kind.LowBalance" xml:space="preserve"><value>Low balance email</value></data>
+  <data name="Sms.Settings.Kind.SmsNotSent" xml:space="preserve"><value>Messages not sent email</value></data>
+  <data name="Sms.Settings.Kind.AutoTopUpSucceeded" xml:space="preserve"><value>Automatic top-up email</value></data>
+  <data name="Sms.Settings.Kind.AutoTopUpFailed" xml:space="preserve"><value>Automatic top-up failed email</value></data>
+  <data name="Sms.Settings.Culture.en-GB" xml:space="preserve"><value>English</value></data>
+  <data name="Sms.Settings.Culture.fr-FR" xml:space="preserve"><value>French</value></data>
+  <data name="Sms.Settings.SenderId" xml:space="preserve"><value>Sender name (optional)</value></data>
+  <data name="Sms.Settings.SenderIdHelp" xml:space="preserve"><value>3 to 11 letters, digits or spaces, such as your business name. Customers cannot reply to a sender name. Leave empty to send from our number.</value></data>
+  <data name="Sms.Settings.Reminders" xml:space="preserve"><value>Reminder times</value></data>
+  <data name="Sms.Settings.RemindersHelp" xml:space="preserve"><value>Up to five reminders per appointment. A reminder is not sent once less than half its time is left (for example, a 24-hour reminder for a booking made 6 hours ahead).</value></data>
+  <data name="Sms.Settings.NoReminders" xml:space="preserve"><value>No reminder times yet.</value></data>
+  <data name="Sms.Settings.HoursBefore" xml:space="preserve"><value>{0} hours before</value></data>
+  <data name="Sms.Settings.AddReminderHours" xml:space="preserve"><value>Hours before the appointment</value></data>
+  <data name="Sms.Settings.AddReminder" xml:space="preserve"><value>Add reminder</value></data>
+  <data name="Sms.Settings.LowBalance" xml:space="preserve"><value>Low balance warnings</value></data>
+  <data name="Sms.Settings.LowBalanceHelp" xml:space="preserve"><value>We email you, without using any credits, when your balance falls to each of these levels, once until you top up.</value></data>
+  <data name="Sms.Settings.Thresholds" xml:space="preserve"><value>Warn me at (credits)</value></data>
+  <data name="Sms.Settings.ThresholdsHelp" xml:space="preserve"><value>Up to five numbers separated by commas, for example 50, 20, 0.</value></data>
+  <data name="Sms.Settings.Wording" xml:space="preserve"><value>Message wording</value></data>
+  <data name="Sms.Settings.WordingHelp" xml:space="preserve"><value>The preview uses a sample appointment. Accented letters such as ê or ç, and emoji, switch the message to Unicode, which fits 70 characters per credit instead of 160.</value></data>
+  <data name="Sms.Settings.Tokens" xml:space="preserve"><value>You can use:</value></data>
+  <data name="Sms.Settings.Custom" xml:space="preserve"><value>Customised</value></data>
+  <data name="Sms.Settings.UseDefault" xml:space="preserve"><value>Use the standard wording</value></data>
+  <data name="Sms.Settings.Recent" xml:space="preserve"><value>Recent messages</value></data>
+  <data name="Sms.Settings.NoRecent" xml:space="preserve"><value>No messages yet.</value></data>
+  <data name="Sms.Col.Message" xml:space="preserve"><value>Message</value></data>
+  <data name="Sms.Col.Customer" xml:space="preserve"><value>Customer</value></data>
+  <data name="Sms.Preview.Label" xml:space="preserve"><value>Preview:</value></data>
+  <data name="Sms.Preview.Summary" xml:space="preserve"><value>{0} characters · {1} · {2} segment(s) · {3} credit(s)</value></data>
+  <data name="Sms.Preview.NonGsm" xml:space="preserve"><value>Unicode because of: {0}</value></data>
+  <data name="Sms.Encoding.Gsm7" xml:space="preserve"><value>standard (GSM)</value></data>
+  <data name="Sms.Encoding.Ucs2" xml:space="preserve"><value>Unicode</value></data>
+  <data name="Sms.State.Pending" xml:space="preserve"><value>Waiting</value></data>
+  <data name="Sms.State.Processing" xml:space="preserve"><value>Sending</value></data>
+  <data name="Sms.State.Submitting" xml:space="preserve"><value>Sending</value></data>
+  <data name="Sms.State.Submitted" xml:space="preserve"><value>Sent to the network</value></data>
+  <data name="Sms.State.Sent" xml:space="preserve"><value>Sent</value></data>
+  <data name="Sms.State.Delivered" xml:space="preserve"><value>Delivered</value></data>
+  <data name="Sms.State.Undelivered" xml:space="preserve"><value>Not delivered</value></data>
+  <data name="Sms.State.Failed" xml:space="preserve"><value>Failed</value></data>
+  <data name="Sms.State.Skipped" xml:space="preserve"><value>Not needed</value></data>
+  <data name="Sms.State.Cancelled" xml:space="preserve"><value>Withdrawn</value></data>
+  <data name="Sms.State.FailedInsufficientCredits" xml:space="preserve"><value>Not sent: no credits</value></data>
+  <data name="Sms.Low.Title" xml:space="preserve"><value>Your SMS balance is low: {0} credits left.</value></data>
+  <data name="Sms.Low.Text" xml:space="preserve"><value>Top up so your customers keep getting their reminders.</value></data>
+  <data name="Sms.Low.AutoOn" xml:space="preserve"><value>Automatic top-up is on and will buy more credits shortly.</value></data>
+  <data name="Sms.Low.NotSent" xml:space="preserve"><value>{0} message(s) could not be sent this week because there were no credits.</value></data>
+  <data name="Sms.Low.Buy" xml:space="preserve"><value>Buy credits</value></data>
+  <data name="Sms.Auto.Title" xml:space="preserve"><value>Automatic top-up</value></data>
+  <data name="Sms.Auto.Help" xml:space="preserve"><value>Off unless you switch it on. When your balance falls below your level, we buy the package you choose with your saved card, within your monthly limits. You can switch it off at any time.</value></data>
+  <data name="Sms.Auto.CardSaving" xml:space="preserve"><value>Thanks. Your card appears here as soon as Stripe confirms it; refresh in a moment.</value></data>
+  <data name="Sms.Auto.Paused" xml:space="preserve"><value>Automatic top-up is paused because the last payment did not go through. Check your card, then save the settings again to resume.</value></data>
+  <data name="Sms.Auto.CardOnFile" xml:space="preserve"><value>A card is saved for automatic top-up.</value></data>
+  <data name="Sms.Auto.NoCard" xml:space="preserve"><value>No card saved yet.</value></data>
+  <data name="Sms.Auto.AddCard" xml:space="preserve"><value>Save a card with Stripe</value></data>
+  <data name="Sms.Auto.ReplaceCard" xml:space="preserve"><value>Use a different card</value></data>
+  <data name="Sms.Auto.Enable" xml:space="preserve"><value>Top up automatically</value></data>
+  <data name="Sms.Auto.Threshold" xml:space="preserve"><value>When the balance falls below (credits)</value></data>
+  <data name="Sms.Auto.Package" xml:space="preserve"><value>Buy</value></data>
+  <data name="Sms.Auto.MonthlyLimit" xml:space="preserve"><value>Spend at most per month ({0})</value></data>
+  <data name="Sms.Auto.MaxPerMonth" xml:space="preserve"><value>At most this many top-ups per month</value></data>
+  <data name="Sms.Auto.Notify" xml:space="preserve"><value>Email me after each automatic top-up</value></data>
+  <data name="Sms.Auto.Consent" xml:space="preserve"><value>I authorise KeyBooker to charge my saved card for the package above whenever my balance falls below the level, within these limits, until I switch this off.</value></data>
+  <data name="Sms.Auto.ConsentedOn" xml:space="preserve"><value>Authorised on {0}.</value></data>
+  <data name="Error.Sms.SenderIdInvalid" xml:space="preserve"><value>The sender name must be 3 to 11 letters, digits or spaces, with at least one letter.</value></data>
+  <data name="Error.Sms.LeadInvalid" xml:space="preserve"><value>Choose between half an hour and 168 hours (7 days), and not a time you already have.</value></data>
+  <data name="Error.Sms.TooManyReminders" xml:space="preserve"><value>You can have up to five reminder times.</value></data>
+  <data name="Error.Sms.ThresholdsInvalid" xml:space="preserve"><value>Enter up to five whole numbers between 0 and 100,000, separated by commas.</value></data>
+  <data name="Error.Sms.TemplateInvalid" xml:space="preserve"><value>The message could not be saved. Keep it under 1,000 characters.</value></data>
+  <data name="Error.Sms.AutoTopUpInvalid" xml:space="preserve"><value>Fill in the level, the package, the monthly spending limit (at least one package) and the number of top-ups per month.</value></data>
+  <data name="Error.Sms.AutoTopUpNeedsCard" xml:space="preserve"><value>Save a card with Stripe first.</value></data>
+  <data name="Error.Sms.AutoTopUpConsent" xml:space="preserve"><value>Tick the authorisation to switch automatic top-up on.</value></data>
+  <data name="Error.Sms.StatusInvalid" xml:space="preserve"><value>That message status is not valid.</value></data>
+  <data name="Error.Notification.StatusInvalid" xml:space="preserve"><value>That notification status is not valid.</value></data>
 </root>

@@ -89,6 +89,20 @@ public static class DependencyInjection
         services.AddSingleton<Booker.Application.Payments.ICreditPurchaseGateway>(sp => sp.GetRequiredService<Stripe.StripeGateway>());
         services.AddSingleton<Booker.Application.Payments.IStripeWebhookVerifier, Stripe.StripeWebhookVerifier>();
 
+        // SMS notifications (Phase 12): Twilio when its credentials are configured, otherwise an in-memory provider.
+        services.AddScoped<Booker.Application.Notifications.INotificationRepository, NotificationRepository>();
+        services.Configure<Booker.Application.Notifications.NotificationOptions>(configuration.GetSection(Booker.Application.Notifications.NotificationOptions.Section));
+        services.Configure<Sms.TwilioOptions>(configuration.GetSection(Sms.TwilioOptions.Section));
+        if (!string.IsNullOrWhiteSpace(configuration[Sms.TwilioOptions.Section + ":AccountSid"]))
+        {
+            services.AddHttpClient<Booker.Application.Notifications.ISmsProvider, Sms.TwilioSmsProvider>(c => c.Timeout = TimeSpan.FromSeconds(30));
+        }
+        else
+        {
+            services.AddSingleton<Sms.DevelopmentSmsProvider>();
+            services.AddSingleton<Booker.Application.Notifications.ISmsProvider>(sp => sp.GetRequiredService<Sms.DevelopmentSmsProvider>());
+        }
+
         services.AddScoped<IUserStore<BookerUser>, BookerUserStore>();
         services.AddScoped<IRoleStore<BookerRole>, BookerRoleStore>();
 

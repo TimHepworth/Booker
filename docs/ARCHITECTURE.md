@@ -801,6 +801,12 @@ Details in [SMS.md](SMS.md).
   from the webhook processor) over `ISmsWalletRepository`. `/app/sms` (permission `Sms.Purchase`) shows the
   balance, packages, purchases and history. `SmsWalletWorker` releases expired holds and reconciles wallets
   (ADR-080 to ADR-084).
+* **As built (Phase 12):** `Notifications/` in Application: `NotificationDispatcher` (send, settle, email the
+  business), `SmsAutomationService` (one worker pass; automatic top-up and its webhooks), `SmsSettingsService`
+  (settings, preview, warnings), `SmsMessageFormatter`, the `ISmsProvider` port and `INotificationRepository`.
+  Infrastructure: `NotificationRepository`, `TwilioSmsProvider`, `DevelopmentSmsProvider`. Web:
+  `NotificationWorker` (every 30 s), `SmsCallbacksController` (`/webhooks/sms/{provider}`), `SmsSettingsController`
+  (`/app/sms/settings` with live preview), the dashboard warning. ADR-085 to ADR-091; details in SMS.md §5–§8.
 * The SMS subsystem consumes booking **events** from the transactional outbox
   (`AppointmentCreated`, `AppointmentRescheduled`, `AppointmentCancelled`,
   `AppointmentStatusChanged`). It never calls booking internals and the booking engine never
@@ -814,12 +820,12 @@ Details in [SMS.md](SMS.md).
 ### 11.1 Notification infrastructure
 
 * One generic pipeline for email and SMS: `KB_NotificationTemplates` (per culture, per
-  channel, per event type) → `KB_NotificationQueue` (scheduled items with idempotency key
-  `tenant:appointment:rule:channel:scheduledFor`) → dispatch worker → `KB_NotificationHistory`.
+  channel, per kind) → `KB_NotificationQueue` (scheduled items with a unique idempotency key; as built it also
+  serves as the history, with `KB_SmsMessages` and `KB_SmsDeliveryEvents` for SMS) → dispatch worker.
 * Before sending, the worker re-reads the appointment state and cancels the notification if
   the appointment was cancelled, moved (a new notification will have been scheduled) or is in
   the past.
-* Workers dequeue with `KB_SP_NotificationQueue_Dequeue`, which uses
+* Workers claim with `KB_SP_NotificationQueue_Claim` (as built; designed as `_Dequeue`), which uses
   `READPAST, UPDLOCK, ROWLOCK` and a lease timeout so several workers can run safely.
 * No third-party job library (Hangfire and Quartz bring their own SQL). The queue is
   SQL-backed through `KB_SP_` procedures (ADR-019).

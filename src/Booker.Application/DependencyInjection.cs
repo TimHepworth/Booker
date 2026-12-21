@@ -52,6 +52,9 @@ public static class DependencyInjection
         services.AddScoped<Payments.StripeWebhookProcessor>();
         services.AddScoped<Sms.SmsWalletService>();
         services.AddScoped<Sms.SmsCreditService>();
+        services.AddScoped<Notifications.NotificationDispatcher>();
+        services.AddScoped<Notifications.SmsAutomationService>();
+        services.AddScoped<Notifications.SmsSettingsService>();
 
         // Diary (Phase 5): reads the visible range and applies moves through the engine.
         services.AddScoped<Diary.DiaryService>();

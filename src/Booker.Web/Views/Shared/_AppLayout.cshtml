@@ -79,7 +79,8 @@
                     }
                     @if (Can(Booker.Domain.Tenancy.Permissions.SmsPurchase))
                     {
-                        <li class="nav-item"><a class="nav-link @Active("/app/sms")" href="/app/sms" data-kb-nav="sms"><i class="bi bi-chat-dots" aria-hidden="true"></i>@L["Nav.Sms"]</a></li>
+                        <li class="nav-item"><a class="nav-link @Active("/app/sms", exact: true)" href="/app/sms" data-kb-nav="sms"><i class="bi bi-chat-dots" aria-hidden="true"></i>@L["Nav.Sms"]</a></li>
+                        <li class="nav-item"><a class="nav-link @Active("/app/sms/settings")" href="/app/sms/settings" data-kb-nav="sms-settings"><i class="bi bi-bell" aria-hidden="true"></i>@L["Nav.SmsSettings"]</a></li>
                     }
                     @if (Can(Booker.Domain.Tenancy.Permissions.FinancialManage))
                     {

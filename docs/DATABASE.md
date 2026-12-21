@@ -470,8 +470,8 @@ overrides (ADR-077), and the platform fee is installation configuration (`Stripe
 ### 4.11 SMS and notifications
 
 See [SMS.md](SMS.md) for semantics. The wallet, ledger, packages, prices, purchases and reservations were built in
-Phase 11 (migration `0010_Sms_Credit_Wallet.sql`, seed `008_SmsCreditPackages.sql`); the remaining tables arrive
-with Phase 12.
+Phase 11 (migration `0010_Sms_Credit_Wallet.sql`, seed `008_SmsCreditPackages.sql`); messages, notifications,
+alerts and automatic top-up in Phase 12 (migration `0011_Sms_Notifications.sql`, seed `009_NotificationTemplates.sql`).
 
 | Table | Key columns | Notes |
 |---|---|---|
@@ -481,14 +481,16 @@ with Phase 12.
 | `KB_SmsCreditPackagePrices` | SmsCreditPackagePriceId, SmsCreditPackageId, CurrencyCode, Amount, StripePriceId (unique), IsActive | Per currency |
 | `KB_SmsCreditPurchases` | TenantId, SmsCreditPurchaseId, SmsCreditPackageId, SmsCreditPackagePriceId, Credits, Amount, CurrencyCode, StripePriceId, StripeCheckoutSessionId / StripePaymentIntentId (unique), StatusCode (Pending/Paid/Expired/PartiallyRefunded/Refunded), IsAutomatic, RequestedByUserId, RefundedAmount, CreditsRemoved, RefundShortfall, CreditedUtc | Credited only after verified payment |
 | `KB_SmsCreditReservations` | TenantId, SmsCreditReservationId, Reference (unique per tenant; the message), CreditsReserved, CreditsConsumed, BilledCredits, StatusCode (Active/Consumed/Released), ExpiresUtc, SettledUtc | Expired holds are released by the worker |
-| `KB_SmsSettings` | TenantId, RemindersEnabled, SenderId, LowBalanceThresholdsCsv, AutoTopUpEnabled, AutoTopUpThreshold, AutoTopUpPackageId, AutoTopUpMonthlyLimitAmount, AutoTopUpMaxPerMonth, StripePaymentMethodId, AutoTopUpConsentUtc, AutoTopUpConsentByUserId | |
-| `KB_SmsReminderRules` | TenantId, SmsReminderRuleId, LeadMinutes, Channel (Sms/Email), IsActive | e.g. 1440 and 120 |
-| `KB_SmsMessages` | TenantId, SmsMessageId, NotificationQueueId, ToNumberHash, ToNumberEncrypted, Body, Encoding, SegmentsEstimated, SegmentsBilled, ProviderMessageId (unique), Status (Pending/Submitted/Sent/Delivered/Failed/Undelivered), CreatedUtc, SubmittedUtc | |
-| `KB_SmsDeliveryEvents` | TenantId, SmsDeliveryEventId, SmsMessageId, ProviderStatus, ErrorCode, ReceivedUtc, PayloadJson | Provider callbacks |
-| `KB_SmsBalanceNotifications` | TenantId, Threshold, LastNotifiedUtc, IsArmed | Low-balance alert state |
-| `KB_NotificationTemplates` | NotificationTemplateId, TenantId NULL, EventType, Channel, Culture, Subject, Body, IsActive | NULL tenant = platform default; tenants may override |
-| `KB_NotificationQueue` | NotificationQueueId, TenantId, EventType, Channel, AppointmentId NULL, RecipientCustomerId NULL, ScheduledForUtc, IdempotencyKey (unique), Status, Attempts, LeaseUntilUtc, LastError | |
-| `KB_NotificationHistory` | TenantId, NotificationHistoryId, NotificationQueueId, Channel, Status, ProviderReference, CreatedUtc | |
+| `KB_SmsSettings` | TenantId (PK), RemindersEnabled, ConfirmationsEnabled, CancellationsEnabled, ReschedulesEnabled (all default 0), SenderId VARCHAR(11), AutoTopUpEnabled, AutoTopUpThreshold, AutoTopUpPackageCode, AutoTopUpMonthlyLimit, AutoTopUpMaxPerMonth, AutoTopUpNotify, StripePaymentMethodId, AutoTopUpConsentUtc/ByUserId/Version, AutoTopUpPausedReason, RowVersion | A check requires every auto top-up field when it is on. Created by `KB_SP_Tenant_Create`, backfilled by 0011 |
+| `KB_SmsReminderRules` | TenantId, SmsReminderRuleId, LeadMinutes (30–10080, unique per tenant), IsActive | Defaults 1440 and 120 |
+| `KB_SmsBalanceNotifications` | TenantId + Threshold (PK), IsArmed, LastNotifiedUtc | Defaults 50, 20, 0 |
+| `KB_NotificationTemplates` | NotificationTemplateId, TenantId NULL, Kind (Confirmation/Reminder/Cancellation/Reschedule/LowBalance/SmsNotSent/AutoTopUpSucceeded/AutoTopUpFailed), Channel (Sms/Email), Culture (en-GB/fr-FR), Subject, Body NVARCHAR(1000) | NULL tenant = platform default (seed 009); a tenant row overrides it; filtered unique indexes |
+| `KB_NotificationQueue` | NotificationQueueId, TenantId, Kind, Channel, AppointmentId, CustomerId, SmsReminderRuleId, AppointmentStartUtc, ScheduledForUtc, StaleAfterUtc, IdempotencyKey (unique), DataJson, StatusCode (Pending/Processing/Sent/Skipped/Cancelled/Failed/FailedInsufficientCredits), Reason, Attempts, NextAttemptUtc, LeaseUntilUtc, LastError, CompletedUtc | The generic email and SMS queue (spec §30); also the notification history |
+| `KB_SmsMessages` | TenantId, SmsMessageId, NotificationQueueId (unique), CustomerId, ToNumber, Body, Encoding, SegmentsEstimated, SegmentsBilled, CreditReference, ProviderCode, ProviderMessageId (unique per provider), StatusCode (Pending/Submitting/Submitted/Sent/Delivered/Failed/Undelivered), ErrorCode, CreditsSettled, SubmittedUtc, FinalUtc | One per queue item |
+| `KB_SmsDeliveryEvents` | TenantId, SmsDeliveryEventId, SmsMessageId, StatusCode, ProviderStatus, ErrorCode, ReceivedUtc | Every provider status received |
+
+`KB_SmsCreditPurchases` gains the filtered unique index `UX_KB_SmsCreditPurchases_OneAutoPending` (one automatic
+purchase in flight per business).
 
 ### 4.12 Infrastructure tables
 
@@ -628,6 +630,14 @@ As built in Phase 11: `KB_SP_SmsWallet_Get`, `_Reserve`, `_Consume`, `_Release`,
 `KB_SP_SmsCreditPackagePrice_SetStripeIds`; `KB_SP_SmsCreditPurchase_Create`, `_SetSession`, `_Get`,
 `_ListForTenant`, `_Complete`, `_Expire`, `_ApplyRefund`. Phase 12: `KB_SP_SmsMessage_*`,
 `KB_SP_SmsBalanceNotification_Evaluate`.
+
+As built in Phase 12: `KB_SP_SmsSettings_Get`, `_Save`; `KB_SP_SmsReminderRule_Add`, `_Remove`;
+`KB_SP_SmsBalanceNotification_SetThresholds`, `_EvaluateAll`; `KB_SP_NotificationTemplate_ListForTenant`, `_Save`;
+`KB_SP_Notification_ScheduleFromOutbox`, `_PlanReminders`; `KB_SP_NotificationQueue_Claim`, `_GetSmsContext`,
+`_GetEmailContext`, `_Complete`, `_Retry`, `_ListForTenant`; `KB_SP_SmsMessage_Create`, `_SetStatus`,
+`_ApplyProviderStatus`, `_MarkSettled`, `_ListUnsettled`; `KB_SP_Customer_SetSmsOptOut`;
+`KB_SP_SmsAutoTopUp_Configure`, `_SetPaymentMethod`, `_Begin`; `KB_SP_SmsCreditPurchase_SetPaymentIntent`,
+`_CompletePaymentIntent`, `_FailPaymentIntent`, `_Abandon` (29). Platform jobs take an optional `@OnlyTenantId`.
 
 **Infrastructure**
 `KB_SP_OutboxEvent_Dequeue`, `KB_SP_OutboxEvent_MarkProcessed`, `KB_SP_Job_Enqueue`,

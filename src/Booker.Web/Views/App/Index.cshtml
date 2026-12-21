@@ -22,6 +22,7 @@
         </div>
     </div>
 }
+<partial name="_SmsLowBalance" model="Model.SmsWarning" />
 @if (Model.Usage is { } overUsage)
 {
     <partial name="_PlanLimits" model="overUsage" />

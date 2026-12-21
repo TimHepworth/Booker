@@ -4,14 +4,46 @@ _Last updated: 21 Dec 2026_
 
 ## Current phase
 
-**Phase 11: SMS credit wallet**, implemented and tested, **awaiting Tim's review**. Phases 0–10 are merged
-(PR #1–#12). Phase 11 makes no change to the booking engine. Live Stripe test mode has still not been run: it
-needs a test key saved as an environment secret (`api.stripe.com` is now allowed).
+**Phase 12: SMS reminders**, implemented and tested, **awaiting Tim's review**. Phases 0–11 are merged
+(PR #1–#13). Phase 12 makes no change to the booking engine: it reads the outbox and the appointment tables. Live
+Twilio and Stripe test mode have not been run: they need credentials saved as environment secrets, and Twilio
+also needs `api.twilio.com` allowed.
 
 ## Build status
 
-`dotnet build Booker.sln`: succeeded, 0 warnings, 0 errors (21 Dec 2026). All 577 tests pass.
+`dotnet build Booker.sln --no-incremental`: succeeded, 0 warnings, 0 errors (21 Dec 2026). All 650 tests pass.
 See [TEST_RESULTS.md](TEST_RESULTS.md).
+
+## Phase 12 completion report (spec §45)
+
+| | |
+|---|---|
+| **PHASE** | 12: SMS reminders |
+| **STATUS** | Complete, pending review; live Twilio and Stripe test-mode runs pending credentials |
+| **IMPLEMENTED** | **Segment calculator** (GSM-7 with the extension table, UCS-2, French against the official table, concatenation without splitting pairs) and a **live preview** of characters, encoding, segments and credits. **Messages**: confirmation, reminder, "moved" and cancellation in English and French, each off until the business switches it on; reminder times (defaults 24 h and 2 h, up to five); wording overrides with a reset; optional sender id; customer consent and language. **Scheduling** from outbox events and a 48-hour set-based reminder planner, deduplicated by idempotency keys that include the start time; obsolete reminders withdrawn; nothing stale ever sent; everything re-checked just before sending. **Dispatch**: credits held before submission, consumed on acceptance, returned on refusal or outage (retried with backoff), never submitted twice after a crash; statuses Pending to Delivered/Failed/Undelivered from signed callbacks or status checks; billed segments settled (Twilio `failed` not charged, `undelivered` charged and not refunded); STOP opts the customer out. **Twilio** adapter over HTTP (smart encoding off, signature-checked callbacks) chosen by configuration; an in-memory provider otherwise. **Low balance**: thresholds 50/20/0 editable, one email per threshold until a top-up re-arms it, a dashboard warning, one "messages not sent" email a day at most; no credits used for alerts. **Automatic top-up**: off by default, card saved with setup-mode Checkout, explicit recorded authorisation, monthly count and spending limits, one in flight, charged off-session, credited only from `payment_intent.succeeded`, paused and owners emailed on decline. **Generic queue** for SMS and business emails (spec §30) in SQL Server through `KB_SP_` procedures. `/app/sms/settings` page and navigation; English and French (89 new strings) |
+| **DATABASE OBJECTS CREATED** | Migration `0011_Sms_Notifications.sql` (7 tables: `KB_SmsSettings`, `KB_SmsReminderRules`, `KB_SmsBalanceNotifications`, `KB_NotificationTemplates`, `KB_NotificationQueue`, `KB_SmsMessages`, `KB_SmsDeliveryEvents`; index `UX_KB_SmsCreditPurchases_OneAutoPending`; backfill); seed `009_NotificationTemplates.sql`; 29 procedures (listed in DATABASE §7); `KB_SP_Tenant_Create` now creates the SMS settings, rules and thresholds |
+| **FILES CREATED OR MODIFIED** | Domain: `Messaging/SmsSegmentCalculator`, `Messaging/PhoneNumbers`. Application: `Notifications/` (models and ports, `NotificationDispatcher`, `SmsAutomationService`, `SmsSettingsService`, `SmsMessageFormatter`), Stripe ports for setup Checkout and off-session payments, webhook routing, DI. Infrastructure: `NotificationRepository`, `Sms/TwilioSmsProvider`, `Sms/DevelopmentSmsProvider`, `StripeGateway`, `KbProcedures`, DI. Web: `SmsSettingsController`, `SmsCallbacksController`, `NotificationWorker`, `Views/SmsSettings/Index`, `_SmsLowBalance`, dashboard, navigation, `sms-preview.js`, resources. Tests: `SmsSegmentCalculatorTests`, `SmsMessagingTests`, `SmsNotificationTests`, `SmsSettingsWebTests`, `Phase12SmsMessagesTests`, `sms-preview.test.mjs`, `FakeSmsProvider`, `FakeStripe`, `BookerWebFactory`. Docs: DECISIONS ADR-085 to 091, SMS §5–§9, DATABASE §4.11 and §7, ARCHITECTURE §11, STRIPE_TESTING §7–§8, TEST_RESULTS, PROGRESS |
+| **TESTS EXECUTED** | 650: unit 349 (including 20 Node tests run as one), architecture 45, integration 227, end-to-end 29. All passed. Live Twilio and Stripe: not executed (no credentials) |
+| **BUILD RESULT** | Succeeded, 0 warnings |
+| **ARCHITECTURAL COMPLIANCE** | Pass: the engine is unchanged and never mentions SMS, payments or plans (architecture tests); messaging reads outbox events and appointment rows only; Twilio and Stripe stay behind ports; no industry-specific logic |
+| **STORED PROCEDURE COMPLIANCE** | Pass: 29 new `KB_SP_` procedures, no inline SQL in application code (test-only SQL stays in tests); catalogue and files agree (`DatabaseConventionTests`) |
+| **TENANT ISOLATION** | Pass: every row and key carries the tenant; screens take it from the server; callbacks and webhooks resolve the business from ids Booker stored; another business's queue items, history and rules are out of reach (`SmsNotificationTests`) |
+| **THEME / LOCALISATION COMPLIANCE** | Pass: every string and default message in English and French; the settings page and dashboard tested in English/light and French/dark, desktop and phone, with axe |
+| **INDUSTRY INDEPENDENCE** | Pass: messages are about appointments only; nothing refers to an industry |
+| **KNOWN ISSUES** | See below |
+| **NEXT PHASE** | Phase 13: Dashboards and administration, after review |
+
+### Phase 12 notes and known limitations
+
+* **Live Twilio and Stripe test mode have not been run.** Twilio needs `Sms__Twilio__*` secrets, a public
+  `Notifications__PublicBaseUrl` for callbacks and `api.twilio.com` allowed; Stripe needs a `sk_test_…` key.
+  [STRIPE_TESTING.md](STRIPE_TESTING.md) §7–§8.
+* Messages have no `{ManageLink}` token yet, and customers get SMS only (the queue already supports email).
+* Phone numbers without a country code are read as UK or French from the business's language.
+* The 24-hour reminder is only planned when the appointment is booked more than 12 hours ahead (the stale rule).
+* Twilio's message API has no idempotency key; a worker that dies mid-submission fails that message instead of
+  risking a duplicate.
+* No admin view of messages, failures or provider variance until Phase 13.
 
 ## Phase 11 completion report (spec §45)
 
@@ -478,10 +510,10 @@ Tim's Phase 0 focus points:
 |---|---|---|---|
 | Q1 | Hosting target | Host-agnostic design; Azure UK South suggested | Phase 15 |
 | Q3 | Stripe Connect account configuration | Direct charges, business as merchant (ADR-017) | Phase 10 |
-| Q4 | SMS sender identity | Alphanumeric sender id | Phase 12 |
+| Q4 | SMS sender identity | Optional alphanumeric sender id per business, else the Twilio number (built) | Phase 12 |
 | Q5 | Travel time source | Configured minutes, per service area since Phase 6; mapping API later | Later |
 | P1 | EUR prices for plans and SMS packages | Tim sets them in Stripe | Phase 10 |
 
 ## Next action
 
-Tim reviews the Phase 11 pull request. After approval, Phase 12 (SMS reminders) starts.
+Tim reviews the Phase 12 pull request. After approval, Phase 13 (dashboards and administration) starts.

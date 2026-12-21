@@ -1086,4 +1086,93 @@ Si ce n’est pas vous, ignorez cet e-mail.</value></data>
   <data name="Error.Sms.ReservationNotConsumed" xml:space="preserve"><value>Le message n'a pas encore été envoyé.</value></data>
   <data name="Error.Sms.ReserveInvalid" xml:space="preserve"><value>Le nombre de crédits à réserver est invalide.</value></data>
   <data name="Error.Sms.UsageInvalid" xml:space="preserve"><value>Le nombre de segments facturés est invalide.</value></data>
+  <data name="Nav.SmsSettings" xml:space="preserve"><value>Messages SMS</value></data>
+  <data name="Sms.Settings.Title" xml:space="preserve"><value>Messages SMS</value></data>
+  <data name="Sms.Settings.Intro" xml:space="preserve"><value>Envoyez des SMS à vos clients au sujet de leurs rendez-vous. Chaque message utilise des crédits prépayés.</value></data>
+  <data name="Sms.Settings.Credits" xml:space="preserve"><value>{0} crédits</value></data>
+  <data name="Sms.Settings.Saved" xml:space="preserve"><value>Enregistré.</value></data>
+  <data name="Sms.Settings.Messages" xml:space="preserve"><value>Messages à envoyer</value></data>
+  <data name="Sms.Settings.MessagesHelp" xml:space="preserve"><value>Seuls des messages liés aux rendez-vous sont envoyés, jamais de publicité, et uniquement aux clients qui acceptent les SMS et ont un numéro de portable.</value></data>
+  <data name="Sms.Settings.Kind.confirmations" xml:space="preserve"><value>Confirmation de réservation</value></data>
+  <data name="Sms.Settings.Kind.reminders" xml:space="preserve"><value>Rappels de rendez-vous</value></data>
+  <data name="Sms.Settings.Kind.reschedules" xml:space="preserve"><value>Rendez-vous déplacé</value></data>
+  <data name="Sms.Settings.Kind.cancellations" xml:space="preserve"><value>Rendez-vous annulé</value></data>
+  <data name="Sms.Settings.Kind.Confirmation" xml:space="preserve"><value>Confirmation</value></data>
+  <data name="Sms.Settings.Kind.Reminder" xml:space="preserve"><value>Rappel</value></data>
+  <data name="Sms.Settings.Kind.Reschedule" xml:space="preserve"><value>Rendez-vous déplacé</value></data>
+  <data name="Sms.Settings.Kind.Cancellation" xml:space="preserve"><value>Annulation</value></data>
+  <data name="Sms.Settings.Kind.LowBalance" xml:space="preserve"><value>E-mail de solde bas</value></data>
+  <data name="Sms.Settings.Kind.SmsNotSent" xml:space="preserve"><value>E-mail de messages non envoyés</value></data>
+  <data name="Sms.Settings.Kind.AutoTopUpSucceeded" xml:space="preserve"><value>E-mail de recharge automatique</value></data>
+  <data name="Sms.Settings.Kind.AutoTopUpFailed" xml:space="preserve"><value>E-mail d'échec de recharge automatique</value></data>
+  <data name="Sms.Settings.Culture.en-GB" xml:space="preserve"><value>Anglais</value></data>
+  <data name="Sms.Settings.Culture.fr-FR" xml:space="preserve"><value>Français</value></data>
+  <data name="Sms.Settings.SenderId" xml:space="preserve"><value>Nom d'expéditeur (facultatif)</value></data>
+  <data name="Sms.Settings.SenderIdHelp" xml:space="preserve"><value>De 3 à 11 lettres, chiffres ou espaces, par exemple le nom de votre entreprise. Les clients ne peuvent pas répondre à un nom d'expéditeur. Laissez vide pour envoyer depuis notre numéro.</value></data>
+  <data name="Sms.Settings.Reminders" xml:space="preserve"><value>Moments des rappels</value></data>
+  <data name="Sms.Settings.RemindersHelp" xml:space="preserve"><value>Jusqu'à cinq rappels par rendez-vous. Un rappel n'est pas envoyé s'il reste moins de la moitié de son délai (par exemple, un rappel 24 heures avant pour une réservation faite 6 heures avant).</value></data>
+  <data name="Sms.Settings.NoReminders" xml:space="preserve"><value>Aucun moment de rappel pour le moment.</value></data>
+  <data name="Sms.Settings.HoursBefore" xml:space="preserve"><value>{0} heures avant</value></data>
+  <data name="Sms.Settings.AddReminderHours" xml:space="preserve"><value>Heures avant le rendez-vous</value></data>
+  <data name="Sms.Settings.AddReminder" xml:space="preserve"><value>Ajouter un rappel</value></data>
+  <data name="Sms.Settings.LowBalance" xml:space="preserve"><value>Alertes de solde bas</value></data>
+  <data name="Sms.Settings.LowBalanceHelp" xml:space="preserve"><value>Nous vous prévenons par e-mail, sans utiliser de crédits, lorsque votre solde atteint chacun de ces niveaux, une seule fois jusqu'à votre prochaine recharge.</value></data>
+  <data name="Sms.Settings.Thresholds" xml:space="preserve"><value>M'alerter à (crédits)</value></data>
+  <data name="Sms.Settings.ThresholdsHelp" xml:space="preserve"><value>Jusqu'à cinq nombres séparés par des virgules, par exemple 50, 20, 0.</value></data>
+  <data name="Sms.Settings.Wording" xml:space="preserve"><value>Texte des messages</value></data>
+  <data name="Sms.Settings.WordingHelp" xml:space="preserve"><value>L'aperçu utilise un rendez-vous fictif. Les lettres accentuées comme ê ou ç, et les émojis, font passer le message en Unicode, soit 70 caractères par crédit au lieu de 160.</value></data>
+  <data name="Sms.Settings.Tokens" xml:space="preserve"><value>Vous pouvez utiliser :</value></data>
+  <data name="Sms.Settings.Custom" xml:space="preserve"><value>Personnalisé</value></data>
+  <data name="Sms.Settings.UseDefault" xml:space="preserve"><value>Revenir au texte standard</value></data>
+  <data name="Sms.Settings.Recent" xml:space="preserve"><value>Messages récents</value></data>
+  <data name="Sms.Settings.NoRecent" xml:space="preserve"><value>Aucun message pour le moment.</value></data>
+  <data name="Sms.Col.Message" xml:space="preserve"><value>Message</value></data>
+  <data name="Sms.Col.Customer" xml:space="preserve"><value>Client</value></data>
+  <data name="Sms.Preview.Label" xml:space="preserve"><value>Aperçu :</value></data>
+  <data name="Sms.Preview.Summary" xml:space="preserve"><value>{0} caractères · {1} · {2} segment(s) · {3} crédit(s)</value></data>
+  <data name="Sms.Preview.NonGsm" xml:space="preserve"><value>Unicode à cause de : {0}</value></data>
+  <data name="Sms.Encoding.Gsm7" xml:space="preserve"><value>standard (GSM)</value></data>
+  <data name="Sms.Encoding.Ucs2" xml:space="preserve"><value>Unicode</value></data>
+  <data name="Sms.State.Pending" xml:space="preserve"><value>En attente</value></data>
+  <data name="Sms.State.Processing" xml:space="preserve"><value>En cours d'envoi</value></data>
+  <data name="Sms.State.Submitting" xml:space="preserve"><value>En cours d'envoi</value></data>
+  <data name="Sms.State.Submitted" xml:space="preserve"><value>Transmis au réseau</value></data>
+  <data name="Sms.State.Sent" xml:space="preserve"><value>Envoyé</value></data>
+  <data name="Sms.State.Delivered" xml:space="preserve"><value>Distribué</value></data>
+  <data name="Sms.State.Undelivered" xml:space="preserve"><value>Non distribué</value></data>
+  <data name="Sms.State.Failed" xml:space="preserve"><value>Échec</value></data>
+  <data name="Sms.State.Skipped" xml:space="preserve"><value>Non nécessaire</value></data>
+  <data name="Sms.State.Cancelled" xml:space="preserve"><value>Retiré</value></data>
+  <data name="Sms.State.FailedInsufficientCredits" xml:space="preserve"><value>Non envoyé : pas de crédits</value></data>
+  <data name="Sms.Low.Title" xml:space="preserve"><value>Votre solde SMS est bas : il reste {0} crédits.</value></data>
+  <data name="Sms.Low.Text" xml:space="preserve"><value>Rechargez pour que vos clients continuent de recevoir leurs rappels.</value></data>
+  <data name="Sms.Low.AutoOn" xml:space="preserve"><value>La recharge automatique est activée et achètera bientôt des crédits.</value></data>
+  <data name="Sms.Low.NotSent" xml:space="preserve"><value>{0} message(s) n'ont pas pu être envoyés cette semaine faute de crédits.</value></data>
+  <data name="Sms.Low.Buy" xml:space="preserve"><value>Acheter des crédits</value></data>
+  <data name="Sms.Auto.Title" xml:space="preserve"><value>Recharge automatique</value></data>
+  <data name="Sms.Auto.Help" xml:space="preserve"><value>Désactivée tant que vous ne l'activez pas. Lorsque votre solde passe sous votre seuil, nous achetons le pack choisi avec votre carte enregistrée, dans vos limites mensuelles. Vous pouvez la désactiver à tout moment.</value></data>
+  <data name="Sms.Auto.CardSaving" xml:space="preserve"><value>Merci. Votre carte apparaîtra ici dès que Stripe l'aura confirmée ; actualisez dans un instant.</value></data>
+  <data name="Sms.Auto.Paused" xml:space="preserve"><value>La recharge automatique est suspendue car le dernier paiement n'a pas abouti. Vérifiez votre carte, puis enregistrez à nouveau les réglages pour la reprendre.</value></data>
+  <data name="Sms.Auto.CardOnFile" xml:space="preserve"><value>Une carte est enregistrée pour la recharge automatique.</value></data>
+  <data name="Sms.Auto.NoCard" xml:space="preserve"><value>Aucune carte enregistrée pour le moment.</value></data>
+  <data name="Sms.Auto.AddCard" xml:space="preserve"><value>Enregistrer une carte avec Stripe</value></data>
+  <data name="Sms.Auto.ReplaceCard" xml:space="preserve"><value>Utiliser une autre carte</value></data>
+  <data name="Sms.Auto.Enable" xml:space="preserve"><value>Recharger automatiquement</value></data>
+  <data name="Sms.Auto.Threshold" xml:space="preserve"><value>Lorsque le solde passe sous (crédits)</value></data>
+  <data name="Sms.Auto.Package" xml:space="preserve"><value>Acheter</value></data>
+  <data name="Sms.Auto.MonthlyLimit" xml:space="preserve"><value>Dépenser au plus par mois ({0})</value></data>
+  <data name="Sms.Auto.MaxPerMonth" xml:space="preserve"><value>Au plus ce nombre de recharges par mois</value></data>
+  <data name="Sms.Auto.Notify" xml:space="preserve"><value>M'envoyer un e-mail après chaque recharge automatique</value></data>
+  <data name="Sms.Auto.Consent" xml:space="preserve"><value>J'autorise KeyBooker à débiter ma carte enregistrée du pack ci-dessus chaque fois que mon solde passe sous le seuil, dans ces limites, jusqu'à ce que je désactive cette option.</value></data>
+  <data name="Sms.Auto.ConsentedOn" xml:space="preserve"><value>Autorisé le {0}.</value></data>
+  <data name="Error.Sms.SenderIdInvalid" xml:space="preserve"><value>Le nom d'expéditeur doit comporter de 3 à 11 lettres, chiffres ou espaces, dont au moins une lettre.</value></data>
+  <data name="Error.Sms.LeadInvalid" xml:space="preserve"><value>Choisissez entre une demi-heure et 168 heures (7 jours), et pas un moment déjà prévu.</value></data>
+  <data name="Error.Sms.TooManyReminders" xml:space="preserve"><value>Vous pouvez prévoir jusqu'à cinq moments de rappel.</value></data>
+  <data name="Error.Sms.ThresholdsInvalid" xml:space="preserve"><value>Saisissez jusqu'à cinq nombres entiers entre 0 et 100 000, séparés par des virgules.</value></data>
+  <data name="Error.Sms.TemplateInvalid" xml:space="preserve"><value>Le message n'a pas pu être enregistré. Il doit faire moins de 1 000 caractères.</value></data>
+  <data name="Error.Sms.AutoTopUpInvalid" xml:space="preserve"><value>Renseignez le seuil, le pack, la limite de dépenses mensuelle (au moins un pack) et le nombre de recharges par mois.</value></data>
+  <data name="Error.Sms.AutoTopUpNeedsCard" xml:space="preserve"><value>Enregistrez d'abord une carte avec Stripe.</value></data>
+  <data name="Error.Sms.AutoTopUpConsent" xml:space="preserve"><value>Cochez l'autorisation pour activer la recharge automatique.</value></data>
+  <data name="Error.Sms.StatusInvalid" xml:space="preserve"><value>Ce statut de message n'est pas valide.</value></data>
+  <data name="Error.Notification.StatusInvalid" xml:space="preserve"><value>Ce statut de notification n'est pas valide.</value></data>
 </root>
