@@ -117,7 +117,7 @@ public sealed class StripePaymentTests(SqlServerFixture sql)
         await kit.DeliverAsync(StripeEndpoint.Connect, FakeStripe.Event("checkout.session.async_payment_succeeded", "checkout.session", sessionId, account: accountId));
         await kit.ProcessAsync();
         Assert.Equal(1, await kit.ScalarAsync<int>("SELECT COUNT(*) FROM dbo.KB_AppointmentPayments WHERE StripePaymentIntentId = @p0", intent));
-        Assert.Empty(kit.Stripe.Refunds.Values.Where(r => r.Refund.PaymentIntentId == intent));
+        Assert.DoesNotContain(kit.Stripe.Refunds.Values, r => r.Refund.PaymentIntentId == intent);
 
         // The owner sees it, and the deposit shows on the appointment.
         var payments = await owner.GetHtmlAsync("/app/payments");
@@ -224,7 +224,7 @@ public sealed class StripePaymentTests(SqlServerFixture sql)
         var tooMuch = await owner.PostFormAsync(detail, detail + "/refund", new Dictionary<string, string> { ["Amount"] = "20.01" });
         Assert.Equal(detail, tooMuch.Headers.Location!.OriginalString);
         Assert.Contains("more than is left to refund", WebUtility.HtmlDecode(await owner.GetHtmlAsync(detail)), StringComparison.Ordinal);
-        Assert.Empty(kit.Stripe.Refunds.Values.Where(r => r.Refund.PaymentIntentId == intent));
+        Assert.DoesNotContain(kit.Stripe.Refunds.Values, r => r.Refund.PaymentIntentId == intent);
 
         await owner.PostFormAsync(detail, detail + "/refund", new Dictionary<string, string> { ["Amount"] = "5", ["Reason"] = "Shorter fitting" });
         var partly = await owner.GetHtmlAsync(detail);

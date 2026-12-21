@@ -92,3 +92,33 @@ public sealed class PaymentDetailViewModel
 
     public bool Enabled { get; init; }
 }
+
+/// <summary>The SMS credits page (spec §25–§26): the wallet, the packages on sale and the history.</summary>
+public sealed class SmsCreditsPageViewModel
+{
+    public required Booker.Application.Sms.SmsBalance Balance { get; init; }
+
+    public required IReadOnlyList<Booker.Application.Sms.SmsCreditOffer> Offers { get; init; }
+
+    public required IReadOnlyList<Booker.Application.Sms.SmsCreditTransaction> Transactions { get; init; }
+
+    public required IReadOnlyList<Booker.Application.Sms.SmsCreditPurchase> Purchases { get; init; }
+
+    public required string CurrencyCode { get; init; }
+
+    /// <summary>Stripe is configured for this installation.</summary>
+    public bool Enabled { get; init; }
+
+    /// <summary>"success" or "cancelled" after Checkout.</summary>
+    public string? CheckoutResult { get; init; }
+
+    /// <summary>The purchase just paid for, if any; the page waits until Stripe's webhook has added its credits.</summary>
+    public Booker.Application.Sms.SmsCreditPurchase? Purchase { get; init; }
+
+    public bool Waiting => CheckoutResult == "success" && Purchase is { Status: "Pending" };
+
+    public string? StatusUrl => Purchase is null ? null : "/app/sms/purchases/" + Purchase.Id.ToString(System.Globalization.CultureInfo.InvariantCulture) + "/status";
+
+    /// <summary>Price-per-credit decimals: enough to tell packages apart (£0.035), never fewer than the currency's.</summary>
+    public static int PerCreditDecimals => 3;
+}

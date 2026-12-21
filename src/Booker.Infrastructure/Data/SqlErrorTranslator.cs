@@ -30,6 +30,8 @@ public static partial class SqlErrorTranslator
         51003 => new InvalidStatusTransitionException(Part(message, 0), Part(message, 1), original),
         51004 => new ReservationExpiredException(original),
         52001 => new DomainValidationException("Subscription.LimitReached." + FeatureKey(message), original),
+        53001 => new InsufficientSmsCreditException(original),
+        53002 => new IdempotencyConflictException(original),
         2601 or 2627 => new DuplicateKeyException(ConstraintName(message), original),
         _ => new DataAccessException(procedure.Name, number, original),
     };

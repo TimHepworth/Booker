@@ -38,14 +38,27 @@ public sealed class BookerWebFactory(string appConnectionString) : WebApplicatio
             builder.UseSetting($"Stripe:Prices:{i}:ProductId", "prod_test_" + plan.ToLowerInvariant());
         }
 
+        for (var i = 0; i < SmsPackages.Length; i++)
+        {
+            builder.UseSetting($"Sms:Prices:{i}:Package", SmsPackages[i]);
+            builder.UseSetting($"Sms:Prices:{i}:Currency", "GBP");
+            builder.UseSetting($"Sms:Prices:{i}:PriceId", SmsPriceId(SmsPackages[i]));
+        }
+
         builder.ConfigureTestServices(services =>
         {
             services.AddSingleton<FakeStripe>();
             services.AddSingleton<IStripeBillingGateway>(sp => sp.GetRequiredService<FakeStripe>());
             services.AddSingleton<IConnectedAccountGateway>(sp => sp.GetRequiredService<FakeStripe>());
             services.AddSingleton<ICustomerPaymentGateway>(sp => sp.GetRequiredService<FakeStripe>());
+            services.AddSingleton<ICreditPurchaseGateway>(sp => sp.GetRequiredService<FakeStripe>());
         });
     }
+
+    /// <summary>The seeded SMS packages that get a (fake) Stripe price; Sms2500 is left without one, so it cannot be bought.</summary>
+    public static readonly string[] SmsPackages = ["Sms50", "Sms100", "Sms250", "Sms500", "Sms1000"];
+
+    public static string SmsPriceId(string package) => $"price_test_{package.ToLowerInvariant()}";
 
     public static string PriceId(string plan, string interval) => $"price_test_{plan.ToLowerInvariant()}_{interval.ToLowerInvariant()}";
 }

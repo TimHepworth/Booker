@@ -56,6 +56,13 @@ public sealed class BillingService(
         return await gateway.CreatePortalSessionAsync(customerId, returnUrl, cancellationToken).ConfigureAwait(false);
     }
 
+    /// <summary>The business's Stripe customer on the platform account, created once and shared by subscriptions and SMS credits.</summary>
+    public async Task<string> EnsureCustomerAsync(int tenantId, string businessName, string? email, CancellationToken cancellationToken = default)
+    {
+        var customer = await repository.GetBillingCustomerAsync(tenantId, cancellationToken).ConfigureAwait(false);
+        return customer.StripeCustomerId ?? await CreateCustomerAsync(tenantId, businessName, email, cancellationToken).ConfigureAwait(false);
+    }
+
     private async Task<string> CreateCustomerAsync(int tenantId, string businessName, string? email, CancellationToken cancellationToken)
     {
         var created = await gateway.CreateCustomerAsync(tenantId, businessName, email, $"kb-customer-{tenantId}", cancellationToken).ConfigureAwait(false);

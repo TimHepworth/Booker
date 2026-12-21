@@ -1,4 +1,4 @@
-# Testing Stripe (Phase 10)
+# Testing Stripe (Phases 10 and 11)
 
 Booker's Stripe code is tested at two levels:
 
@@ -23,6 +23,7 @@ Booker reads the `Stripe` section. Set these as environment variables (or user s
 | `Stripe__PlatformWebhookSecret` | `whsec_...` | Secret of the platform endpoint (or of `stripe listen`, below) |
 | `Stripe__ConnectWebhookSecret` | `whsec_...` | Secret of the Connect endpoint |
 | `Stripe__Prices__0__Plan` … `__Currency`, `__Interval`, `__PriceId`, `__ProductId` | `Standard`, `GBP`, `Month`, `price_...`, `prod_...` | One entry per plan, currency and interval |
+| `Sms__Prices__0__Package` … `__Currency`, `__PriceId`, `__ProductId` | `Sms250`, `GBP`, `price_...`, `prod_...` | One entry per SMS credit package and currency (one-time prices) |
 | `Stripe__GraceDays` | `14` | Grace period after a failed payment |
 | `Stripe__ApplicationFeeBasisPoints` | `0` | Platform fee on customer payments (default 0) |
 | `AppUrls__PublicBaseUrl` | `https://localhost:5001` | Where Stripe sends people back |
@@ -82,4 +83,26 @@ dotnet test --project tests/Booker.IntegrationTests --filter-class "Booker.Integ
 dotnet test --project tests/Booker.IntegrationTests --filter-class "Booker.IntegrationTests.StripePaymentTests"
 dotnet test --project tests/Booker.UnitTests        --filter-class "Booker.UnitTests.StripeUnitTests"
 dotnet test --project tests/Booker.EndToEndTests    --filter-class "Booker.EndToEndTests.Phase10StripeTests"
+dotnet test --project tests/Booker.IntegrationTests --filter-class "Booker.IntegrationTests.SmsCreditPurchaseTests"
+dotnet test --project tests/Booker.IntegrationTests --filter-class "Booker.IntegrationTests.SmsWalletTests"
+dotnet test --project tests/Booker.EndToEndTests    --filter-class "Booker.EndToEndTests.Phase11SmsCreditsTests"
 ```
+
+## 6. SMS credits (Phase 11)
+
+1. In test mode, create one product per package (for example "KeyBooker SMS credits, 250") with a **one-time**
+   GBP price matching the seeded amount (`Sms50` £3.00, `Sms100` £5.50, `Sms250` £12.50, `Sms500` £22.50,
+   `Sms1000` £40.00, `Sms2500` £87.50), and set `Sms__Prices__N__*` for each. A package without a price is shown
+   but cannot be bought.
+2. Add `checkout.session.expired`, `checkout.session.async_payment_succeeded`,
+   `checkout.session.async_payment_failed` and `charge.refunded` to the platform endpoint's events (with
+   `stripe listen`, all events are forwarded).
+3. As an owner, open **SMS credits**, buy 250 with card `4242 4242 4242 4242`. Back on KeyBooker the page waits,
+   then shows 250 credits once the webhook is processed. Check one `Purchase` entry in the history.
+4. `stripe events resend <evt_id>` for the `checkout.session.completed` event: the balance stays 250.
+5. Refund half the payment in the dashboard: 125 credits are removed. Refund the rest after using some credits:
+   only what is left is removed, and `RefundShortfall` on the purchase shows the rest.
+6. Start a purchase and abandon it; `stripe trigger checkout.session.expired` (or wait): the purchase shows
+   "Not completed" and nothing is added.
+7. Pay with a delayed method (for example a test SEPA debit in EUR, once EUR prices exist): credits arrive only on
+   `async_payment_succeeded`.

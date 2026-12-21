@@ -13,7 +13,7 @@ namespace Booker.IntegrationTests;
 /// signed webhook, exactly as Stripe does: the application fetches the object again and acts on what it finds.
 /// The live API is exercised separately with test keys and the Stripe CLI (docs/STRIPE_TESTING.md).
 /// </summary>
-public sealed class FakeStripe : IStripeBillingGateway, IConnectedAccountGateway, ICustomerPaymentGateway
+public sealed class FakeStripe : IStripeBillingGateway, IConnectedAccountGateway, ICustomerPaymentGateway, ICreditPurchaseGateway
 {
     public const string PlatformSecret = "whsec_test_platform_0123456789";
     public const string ConnectSecret = "whsec_test_connect_0123456789";
@@ -213,6 +213,56 @@ public sealed class FakeStripe : IStripeBillingGateway, IConnectedAccountGateway
 
     public string SessionFor(long paymentCheckoutId, int tenantId) =>
         CustomerSessions.Single(e => e.Value.Request.TenantId == tenantId && e.Value.Request.PaymentCheckoutId == paymentCheckoutId).Key;
+
+    // --- SMS credits (platform, payment mode) ---------------------------------------------------------------------
+
+    public ConcurrentDictionary<string, CreditCheckoutRequest> CreditCheckouts { get; } = new(StringComparer.Ordinal);
+
+    public ConcurrentDictionary<string, StripeChargeSnapshot> Charges { get; } = new(StringComparer.Ordinal);
+
+    public Task<StripeRedirect> CreateCreditCheckoutAsync(CreditCheckoutRequest request, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        var id = _byIdempotencyKey.GetOrAdd(request.IdempotencyKey, _ => NewId("cs"));
+        CreditCheckouts[id] = request;
+        PlatformSessions.TryAdd(id, new StripeCheckoutSnapshot(id, "payment", "open", "unpaid", null, null, request.CustomerId));
+        return Task.FromResult(new StripeRedirect(id, new Uri("https://checkout.stripe.com/c/pay/" + id)));
+    }
+
+    public Task<StripeChargeSnapshot> GetChargeAsync(string chargeId, CancellationToken cancellationToken = default) =>
+        Charges.TryGetValue(chargeId, out var charge) ? Task.FromResult(charge) : throw Missing("charge");
+
+    /// <summary>The business pays for a credit package: the session completes with the amount Stripe charged.</summary>
+    public string PayCredits(string sessionId, decimal amount, string currencyCode = "GBP", string paymentStatus = "paid")
+    {
+        var session = PlatformSessions[sessionId];
+        var intent = session.PaymentIntentId ?? NewId("pi");
+        PlatformSessions[sessionId] = session with
+        {
+            Status = "complete", PaymentStatus = paymentStatus, PaymentIntentId = intent, AmountTotal = amount, CurrencyCode = currencyCode,
+        };
+        if (!Charges.Values.Any(c => c.PaymentIntentId == intent))
+        {
+            var charge = new StripeChargeSnapshot(NewId("ch"), intent, amount, 0m, currencyCode);
+            Charges[charge.Id] = charge;
+        }
+
+        return intent;
+    }
+
+    /// <summary>The credit Checkout times out on Stripe's side without a payment.</summary>
+    public void ExpireCredits(string sessionId) => PlatformSessions[sessionId] = PlatformSessions[sessionId] with { Status = "expired" };
+
+    /// <summary>A refund on a credit purchase's charge, as made in KeyBooker's Stripe dashboard. Returns the charge id.</summary>
+    public string RefundCharge(string paymentIntentId, decimal totalRefunded)
+    {
+        var charge = Charges.Values.Single(c => c.PaymentIntentId == paymentIntentId);
+        Charges[charge.Id] = charge with { AmountRefunded = totalRefunded };
+        return charge.Id;
+    }
+
+    public string CreditSessionFor(long purchaseId, int tenantId) =>
+        CreditCheckouts.Single(e => e.Value.TenantId == tenantId && e.Value.PurchaseId == purchaseId).Key;
 
     private static StripeGatewayException Missing(string what) => new("invalid_request_error/resource_missing: " + what);
 
