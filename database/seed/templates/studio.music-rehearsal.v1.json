@@ -1,0 +1,144 @@
+{
+  "$schema": "https://www.keybooker.com/schemas/template/1.0/template.schema.json",
+  "schemaVersion": "1.0",
+  "template": {
+    "code": "studio.music-rehearsal",
+    "version": 1,
+    "category": "StudioCreative",
+    "industries": ["MusicRehearsalRooms"]
+  },
+  "diary": {
+    "defaultView": "Day",
+    "columnType": "Resource",
+    "defaultDurationMinutes": 120,
+    "slotIntervalMinutes": 30,
+    "dayStartLocal": "10:00",
+    "dayEndLocal": "23:30",
+    "mobileDefaultView": "Day"
+  },
+  "capabilities": {
+    "ResourceAllocation": {"enabled": true, "mode": "Required", "resourceTypeKeys": ["RehearsalRoom"], "allowAnyResource": true},
+    "StaffAllocation": {"enabled": true, "mode": "Optional", "allowAnyStaff": false},
+    "VariableDuration": {"enabled": true, "minMinutes": 60, "maxMinutes": 480, "stepMinutes": 30, "customerSelectable": true},
+    "TimeBasedPricing": {"enabled": true, "unitMinutes": 60, "roundUp": true},
+    "Buffers": {"enabled": true, "preparationMinutes": 0, "cleanupMinutes": 15, "showInDiary": true},
+    "Recurrence": {"enabled": true, "allowedFrequencies": ["Weekly", "Fortnightly"], "maxOccurrences": 26, "horizonWeeks": 12},
+    "Deposits": {"enabled": true, "defaultMode": "None"},
+    "CustomerHistory": {"enabled": true}
+  },
+  "bookingRules": {
+    "minNoticeMinutes": 60,
+    "maxAdvanceDays": 120,
+    "cancellationNoticeMinutes": 2880,
+    "defaultInitialStatus": "Confirmed",
+    "publicInitialStatus": "Confirmed"
+  },
+  "resourceTypes": [
+    {"key": "RehearsalRoom", "pooled": false, "defaultCapacity": 5}
+  ],
+  "defaultServices": [
+    {
+      "key": "RoomHire",
+      "durationMinutes": 120,
+      "pricingMode": "PerHour",
+      "cleanupMinutes": 15,
+      "requirements": [{"kind": "Resource", "resourceTypeKey": "RehearsalRoom"}]
+    },
+    {
+      "key": "RoomWithEngineer",
+      "durationMinutes": 180,
+      "pricingMode": "PerHour",
+      "cleanupMinutes": 15,
+      "requirements": [{"kind": "Resource", "resourceTypeKey": "RehearsalRoom"}, {"kind": "Staff"}]
+    }
+  ],
+  "fields": [
+    {
+      "key": "BandName",
+      "entity": "Appointment",
+      "type": "Text",
+      "maxLength": 100,
+      "showInDiary": true,
+      "showInPublicBooking": true,
+      "sortOrder": 10
+    },
+    {
+      "key": "Musicians",
+      "entity": "Appointment",
+      "type": "Number",
+      "required": true,
+      "min": 1,
+      "max": 20,
+      "countsAsAttendees": true,
+      "showInPublicBooking": true,
+      "sortOrder": 20
+    },
+    {
+      "key": "BacklineRequired",
+      "entity": "Appointment",
+      "type": "Boolean",
+      "showInDiary": true,
+      "showInPublicBooking": true,
+      "sortOrder": 30
+    }
+  ],
+  "statuses": [],
+  "publicBooking": {"steps": ["Service", "Resource", "Duration", "DateTime", "Details", "Review"]},
+  "display": {
+    "appointmentLabel": ["field:BandName", "customer"],
+    "tooltipFields": ["field:Musicians", "field:BacklineRequired"],
+    "colourBy": "Resource",
+    "palette": {"RoomHire": "blue", "RoomWithEngineer": "teal"}
+  },
+  "terminology": {
+    "en-GB": {
+      "Term.Appointment": ["Session", "Sessions"],
+      "Term.Customer": ["Musician", "Musicians"],
+      "Term.Staff": ["Engineer", "Engineers"],
+      "Term.Service": ["Booking type", "Booking types"],
+      "Term.Location": ["Venue", "Venues"],
+      "Term.Resource": ["Room", "Rooms"],
+      "Term.ResourceType.RehearsalRoom": ["Rehearsal room", "Rehearsal rooms"]
+    },
+    "fr-FR": {
+      "Term.Appointment": ["Séance", "Séances"],
+      "Term.Customer": ["Musicien", "Musiciens"],
+      "Term.Staff": ["Ingénieur du son", "Ingénieurs du son"],
+      "Term.Service": ["Type de réservation", "Types de réservation"],
+      "Term.Location": ["Lieu", "Lieux"],
+      "Term.Resource": ["Salle", "Salles"],
+      "Term.ResourceType.RehearsalRoom": ["Salle de répétition", "Salles de répétition"]
+    }
+  },
+  "translations": {
+    "en-GB": {
+      "Template.Name": "Music rehearsal rooms",
+      "Service.RoomHire.Name": "Room hire",
+      "Service.RoomWithEngineer.Name": "Room with sound engineer",
+      "Field.BandName.Label": "Band name",
+      "Field.Musicians.Label": "Number of musicians",
+      "Field.BacklineRequired.Label": "Backline required"
+    },
+    "fr-FR": {
+      "Template.Name": "Salles de répétition",
+      "Service.RoomHire.Name": "Location de salle",
+      "Service.RoomWithEngineer.Name": "Salle avec ingénieur du son",
+      "Field.BandName.Label": "Nom du groupe",
+      "Field.Musicians.Label": "Nombre de musiciens",
+      "Field.BacklineRequired.Label": "Backline nécessaire"
+    }
+  },
+  "overridable": [
+    "capabilities.Buffers.cleanupMinutes",
+    "capabilities.VariableDuration.minMinutes",
+    "capabilities.VariableDuration.maxMinutes",
+    "capabilities.Recurrence.maxOccurrences",
+    "capabilities.Deposits.defaultMode",
+    "capabilities.Deposits.defaultValue",
+    "diary.dayStartLocal",
+    "diary.dayEndLocal",
+    "bookingRules.minNoticeMinutes",
+    "bookingRules.cancellationNoticeMinutes",
+    "terminology.*"
+  ]
+}

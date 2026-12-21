@@ -1060,3 +1060,22 @@ Tim's confirmation), **Superseded**.
 * **Reason:** Spec §33 (real data only, proper empty states); SQL Server's `AT TIME ZONE` uses Windows zone names,
   while the business stores IANA ids (ARCHITECTURE §7.8: time-zone conversion stays in C#).
 
+
+### ADR-097: The new-industry test checks the industry's own commit
+
+* **Status:** Accepted (Phase 14)
+* **Decision:** Private Music Rehearsal Rooms is added in a commit of its own containing only the template file and
+  the industry seed rows. `NewIndustryAdditionTests` finds that commit in git history (the one that added the
+  template file) and fails if any changed path is outside template files, seed scripts and translation resources,
+  or is missing from [NEW_INDUSTRY_ACCEPTANCE.md](NEW_INDUSTRY_ACCEPTANCE.md). Tests and documentation for the
+  phase are in separate commits. Without git history the test reports itself skipped rather than passing.
+* **Reason:** DEVELOPMENT_PLAN Phase 14 asks for an architecture test comparing the changed file list with an
+  allow-list; checking the real commit proves the claim instead of restating it.
+
+### ADR-098: More than one template per category
+
+* **Status:** Accepted (Phase 14)
+* **Decision:** A category may have several platform templates; each industry still has exactly one default template
+  of its own category. Rehearsal rooms get `studio.music-rehearsal` beside `studio.creative`.
+* **Reason:** TEMPLATE_SCHEMA §9 defines the rehearsal template separately (its own fields, recurrence and terms),
+  and industries already point at their template by id, so the engine and onboarding need no change.

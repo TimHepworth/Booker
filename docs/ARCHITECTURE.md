@@ -607,6 +607,9 @@ procedures, availability, conflict detection, diary JavaScript, appointment sche
 architecture test asserts that the template folder and seed scripts are the only paths
 changed by the Phase 14 commit.
 
+**Phase 14 result:** passed with two files (the template and `005_Industries.sql`); see
+[NEW_INDUSTRY_ACCEPTANCE.md](NEW_INDUSTRY_ACCEPTANCE.md).
+
 Two capabilities this walkthrough depends on, `TimeBasedPricing` with per-resource rates and
 `VariableDuration`, are **deliberately included in the Phase 4 engine** so that Phase 14 can
 pass without core changes. Phase 7's catalogue review must repeat this exercise for all 12

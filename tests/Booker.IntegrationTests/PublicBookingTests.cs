@@ -39,7 +39,7 @@ public sealed class PublicBookingTests(SqlServerFixture sql)
     public static readonly TheoryData<string> Industries =
     [
         "Hairdressers", "Physiotherapists", "Counsellors", "PersonalTrainers", "YogaStudios", "DrivingInstructors",
-        "Accountants", "Plumbers", "CarGarages", "EstateAgents", "Photographers", "BridalBoutiques",
+        "Accountants", "Plumbers", "CarGarages", "EstateAgents", "Photographers", "BridalBoutiques", "MusicRehearsalRooms",
     ];
 
     [Theory]
@@ -65,7 +65,7 @@ public sealed class PublicBookingTests(SqlServerFixture sql)
         Assert.NotEmpty(times);
         choice = choice with { StartUtc = times[0].StartUtc };
 
-        var details = Details(catalogue, "casey-" + industryCode.ToLowerInvariant());
+        var details = Details(catalogue, "casey-" + industryCode.ToLowerInvariant()) with { FieldValues = await RequiredFields.ForAsync(Services, found.TenantId, Ct) };
         if (catalogue.Configuration.CustomerPremises)
         {
             details = details with { Address = new PostalAddress("1 High Street", null, "London", null, "SW1A 1AA", "GB") };

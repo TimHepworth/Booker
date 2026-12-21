@@ -10,8 +10,8 @@ using Microsoft.Extensions.DependencyInjection;
 namespace Booker.IntegrationTests;
 
 /// <summary>
-/// Phase 7 acceptance: every industry in the catalogue runs on the same engine. For one industry of each of the 12
-/// templates the test applies the industry, sets the business up from the template's defaults the way onboarding
+/// Phase 7 acceptance: every industry in the catalogue runs on the same engine. For one industry of each of the
+/// templates (the 12 of the catalogue and, since Phase 14, the rehearsal rooms template) the test applies the industry, sets the business up from the template's defaults the way onboarding
 /// does (resources per resource type, the default services with their requirements, a service area where the
 /// template uses them) and books every default service through <see cref="AppointmentBookingService"/>. Nothing
 /// in the test, or in the engine, depends on which industry it is.
@@ -36,6 +36,7 @@ public sealed class IndustryCatalogueTests(SqlServerFixture sql)
         { "EstateAgents", "property.viewings" },
         { "Photographers", "studio.creative" },
         { "BridalBoutiques", "fittings.personal" },
+        { "MusicRehearsalRooms", "studio.music-rehearsal" },
     };
 
     [Fact]
@@ -136,12 +137,14 @@ public sealed class IndustryCatalogueTests(SqlServerFixture sql)
         using var scope = Services.CreateScope();
         var engine = BookingWorld.Engine(scope);
         var appointments = scope.ServiceProvider.GetRequiredService<IAppointmentRepository>();
+        var fieldValues = await RequiredFields.ForAsync(Services, tenant, Ct);
         for (var i = 0; i < serviceIds.Count; i++)
         {
             var (template, serviceId) = serviceIds[i];
             var result = await engine.CreateAsync(world.Request(BookingWorld.At(9, dayOffset: i), serviceId, customerId, r => r with
             {
                 Attendees = [new BookingAttendee(customerId, recipientId)],
+                FieldValues = fieldValues,
             }), Ct);
 
             Assert.Equal(resolved.BookingRules.DefaultInitialStatus.ToString(), result.Plan.StatusCode);
