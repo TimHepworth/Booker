@@ -1,0 +1,78 @@
+@model Booker.Web.Models.ServiceAreasPageModel
+@{
+    Layout = "_AppLayout";
+    ViewData["Title"] = L["Setup.Areas.Title"].Value;
+    var staffPlural = await Config.TermAsync("Term.Staff", plural: true);
+}
+<div class="kb-page-header">
+    <h1 class="h4 mb-0">@L["Setup.Areas.Title"]</h1>
+</div>
+<p class="text-body-secondary small">@L["Setup.Areas.Intro", staffPlural]</p>
+
+@{
+    async Task Form(Booker.Application.Management.ServiceArea? a)
+    {
+        var key = a?.ServiceAreaId.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "new";
+        <form method="post" asp-antiforgery="true" action="/app/service-areas" data-kb-setup-form>
+            @if (a is not null)
+            {
+                <input type="hidden" name="Id" value="@a.ServiceAreaId" />
+                <input type="hidden" name="RowVersion" value="@Convert.ToBase64String(a.RowVersion)" />
+            }
+            <div class="row g-2">
+                <div class="col-md-5">
+                    <label class="form-label small" for="area-name-@key">@L["Setup.Name"]</label>
+                    <input class="form-control" id="area-name-@key" name="Name" value="@a?.Name" maxlength="100" required />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small" for="area-travel-@key">@L["Setup.Areas.Travel"]</label>
+                    <input class="form-control" type="number" min="0" max="480" id="area-travel-@key" name="TravelMinutes" value="@a?.TravelMinutes" />
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label small" for="area-prefixes-@key">@L["Setup.Areas.Prefixes"]</label>
+                    <input class="form-control" id="area-prefixes-@key" name="Prefixes" value="@(a is null ? null : string.Join(", ", a.Prefixes))" aria-describedby="area-prefixes-help-@key" required />
+                    <div class="form-text" id="area-prefixes-help-@key">@L["Setup.Areas.PrefixesHelp"]</div>
+                </div>
+            </div>
+            <fieldset class="mt-2">
+                <legend class="form-label small">@staffPlural</legend>
+                <div class="d-flex flex-wrap gap-3">
+                    @foreach (var s in Model.Staff)
+                    {
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="area-@key-staff-@s.StaffId" name="StaffIds" value="@s.StaffId" checked="@(a?.StaffIds.Contains(s.StaffId) ?? false)" />
+                            <label class="form-check-label small" for="area-@key-staff-@s.StaffId">@s.DisplayName</label>
+                        </div>
+                    }
+                </div>
+            </fieldset>
+            <div class="d-flex gap-3 align-items-center mt-2">
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="area-active-@key" name="IsActive" value="true" checked="@(a?.IsActive ?? true)" />
+                    <label class="form-check-label small" for="area-active-@key">@L["Setup.Active"]</label>
+                </div>
+                <button type="submit" class="btn btn-primary btn-sm">@(a is null ? L["Setup.Add"] : L["Common.Save"])</button>
+            </div>
+        </form>
+    }
+}
+
+<div class="card kb-card mb-3">
+    <div class="card-body">
+        <h2 class="h6">@L["Setup.New"]</h2>
+        @{ await Form(null); }
+    </div>
+</div>
+@if (Model.Areas.Count == 0)
+{
+    <div class="card kb-card kb-empty"><div class="card-body text-center text-body-secondary">@L["Setup.NoneYet"]</div></div>
+}
+@foreach (var a in Model.Areas)
+{
+    <div class="card kb-card mb-2" id="item-@a.ServiceAreaId" data-kb-setup-item>
+        <div class="card-body">
+            <h2 class="h6 mb-2">@a.Name @if (!a.IsActive) { <span class="badge text-bg-secondary">@L["Common.Inactive"]</span> }</h2>
+            @{ await Form(a); }
+        </div>
+    </div>
+}

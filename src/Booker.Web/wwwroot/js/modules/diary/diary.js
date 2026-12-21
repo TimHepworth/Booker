@@ -137,6 +137,7 @@ export function initDiary(root) {
             a.staff.length ? [...new Set(a.staff.map((s) => staffName(s.id)))].join(', ') : null,
             a.resources.length ? [...new Set(a.resources.map((r) => resourceName(r.id)))].join(', ') : null,
             a.capacity > 1 ? i18n.t('Diary.Places', a.places, a.capacity) : null,
+            a.repeats ? i18n.t('Diary.Repeats') : null,
             a.statusLabel,
             a.price,
         ];
@@ -361,6 +362,9 @@ export function initDiary(root) {
         grid.append(head);
 
         const scroll = node('div', 'kb-diary-scroll');
+        // Focusable so the day can be scrolled from the keyboard even when it has no appointments to tab to.
+        scroll.tabIndex = 0;
+        scroll.setAttribute('role', 'rowgroup');
         const rows = node('div', 'kb-diary-rows');
         rows.style.height = `${height}px`;
         rows.setAttribute('role', 'row');
@@ -469,9 +473,17 @@ export function initDiary(root) {
 
         const start = L.parseLocal(a.start);
         const end = L.parseLocal(a.end);
-        block.append(node('span', 'kb-appt-time', `${formatTime(start.minute)}–${formatTime(end.minute)}`));
-        block.append(node('span', 'kb-appt-title', a.customer ?? a.title ?? i18n.t('Diary.NoCustomer')));
-        if (a.service) {
+        const time = node('span', 'kb-appt-time', `${formatTime(start.minute)}–${formatTime(end.minute)}`);
+        if (a.repeats) {
+            const icon = node('i', 'bi bi-arrow-repeat ms-1 kb-appt-repeat');
+            icon.setAttribute('aria-hidden', 'true');
+            time.append(icon);
+        }
+        block.append(time);
+        block.append(node('span', 'kb-appt-title', a.capacity > 1 ? (a.service ?? a.title ?? '') : (a.customer ?? a.title ?? i18n.t('Diary.NoCustomer'))));
+        if (a.capacity > 1) {
+            block.append(node('span', 'kb-appt-meta', i18n.t('Diary.Places', a.places, a.capacity)));
+        } else if (a.service) {
             block.append(node('span', 'kb-appt-meta', a.service));
         }
         if (a.status !== 'Confirmed') {

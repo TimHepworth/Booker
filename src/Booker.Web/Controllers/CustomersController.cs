@@ -1,4 +1,5 @@
 using Booker.Application.Abstractions;
+using Booker.Application.Booking;
 using Booker.Application.Configuration;
 using Booker.Application.Management;
 using Booker.Application.Tenancy;
@@ -27,7 +28,9 @@ public sealed class CustomersController(
     ICustomFieldRepository customFields,
     IStringLocalizer<SharedResource> localizer,
     ICustomerRepository customers,
-    IOptions<TenancyOptions> tenancy) : ManagementControllerBase(tenant, configuration, customFields, localizer)
+    IOptions<TenancyOptions> tenancy,
+    IBookingConfigurationProvider bookingConfiguration,
+    PackageService packages) : ManagementControllerBase(tenant, configuration, customFields, localizer)
 {
     private const int PageSize = 25;
 
@@ -292,6 +295,22 @@ public sealed class CustomersController(
             RecipientValues = await RecipientValuesAsync(features, details, cancellationToken).ConfigureAwait(false),
             Cultures = [.. tenancy.Value.SupportedCultures],
             CanManage = CanManage,
+            Packages = await PackagesAsync(details, cancellationToken).ConfigureAwait(false),
+        };
+    }
+
+    /// <summary>The customer's prepaid packages, when the business sells session packages.</summary>
+    private async Task<CustomerPackagesModel?> PackagesAsync(CustomerDetails? details, CancellationToken cancellationToken)
+    {
+        if (details is null || !(await bookingConfiguration.GetAsync(Tenant.TenantId, cancellationToken).ConfigureAwait(false)).SessionPackages)
+        {
+            return null;
+        }
+
+        return new CustomerPackagesModel
+        {
+            Owned = await packages.ListForCustomerAsync(Tenant.TenantId, details.Customer.CustomerId, cancellationToken).ConfigureAwait(false),
+            ForSale = [.. (await packages.ListPackagesAsync(Tenant.TenantId, cancellationToken).ConfigureAwait(false)).Where(p => p.IsActive)],
         };
     }
 

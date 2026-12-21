@@ -16,7 +16,7 @@ public static class BookingRulesService
     {
         ArgumentNullException.ThrowIfNull(request);
         ArgumentNullException.ThrowIfNull(configuration);
-        var isStaff = request.Source == BookingSource.Staff;
+        var isStaff = request.Source.IsStaffLike();
 
         if (request.Services.Count == 0)
         {
@@ -120,7 +120,7 @@ public static class BookingRulesService
             return duration;
         }
 
-        var isStaff = source == BookingSource.Staff;
+        var isStaff = source.IsStaffLike();
         bool valid;
         if (configuration.VariableDuration && (isStaff || configuration.CustomerSelectsDuration))
         {
@@ -196,7 +196,7 @@ public static class BookingRulesService
         {
             var value = values.FirstOrDefault(v => v.CustomFieldDefinitionId == definition.CustomFieldDefinitionId);
             var isEmpty = value is null || (value.Text is null && value.Number is null && value.Date is null && value.Flag is null && value.OptionKey is null);
-            var asked = source == BookingSource.Staff || definition.ShowInPublicBooking;
+            var asked = source.IsStaffLike() || definition.ShowInPublicBooking;
             if (isEmpty)
             {
                 if (definition.IsRequired && asked)

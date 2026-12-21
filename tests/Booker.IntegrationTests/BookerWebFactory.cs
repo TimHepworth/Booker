@@ -12,6 +12,7 @@ public sealed class BookerWebFactory(string appConnectionString) : WebApplicatio
         builder.UseSetting("ConnectionStrings:Booker", appConnectionString);
         // Acceptance tests sign in many times from one address; the limiter itself has its own test.
         builder.UseSetting("RateLimiting:AuthPermitLimit", "100000");
+        builder.UseSetting("Booker:Jobs:Enabled", "false");
         builder.UseSetting("Logging:LogLevel:Default", "Warning");
         builder.UseSetting("Logging:LogLevel:Booker", "Warning");
     }

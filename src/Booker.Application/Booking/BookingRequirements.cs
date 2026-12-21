@@ -37,8 +37,9 @@ public static class BookingRequirementBuilder
             var preparation = configuration.UsesBuffers ? service.PreparationMinutes : 0;
             var cleanup = configuration.UsesBuffers ? service.CleanupMinutes : 0;
 
-            // Services run one after another; the first service's preparation and the last one's clean-up are
-            // outside the appointment, buffers between services are held around each service.
+            // Services run one after another (or side by side, when the business says so); the first service's
+            // preparation and the last one's clean-up are outside the appointment, buffers between services are held
+            // around each service.
             services.Add(new PlannedService(sequenceNo, service.ServiceId, service.Name, offset, line.DurationMinutes, preparation, cleanup,
                 service.PricingMode, null));
 
@@ -65,10 +66,22 @@ public static class BookingRequirementBuilder
                     new TimeRange(spanStart, spanEnd), new TimeRange(blockStart, blockEnd), optional));
             }
 
-            offset += line.DurationMinutes;
+            // Services that run at the same time all start with the appointment.
+            if (configuration.ServicesSequential)
+            {
+                offset += line.DurationMinutes;
+            }
         }
 
         return (services, requirements);
+    }
+
+    /// <summary>How long the appointment lasts: the services back to back, or the longest when they run together.</summary>
+    public static int LengthMinutes(BookingConfiguration configuration, IReadOnlyList<PlanLine> lines)
+    {
+        ArgumentNullException.ThrowIfNull(configuration);
+        ArgumentNullException.ThrowIfNull(lines);
+        return configuration.ServicesSequential ? lines.Sum(l => l.DurationMinutes) : lines.Max(l => l.DurationMinutes);
     }
 
     /// <summary>The service's requirements as the business's capabilities allow them.</summary>

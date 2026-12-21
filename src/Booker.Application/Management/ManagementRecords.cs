@@ -123,3 +123,7 @@ public sealed record OnboardingState(
 
 /// <summary>One entry of a record's history (from the audit log).</summary>
 public sealed record HistoryEntry(long AuditLogId, string Action, DateTime OccurredUtc, string? ActorName);
+
+/// <summary>Resources of one type that can be booked together as one larger space.</summary>
+public sealed record ResourceCombination(
+    int ResourceCombinationId, int ResourceTypeId, string Name, bool IsActive, short SortOrder, IReadOnlyList<int> ResourceIds, byte[] RowVersion);

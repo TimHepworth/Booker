@@ -19,7 +19,8 @@ public interface IAppointmentRepository
 
     Task<long> AddAttendeeAsync(int tenantId, long? actorUserId, long appointmentId, BookingAttendee attendee, CancellationToken cancellationToken = default);
 
-    Task RemoveAttendeeAsync(int tenantId, long? actorUserId, long appointmentAttendeeId, CancellationToken cancellationToken = default);
+    /// <summary>Cancels an attendee's place; returns the appointment it was on.</summary>
+    Task<RemovedAttendee> RemoveAttendeeAsync(int tenantId, long? actorUserId, long appointmentAttendeeId, CancellationToken cancellationToken = default);
 
     Task<IReadOnlyList<BookingConflict>> CheckConflictsAsync(
         int tenantId, long? excludeAppointmentId, IReadOnlyList<PlannedAllocation> staff, IReadOnlyList<PlannedAllocation> resources,
@@ -60,10 +61,23 @@ public enum BookingOperation
     Update,
     ChangeStatus,
     AddAttendee,
+    RemoveAttendee,
 }
 
 public sealed record BookingCommandContext(int TenantId, BookingOperation Operation, BookingSource Source, DateTime StartUtc, string StatusCode)
 {
     /// <summary>Set for AfterPersistAsync (and for every operation on an existing appointment).</summary>
     public long? AppointmentId { get; init; }
+
+    /// <summary>The attendee removed (RemoveAttendee only).</summary>
+    public long? AppointmentAttendeeId { get; init; }
+
+    /// <summary>
+    /// The operation gives back time or places that were held: a cancellation of an active appointment, or an
+    /// attendee taken off. Guards use it to return package sessions and to offer places to a waiting list.
+    /// </summary>
+    public bool FreesCapacity { get; init; }
 }
+
+/// <summary>The appointment an attendee was removed from.</summary>
+public sealed record RemovedAttendee(long AppointmentId, DateTime StartUtc, string StatusCode, byte[] RowVersion);

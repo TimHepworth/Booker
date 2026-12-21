@@ -529,3 +529,90 @@ Tim's confirmation), **Superseded**.
   runs the same command so `dotnet test` covers it (skipped, visibly, without Node). Accessibility is checked in
   the end-to-end tests with `Deque.AxeCore.Playwright` (WCAG 2.2 AA rules; serious and critical findings fail).
 * **Reason:** Spec testing requirements for Phase 5 without adding a JavaScript build chain.
+
+### ADR-051: Recurring series are rules in local time with occurrences booked one by one
+
+* **Status:** Accepted (Phase 6)
+* **Decision:** A series is a `RecurrencePattern` (Domain: frequency, interval, weekday mask, day of month,
+  local start date and time, end date or count) stored in `KB_AppointmentRecurrenceRules` with its time zone.
+  Each occurrence is an ordinary appointment, booked through `AppointmentBookingService.CreateAsync` from the
+  first appointment (the template) in its own transaction and attached to the rule by local date (unique per
+  rule). Each local date is converted to UTC on its own, so 18:00 stays 18:00 across clock changes. A date that
+  cannot be booked is recorded as a `Conflict` exception with the engine's reason; staff can skip it or book it
+  at another time. Fortnightly is weekly with the interval doubled; monthly passes over months without the day
+  (RFC 5545). The count defaults to the business's `maxOccurrences`; at most 52 are created per run, up to
+  `horizonWeeks` ahead. A term (`SchedulePeriods`) ends a series at its last day and must contain its start.
+  With `Recurrence` off, nothing new is created and existing series are not extended.
+* **Reason:** ARCHITECTURE §7.9: one conflict check, bounded generation, no special recurrence path in the engine.
+
+### ADR-052: "This and following" splits the series
+
+* **Status:** Accepted (Phase 6)
+* **Decision:** Changing this and following moves this occurrence, ends the old rule the day before, creates a
+  new rule (parent = old rule, template = this appointment, remaining count, weekday moved with the day),
+  cancels the later occurrences of the old rule (reason `Series.Changed`) and creates the new ones. "Cancel this
+  and following" ends the rule and cancels this and the later occurrences. Dragging in the diary still moves one
+  occurrence only.
+* **Reason:** History stays intact (old occurrences keep their rule) and each part is a plain rule.
+* **Limitation:** the move and the split are one transaction, but creating the new occurrences runs after it, one
+  transaction each, like any materialisation.
+
+### ADR-053: Booking housekeeping runs in the web host; job-made occurrences use the Recurrence source
+
+* **Status:** Accepted (Phase 6)
+* **Decision:** `BookingMaintenanceService` releases expired payment holds (never scheduled before), expires
+  waiting-list offers and passes them on, and extends due series (`KB_SP_RecurrenceRule_ListDue`). The web
+  host runs it with `BookingMaintenanceWorker` (a `BackgroundService`) every `Booker:Jobs:IntervalMinutes`
+  (default 5); tests set `Booker:Jobs:Enabled=false`. Occurrences created with no member acting use
+  `BookingSource.Recurrence`: `KB_SP_Appointment_Create` accepts it without a member (audited as `System`), and
+  `BookingSource.IsStaffLike()` gives it staff allowances (durations, fields, places) because it repeats what
+  staff booked. A customer's own series stays `Public`.
+* **Reason:** No separate job host exists yet (Phase 15 may move it); every step is idempotent and bounded, so
+  several web instances running it at once is safe (unique occurrence index, status-guarded updates).
+
+### ADR-054: Waiting lists: entries for a session or for a service and time; offers don't hold places
+
+* **Status:** Accepted (Phase 6)
+* **Decision:** An entry waits either for places on one session (joining is refused with
+  `WaitingList.PlacesAvailable` while places are free) or for a service in a preferred window.
+  `KB_SP_WaitingList_Offer` offers free places on a session in joining order, or, for a cancelled appointment,
+  closes that session's entries and offers its time to the first matching service entry. With `autoOffer`, the
+  `WaitingListOfferGuard` makes the offer in the same transaction as the cancellation or removal; otherwise
+  staff offer from the editor. An offer expires after `offerExpiryMinutes`; the job marks it `Expired` and offers to the
+  next. Accepting books through the engine (so it can still fail if someone else booked first) and closes the
+  entry; an expired offer cannot be accepted.
+* **Reason:** Holding places for an offer would need a second kind of hold in the engine; the engine's own
+  checks already make acceptance safe. Notifications (email/SMS) of offers come with Phase 12.
+
+### ADR-055: Session packages: sold in person, redeemed per attendee under a row lock, returned by a guard
+
+* **Status:** Accepted (Phase 6)
+* **Decision:** A service package is a number of sessions of one service. Selling records a customer package
+  (payment taken in person; Stripe comes in Phase 10). Redeeming pays for an attendee's places:
+  `KB_SP_CustomerPackage_Redeem` locks the package row (`UPDLOCK, HOLDLOCK`), checks owner, service, expiry and
+  balance (`Packages.NoSessionsLeft`), and marks the attendee. `PackageReturnGuard` gives the sessions back when
+  the appointment is cancelled or the attendee removed, whatever the current configuration. Online redemption
+  needs `allowPackageRedemptionOnline`.
+* **Reason:** Exactly-once balance under concurrency is enforced by the database (10 parallel redemptions of a
+  5-session package: exactly 5 succeed, integration test).
+
+### ADR-056: Phase 6 engine changes under freeze control
+
+* **Status:** Accepted (Phase 6)
+* **Decision:** Four generic engine changes, recorded in the ENGINE_FREEZE_REVIEW change log: services side by
+  side (`MultipleServices.sequential`), service-area matching in the planner, resource combinations
+  (`ResourceAllocation.allowCombinations`, new parameter, default off), and command guards on status changes and
+  attendee removal. Parallel services are served by the same staff team as back-to-back services.
+* **Reason:** Each is driven only by capability parameters and data (postcodes, combinations), so a new industry
+  still needs configuration only. `EngineFreezeReviewTests` pass unchanged.
+
+### ADR-057: Set-up screens exist only while their capability is on
+
+* **Status:** Accepted (Phase 6)
+* **Decision:** Packages (`/app/packages`, Services.Manage; selling on the customer page, Customers.Manage),
+  service areas (`/app/service-areas`, Staff.Manage), terms and seasons (`/app/schedule-periods`,
+  Business.Manage) and resource combinations (`/app/resource-combinations`, Resources.Manage) answer 404 and have
+  no navigation link when their capability is off. The diary editor's parts (repeat, scope, extra services,
+  package, attendees, waiting list, links) are driven by the diary configuration in the same way.
+* **Reason:** Acceptance: each capability can be enabled or disabled through configuration; web tests cover
+  both a business with the capabilities (private tutors) and one without.

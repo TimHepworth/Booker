@@ -36,6 +36,9 @@ public sealed record BookingConfiguration
 
     public bool AllowAnyResource { get; init; } = true;
 
+    /// <summary>"Any" resource may be two or more resources booked together as one larger space (resource combinations).</summary>
+    public bool AllowResourceCombinations { get; init; }
+
     public bool GroupSessions { get; init; }
 
     public int DefaultGroupCapacity { get; init; } = 1;
@@ -48,7 +51,16 @@ public sealed record BookingConfiguration
 
     public bool UsesBuffers { get; init; }
 
+    /// <summary>Services on one booking run one after another; when false they run at the same time.</summary>
+    public bool ServicesSequential { get; init; } = true;
+
     public int TravelMinutes { get; init; }
+
+    /// <summary>Travel time comes from the service area the customer's address is in, when the area sets one.</summary>
+    public bool TravelPerServiceArea { get; init; }
+
+    /// <summary>Staff who travel to customers only take bookings in the service areas they cover.</summary>
+    public bool ServiceAreas { get; init; }
 
     public bool CustomerPremises { get; init; }
 
@@ -92,6 +104,35 @@ public sealed record BookingConfiguration
 
     public int HoldMinutes { get; init; } = 15;
 
+    public bool Recurrence { get; init; }
+
+    public IReadOnlyList<string> RecurrenceFrequencies { get; init; } = [];
+
+    public int MaxOccurrences { get; init; } = 52;
+
+    public int RecurrenceHorizonWeeks { get; init; } = 12;
+
+    public bool WaitingList { get; init; }
+
+    public bool WaitingListAutoOffer { get; init; }
+
+    public int WaitingListOfferMinutes { get; init; } = 120;
+
+    /// <summary>Attendance values staff may record per attendee; empty when attendance tracking is off.</summary>
+    public IReadOnlyList<string> AttendanceStatuses { get; init; } = [];
+
+    public bool SessionPackages { get; init; }
+
+    public bool PackageRedemptionOnline { get; init; }
+
+    /// <summary>Kinds of linked appointment the business uses (FollowUp, Collection); empty when off.</summary>
+    public IReadOnlyList<string> LinkKinds { get; init; } = [];
+
+    public int? DefaultFollowUpDays { get; init; }
+
+    /// <summary>Kinds of schedule period (Term, Season, Course) the business uses; empty when off.</summary>
+    public IReadOnlyList<string> SchedulePeriodKinds { get; init; } = [];
+
     /// <summary>Sub-status code → the platform status it belongs to (template statuses).</summary>
     public IReadOnlyDictionary<string, string> SubStatuses { get; init; } = new Dictionary<string, string>();
 
@@ -117,6 +158,13 @@ public sealed record BookingConfiguration
         var timePricing = configuration.Capability("TimeBasedPricing");
         var deposits = configuration.Capability("Deposits");
         var recipients = configuration.Capability("ServiceRecipients");
+        var recurrence = configuration.Capability("Recurrence");
+        var waiting = configuration.Capability("WaitingList");
+        var attendance = configuration.Capability("AttendanceTracking");
+        var packages = configuration.Capability("SessionPackages");
+        var areas = configuration.Capability("ServiceAreas");
+        var links = configuration.Capability("LinkedAppointments");
+        var periods = configuration.Capability("SchedulePeriods");
         var rules = configuration.BookingRules;
 
         return new BookingConfiguration
@@ -128,13 +176,17 @@ public sealed record BookingConfiguration
             MaxStaffPerBooking = staff?.Parameter<int?>("maxStaffPerBooking") ?? 1,
             ResourceMode = resources is null ? AllocationMode.None : Mode(resources.Parameter<string>("mode")),
             AllowAnyResource = resources?.Parameter<bool?>("allowAnyResource") ?? true,
+            AllowResourceCombinations = resources?.Parameter<bool?>("allowCombinations") ?? false,
             GroupSessions = group is not null,
             DefaultGroupCapacity = group?.Parameter<int?>("defaultCapacity") ?? 1,
             MaxGroupCapacity = group?.Parameter<int?>("maxCapacity") ?? 1,
             AllowMultiplePlaces = group?.Parameter<bool?>("allowCustomerToBookMultiplePlaces") ?? false,
             MaxServicesPerBooking = multiple?.Parameter<int?>("maxServicesPerBooking") ?? 1,
+            ServicesSequential = multiple?.Parameter<bool?>("sequential") ?? true,
             UsesBuffers = buffers is not null,
             TravelMinutes = travel?.Parameter<int?>("defaultMinutes") ?? 0,
+            TravelPerServiceArea = travel is not null && travel.Parameter<string>("source") == "PerServiceArea",
+            ServiceAreas = areas is not null,
             CustomerPremises = premises is not null,
             CustomerAddressRequired = premises?.Parameter<bool?>("addressRequired") ?? false,
             VariableDuration = variable is not null,
@@ -148,6 +200,19 @@ public sealed record BookingConfiguration
             DepositValue = deposits?.Parameter<decimal?>("defaultValue"),
             UsesRecipients = recipients is not null,
             RecipientRequired = recipients?.Parameter<bool?>("required") ?? false,
+            Recurrence = recurrence is not null,
+            RecurrenceFrequencies = recurrence?.Parameter<string[]>("allowedFrequencies") ?? [],
+            MaxOccurrences = recurrence?.Parameter<int?>("maxOccurrences") ?? 52,
+            RecurrenceHorizonWeeks = recurrence?.Parameter<int?>("horizonWeeks") ?? 12,
+            WaitingList = waiting is not null,
+            WaitingListAutoOffer = waiting?.Parameter<bool?>("autoOffer") ?? false,
+            WaitingListOfferMinutes = waiting?.Parameter<int?>("offerExpiryMinutes") ?? 120,
+            AttendanceStatuses = attendance?.Parameter<string[]>("statuses") ?? [],
+            SessionPackages = packages is not null,
+            PackageRedemptionOnline = packages?.Parameter<bool?>("allowPackageRedemptionOnline") ?? false,
+            LinkKinds = links?.Parameter<string[]>("kinds") ?? [],
+            DefaultFollowUpDays = links?.Parameter<int?>("defaultFollowUpDays"),
+            SchedulePeriodKinds = periods?.Parameter<string[]>("kinds") ?? [],
             MinNoticeMinutes = rules.MinNoticeMinutes,
             MaxAdvanceDays = rules.MaxAdvanceDays,
             CancellationNoticeMinutes = rules.CancellationNoticeMinutes,

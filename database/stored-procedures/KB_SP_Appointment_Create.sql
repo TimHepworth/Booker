@@ -27,7 +27,8 @@ AS
               (ARCHITECTURE §7.6). The booking service has already validated the business rules and chosen the
               staff and resources; this procedure enforces what the database must guarantee whatever the caller.
     Tenancy : Tenant-scoped. Every id must belong to @TenantId (50404 otherwise). A member needs
-              Appointments.Manage; with no actor (public booking) the source must be Public.
+              Appointments.Manage; with no actor the source must be Public (a customer booking) or Recurrence
+              (the next occurrence of a series, created by the horizon job; audited as System).
     Errors  : 50400 (reason code); 50403; 50404; 51001; 51002.
     Result  : One row: AppointmentId, PublicId, BookingReference, RowVersion.
 */
@@ -42,7 +43,7 @@ BEGIN
         IF NOT EXISTS (SELECT 1 FROM dbo.KB_FN_MemberHasPermission(@TenantId, @ActorUserId, 'Appointments.Manage'))
             THROW 50403, N'Not allowed.', 1;
     END
-    ELSE IF @Source <> 'Public'
+    ELSE IF @Source NOT IN ('Public', 'Recurrence')
         THROW 50403, N'Only public bookings have no member.', 1;
 
     -- Shape of the request.
@@ -127,7 +128,7 @@ BEGIN
             (SELECT @StatusCode AS status, @StartUtc AS startUtc, @EndUtc AS endUtc, @Source AS source FOR JSON PATH, WITHOUT_ARRAY_WRAPPER));
 
     INSERT dbo.KB_AuditLogs (TenantId, ActorUserId, ActorKind, Action, EntityType, EntityId)
-    VALUES (@TenantId, @ActorUserId, CASE WHEN @ActorUserId IS NULL THEN 'Public' ELSE 'User' END, 'Appointment.Created', 'Appointment',
+    VALUES (@TenantId, @ActorUserId, CASE WHEN @ActorUserId IS NOT NULL THEN 'User' WHEN @Source = 'Recurrence' THEN 'System' ELSE 'Public' END, 'Appointment.Created', 'Appointment',
             CAST(@AppointmentId AS VARCHAR (64)));
 
     COMMIT;

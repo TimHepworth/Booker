@@ -778,6 +778,44 @@ body {
     --bs-offcanvas-width: min(30rem, 100vw);
 }
 
+/* Outline buttons in the editor use the darker (light theme) or lighter (dark theme) text tones, which reach
+   4.5:1 on the page background where Bootstrap's default secondary and danger tones fall just short. */
+.kb-diary-editor .btn-outline-secondary {
+    --bs-btn-color: var(--bs-secondary-text-emphasis);
+}
+
+.kb-diary-editor .btn-outline-danger {
+    --bs-btn-color: var(--bs-danger-text-emphasis);
+}
+
+/* Phase 6: repeat options and the editor's series, attendees, waiting list and links. */
+.kb-repeat {
+    border: 1px solid var(--bs-border-color);
+    border-radius: var(--bs-border-radius);
+    padding: 0.75rem;
+}
+
+.kb-repeat .btn-check + .btn {
+    min-width: 2.75rem;
+}
+
+.kb-repeat .btn-check:not(:checked) + .btn {
+    color: var(--bs-body-color);
+}
+
+.kb-editor-extras {
+    border-top: 1px solid var(--bs-border-color);
+    padding-top: 1rem;
+}
+
+.kb-extras-list .list-group-item {
+    background: transparent;
+}
+
+.kb-extras-time {
+    width: 7.5rem;
+}
+
 .kb-customer-option {
     display: block;
     width: 100%;

@@ -6,10 +6,19 @@ namespace Booker.Application.Booking;
 
 public enum BookingSource
 {
+    // Staff: a member of the business. Public: a customer. Recurrence: the next occurrence of a series made by the
+    // horizon job with no member acting; it repeats what staff booked, so it has staff allowances (see IsStaffLike).
+    // Api: reserved for Phase 14.
     Staff,
     Public,
     Recurrence,
     Api,
+}
+
+public static class BookingSourceExtensions
+{
+    /// <summary>Staff bookings, and occurrences that repeat a staff booking, may use staff-only choices (durations, fields, places).</summary>
+    public static bool IsStaffLike(this BookingSource source) => source is BookingSource.Staff or BookingSource.Recurrence;
 }
 
 /// <summary>One service on a booking, with a chosen duration when the business allows variable durations.</summary>
@@ -100,7 +109,11 @@ public sealed record AppointmentAllocation(int OwnerId, string OwnerName, int Se
 
 public sealed record AppointmentAttendeeRecord(
     long AppointmentAttendeeId, long CustomerId, string CustomerName, long? ServiceRecipientId, bool IsPrimary, int Places,
-    string? AttendanceStatus, DateTime BookedUtc, DateTime? CancelledUtc);
+    string? AttendanceStatus, DateTime BookedUtc, DateTime? CancelledUtc)
+{
+    /// <summary>The customer package whose sessions paid for this place.</summary>
+    public long? CustomerPackageId { get; init; }
+}
 
 public sealed record AppointmentStatusChange(string? From, string To, string? SubStatus, string? Reason, DateTime ChangedUtc, long? ChangedByUserId);
 
@@ -108,7 +121,14 @@ public sealed record Appointment(
     long AppointmentId, Guid PublicId, string BookingReference, int? LocationId, long? AddressId, DateTime StartUtc, DateTime EndUtc,
     string TimeZoneId, string StatusCode, string? SubStatusCode, int Capacity, decimal? PriceAmount, string CurrencyCode,
     decimal DepositAmount, DateTime? HoldExpiresUtc, BookingSource Source, string? Title, string? InternalNotes, DateTime CreatedUtc,
-    long? CreatedByUserId, byte[] RowVersion);
+    long? CreatedByUserId, byte[] RowVersion)
+{
+    /// <summary>The recurring series the appointment belongs to, if any.</summary>
+    public long? RecurrenceRuleId { get; init; }
+
+    /// <summary>The local date this appointment stands for in its series (it keeps it when moved to another day).</summary>
+    public DateOnly? OccurrenceLocalDate { get; init; }
+}
 
 public sealed record AppointmentDetails(
     Appointment Appointment,

@@ -1,6 +1,7 @@
 using Booker.Application.Booking;
 using Booker.Domain.Booking;
 using Booker.Domain.Configuration;
+using Booker.Domain.Exceptions;
 using Booker.Infrastructure.Data;
 using Microsoft.Extensions.Caching.Memory;
 
@@ -89,7 +90,11 @@ public sealed class AppointmentRepository(IDatabaseExecutor db) : IAppointmentRe
                 r.GetString("StatusCode"), r.GetNullableString("SubStatusCode"), r.GetInt16("Capacity"), r.GetNullableDecimal("PriceAmount"),
                 r.GetString("CurrencyCode"), r.GetDecimal("DepositAmount"), r.GetNullableUtcDateTime("HoldExpiresUtc"),
                 r.GetEnum<BookingSource>("Source"), r.GetNullableString("Title"), r.GetNullableString("InternalNotes"), r.GetUtcDateTime("CreatedUtc"),
-                r.GetNullableInt64("CreatedByUserId"), r.GetBytes("RowVersion")), ct).ConfigureAwait(false);
+                r.GetNullableInt64("CreatedByUserId"), r.GetBytes("RowVersion"))
+            {
+                RecurrenceRuleId = r.GetNullableInt64("RecurrenceRuleId"),
+                OccurrenceLocalDate = r.GetNullableDateOnly("OccurrenceLocalDate"),
+            }, ct).ConfigureAwait(false);
             var services = await reader.ReadAsync(r => new PlannedService(
                 r.GetByte("SequenceNo"), r.GetInt32("ServiceId"), r.GetString("ServiceName"), r.GetInt16("StartOffsetMinutes"), r.GetInt16("DurationMinutes"),
                 r.GetInt16("PreparationMinutes"), r.GetInt16("CleanupMinutes"), r.GetEnum<PricingMode>("PricingMode"), r.GetNullableDecimal("PriceAmount")), ct)
@@ -99,7 +104,10 @@ public sealed class AppointmentRepository(IDatabaseExecutor db) : IAppointmentRe
             var attendees = await reader.ReadAsync(r => new AppointmentAttendeeRecord(
                 r.GetInt64("AppointmentAttendeeId"), r.GetInt64("CustomerId"), r.GetString("CustomerName"), r.GetNullableInt64("ServiceRecipientId"),
                 r.GetBoolean("IsPrimary"), r.GetInt16("Places"), r.GetNullableString("AttendanceStatus"), r.GetUtcDateTime("BookedUtc"),
-                r.GetNullableUtcDateTime("CancelledUtc")), ct).ConfigureAwait(false);
+                r.GetNullableUtcDateTime("CancelledUtc"))
+            {
+                CustomerPackageId = r.GetNullableInt64("CustomerPackageId"),
+            }, ct).ConfigureAwait(false);
             var history = await reader.ReadAsync(r => new AppointmentStatusChange(
                 r.GetNullableString("FromStatusCode"), r.GetString("ToStatusCode"), r.GetNullableString("SubStatusCode"), r.GetNullableString("Reason"),
                 r.GetUtcDateTime("ChangedUtc"), r.GetNullableInt64("ChangedByUserId")), ct).ConfigureAwait(false);
@@ -125,10 +133,11 @@ public sealed class AppointmentRepository(IDatabaseExecutor db) : IAppointmentRe
         return id;
     }
 
-    public Task RemoveAttendeeAsync(int tenantId, long? actorUserId, long appointmentAttendeeId, CancellationToken cancellationToken = default) =>
-        db.QuerySingleAsync(KbProcedures.AppointmentAttendee.Remove, r => r.GetBytes("RowVersion"),
+    public async Task<RemovedAttendee> RemoveAttendeeAsync(int tenantId, long? actorUserId, long appointmentAttendeeId, CancellationToken cancellationToken = default) =>
+        await db.QuerySingleAsync(KbProcedures.AppointmentAttendee.Remove,
+            r => new RemovedAttendee(r.GetInt64("AppointmentId"), r.GetUtcDateTime("StartUtc"), r.GetString("StatusCode"), r.GetBytes("RowVersion")),
             new ParameterBuilder().Int("@TenantId", tenantId).BigInt("@ActorUserId", actorUserId).BigInt("@AppointmentAttendeeId", appointmentAttendeeId),
-            cancellationToken);
+            cancellationToken).ConfigureAwait(false) ?? throw new NotFoundException();
 
     public Task<IReadOnlyList<BookingConflict>> CheckConflictsAsync(
         int tenantId, long? excludeAppointmentId, IReadOnlyList<PlannedAllocation> staff, IReadOnlyList<PlannedAllocation> resources,

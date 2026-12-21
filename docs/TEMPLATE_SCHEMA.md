@@ -52,7 +52,7 @@ rejected.
 | Capability | Parameters (defaults) | Engine effect | Entitlement |
 |---|---|---|---|
 | `StaffAllocation` | `mode`: `Required` \| `Optional` \| `None` (`Required`); `allowAnyStaff` (`true`); `maxStaffPerBooking` (1) | Adds Staff requirements; "any qualified" selection | – |
-| `ResourceAllocation` | `mode`: `Required` \| `Optional` (`Required`); `resourceTypeKeys` []; `allowAnyResource` (`true`) | Adds Resource requirements from services | `ResourceScheduling` (see PRICING Q2) |
+| `ResourceAllocation` | `mode`: `Required` \| `Optional` (`Required`); `resourceTypeKeys` []; `allowAnyResource` (`true`); `allowCombinations` (`false`): book two or more spaces of one type together when no single one fits (ADR-056) | Adds Resource requirements from services | `ResourceScheduling` (see PRICING Q2) |
 | `GroupSessions` | `defaultCapacity` (10); `maxCapacity` (100); `allowCustomerToBookMultiplePlaces` (`false`) | Capacity > 1 and attendee booking into existing sessions | `GroupBookings` |
 | `AttendanceTracking` | `statuses` [`Attended`,`Absent`,`Late`] | Per-attendee attendance on group sessions | – |
 | `WaitingList` | `autoOffer` (`true`); `offerExpiryMinutes` (120) | Waiting list entries and offers on cancellations | `WaitingLists` |

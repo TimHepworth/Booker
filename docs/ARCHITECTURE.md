@@ -505,6 +505,12 @@ of a stale appointment fails cleanly (409) and the diary restores the original p
 * Each occurrence goes through the same conflict check. Conflicting occurrences are reported
   back with options (skip, choose another time) rather than silently dropped.
 * "Edit this and future" splits the rule at that occurrence into a new rule.
+* As built in Phase 6 (ADR-051 to ADR-053): `RecurrenceService` books each occurrence through
+  `AppointmentBookingService.CreateAsync` in its own transaction; a date that cannot be booked becomes a
+  `Conflict` exception with the engine's reason code, which staff can skip or book at another time. The horizon
+  job is `BookingMaintenanceService`, run by the web host's `BookingMaintenanceWorker` every
+  `Booker:Jobs:IntervalMinutes` (default 5; `Booker:Jobs:Enabled=false` turns it off). It also releases expired
+  payment holds and passes expired waiting-list offers on. A schedule period (term) ends a series at its last day.
 * Usage accounting for recurring occurrences is defined in [PRICING.md](PRICING.md) §4.
 
 ### 7.10 Temporary reservations for paid bookings

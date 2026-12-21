@@ -6,7 +6,7 @@ AS
 /*  Purpose : Cancel one attendee's places. The row stays, with CancelledUtc set, for history.
     Tenancy : Tenant-scoped. Needs Appointments.Manage when there is an actor.
     Errors  : 50403; 50404.
-    Result  : One row: RowVersion of the appointment.
+    Result  : One row: AppointmentId, StartUtc, StatusCode and RowVersion of the appointment.
 */
 BEGIN
     SET NOCOUNT ON;
@@ -33,5 +33,5 @@ BEGIN
 
     COMMIT;
 
-    SELECT RowVersion FROM dbo.KB_Appointments WHERE TenantId = @TenantId AND AppointmentId = @AppointmentId;
+    SELECT AppointmentId, StartUtc, StatusCode, RowVersion FROM dbo.KB_Appointments WHERE TenantId = @TenantId AND AppointmentId = @AppointmentId;
 END

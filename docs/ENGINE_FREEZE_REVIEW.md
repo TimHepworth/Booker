@@ -48,7 +48,8 @@ free, skipped when not), and a named room that is too small for the party.
 ## Not part of the Phase 4 engine (already planned, no engine change expected)
 
 These are in the capability catalogue and fit the requirement model. Their behaviour is built in
-Phase 6 (advanced booking) or later, on top of the frozen engine:
+Phase 6 (advanced booking) or later, on top of the frozen engine (built in Phase 6: see the change log below
+for the four engine changes it needed):
 
 * Recurrence (rules, exceptions, horizon), waiting lists, attendance, session packages, linked
   appointments, schedule periods: Phase 6.
@@ -73,4 +74,9 @@ fails if engine code mentions entitlements, plan names, industries or template i
 
 | Phase | Change | ADR | Checks |
 |---|---|---|---|
+| 6 | Several services can run side by side (`MultipleServices.sequential = false`): every service starts with the appointment, which lasts as long as the longest (`BookingRequirementBuilder.LengthMinutes`). Back to back stays the default. | ADR-056 | Unit test for both modes; `EngineFreezeReviewTests` unchanged and passing |
+| 6 | Service areas: with `ServiceAreas` on and an address, `BookingPlanner.PrepareAsync` matches the longest postcode prefix, refuses an address outside every area (`Booking.OutsideServiceArea`) or a named staff member who doesn't cover it (`Booking.StaffOutsideArea`), limits the staff choice to the area, and uses the area's travel time when `TravelBuffer.source = PerServiceArea`. | ADR-056 | Integration test on and off (`AdvancedBookingTests`) |
+| 6 | Resource combinations (`ResourceAllocation.allowCombinations`): when no single non-pooled space fits, the allocator tries configured combinations of one type, smallest first; the attendee-count check adds their capacities. | ADR-056 | Unit and integration tests on and off |
+| 6 | Command guards also run on status changes (cancel, confirm, release), reservation confirm/release and attendee removal; `BookingCommandContext` gains `AppointmentAttendeeId` and `FreesCapacity`; `RemoveAttendeeAsync` runs in a transaction. Two guards are registered: package sessions are returned, and freed places are offered to the waiting list. | ADR-054, ADR-055, ADR-056 | Integration tests (package return on cancel, offers on attendee removal and cancellation) |
+| 6 | `BookingSource.Recurrence` (already in the schema) is used for occurrences the horizon job creates with nobody acting; `IsStaffLike()` gives it staff allowances in `BookingRulesService`; `KB_SP_Appointment_Create` accepts it without a member. | ADR-053 | Horizon integration test; all engine tests unchanged and passing |
 | 5 | `AppointmentBookingService.RescheduleAsync` takes optional `staffIds` and `resourceIds`, so a drag to another diary column moves the appointment to that staff member or resource. Without them it behaves exactly as before. | ADR-047 | Generic: no industry or template knowledge. `EngineFreezeReviewTests` and `BookingEngineTests` unchanged and passing; new `DiaryTests` cover the reassignment and its refusal |

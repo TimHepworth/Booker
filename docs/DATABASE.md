@@ -380,6 +380,41 @@ The tables above are the design. Phase 3 built 20 of them, with these difference
 * Working hours, time off, closures and opening hours for the diary's shading come from the existing
   `KB_SP_Availability_GetContext`, so the diary needs two round trips per visible range.
 
+#### 4.8 added in Phase 6 (migration `0006_Advanced_Booking.sql`)
+
+* **Recurrence:** `KB_AppointmentRecurrenceRules` (Frequency Daily/Weekly/Fortnightly/Monthly, Interval,
+  WeekdayMask Monday = 1 … Sunday = 64, DayOfMonth, StartLocalDate, StartLocalTime, TimeZoneId, EndLocalDate,
+  OccurrenceCount, SchedulePeriodId, HorizonWeeks, MaterialisedUntilLocalDate, TemplateAppointmentId,
+  ParentRecurrenceRuleId for a "this and following" split, IsActive) and `KB_AppointmentRecurrenceExceptions`
+  (one row per rule and local date, Kind Skipped/Cancelled/Conflict, ReasonCode). `KB_Appointments` gains
+  `RecurrenceRuleId` and `OccurrenceLocalDate`, with a unique filtered index on (TenantId, RecurrenceRuleId,
+  OccurrenceLocalDate) so a date is never booked twice for a series. Planned `WeekOfMonth`, `Moved` and
+  `ReplacementAppointmentId` were not needed: a moved occurrence is simply an appointment of the series on
+  that date.
+* **Waiting lists:** `KB_WaitingListEntries` targets either an appointment (a full session) or a service with a
+  preferred window (CHECK: exactly one), with Places, Status (Waiting/Offered/Accepted/Declined/Expired/Removed),
+  OfferedUtc, OfferExpiresUtc, OfferedAppointmentId, OfferedStartUtc, ResultAppointmentId, ClosedUtc.
+* **Packages:** `KB_ServicePackages` (Name, ServiceId, SessionCount, PriceAmount, CurrencyCode, ValidityDays,
+  IsActive) and `KB_CustomerPackages` (sessions total and used, CHECK `SessionsUsed BETWEEN 0 AND
+  SessionsTotal`, PurchasedUtc, ExpiresUtc, CancelledUtc). `KB_AppointmentAttendees` gains `CustomerPackageId`.
+* **Links:** `KB_AppointmentLinks` (FromAppointmentId, ToAppointmentId, LinkKind FollowUp/Collection).
+* **Areas, periods, combinations:** `KB_ServiceAreas` (Name, TravelMinutes), `KB_ServiceAreaPostcodes`
+  (normalised prefixes, upper case without spaces), `KB_StaffServiceAreas`; `KB_SchedulePeriods` (Kind
+  Term/Season/Course); `KB_ResourceCombinations` and `KB_ResourceCombinationMembers` (two or more non-pooled
+  resources of one type).
+* **Table type:** `KB_TT_Text` (Value NVARCHAR(100)).
+* **Procedures (151 in total):** `KB_SP_RecurrenceRule_Create|Attach|Get|SetMaterialised|End|ListDue`,
+  `KB_SP_RecurrenceException_Set`; `KB_SP_WaitingList_Add|Get|ListOpen|Offer|Close|ExpireOffers`;
+  `KB_SP_ServicePackage_List|Save`, `KB_SP_CustomerPackage_Sell|ListForCustomer|Redeem|Return`;
+  `KB_SP_AppointmentLink_Add|List`, `KB_SP_AppointmentAttendee_SetAttendance`;
+  `KB_SP_ServiceArea_List|Save|Match`; `KB_SP_SchedulePeriod_List|Save`; `KB_SP_ResourceCombination_List|Save`.
+  Changed: `KB_SP_AppointmentAttendee_Remove` returns the appointment's id, start, status and row version;
+  `KB_SP_Appointment_Get` and `_ListForDiary` return the series columns; `KB_SP_Appointment_Create` accepts the
+  `Recurrence` source without a member (the horizon job) and audits it as `System` (ADR-053).
+* **Concurrency:** `KB_SP_CustomerPackage_Redeem` reads the package with `UPDLOCK, HOLDLOCK` before checking the
+  balance, so simultaneous redemptions cannot overdraw it (ADR-055); group places are still guarded by
+  `KB_SP_AppointmentAttendee_Add` (Phase 4).
+
 ### 4.9 Subscriptions and entitlements
 
 See [PRICING.md](PRICING.md).

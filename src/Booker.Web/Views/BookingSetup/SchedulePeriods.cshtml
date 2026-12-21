@@ -1,0 +1,69 @@
+@model Booker.Web.Models.SchedulePeriodsPageModel
+@{
+    Layout = "_AppLayout";
+    ViewData["Title"] = L["Setup.Periods.Title"].Value;
+}
+<div class="kb-page-header">
+    <h1 class="h4 mb-0">@L["Setup.Periods.Title"]</h1>
+</div>
+<p class="text-body-secondary small">@L["Setup.Periods.Intro"]</p>
+
+@{
+    async Task Form(Booker.Application.Management.SchedulePeriod? p)
+    {
+        var key = p?.SchedulePeriodId.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "new";
+        <form method="post" asp-antiforgery="true" action="/app/schedule-periods" class="row g-2 align-items-end" data-kb-setup-form>
+            @if (p is not null)
+            {
+                <input type="hidden" name="Id" value="@p.SchedulePeriodId" />
+                <input type="hidden" name="RowVersion" value="@Convert.ToBase64String(p.RowVersion)" />
+            }
+            <div class="col-md-4">
+                <label class="form-label small" for="period-name-@key">@L["Setup.Name"]</label>
+                <input class="form-control" id="period-name-@key" name="Name" value="@p?.Name" maxlength="100" required />
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small" for="period-kind-@key">@L["Setup.Periods.Kind"]</label>
+                <select class="form-select" id="period-kind-@key" name="Kind">
+                    @foreach (var kind in Model.Kinds)
+                    {
+                        <option value="@kind" selected="@(p?.Kind == kind)">@L["SchedulePeriods.Kind." + kind]</option>
+                    }
+                </select>
+            </div>
+            <div class="col-6 col-md-2">
+                <label class="form-label small" for="period-start-@key">@L["Setup.Periods.Start"]</label>
+                <input class="form-control" type="date" id="period-start-@key" name="StartDate" value="@p?.StartLocalDate.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)" required />
+            </div>
+            <div class="col-6 col-md-2">
+                <label class="form-label small" for="period-end-@key">@L["Setup.Periods.End"]</label>
+                <input class="form-control" type="date" id="period-end-@key" name="EndDate" value="@p?.EndLocalDate.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)" required />
+            </div>
+            <div class="col-auto form-check ms-1">
+                <input class="form-check-input" type="checkbox" id="period-active-@key" name="IsActive" value="true" checked="@(p?.IsActive ?? true)" />
+                <label class="form-check-label small" for="period-active-@key">@L["Setup.Active"]</label>
+            </div>
+            <div class="col-auto"><button type="submit" class="btn btn-primary btn-sm">@(p is null ? L["Setup.Add"] : L["Common.Save"])</button></div>
+        </form>
+    }
+}
+
+<div class="card kb-card mb-3">
+    <div class="card-body">
+        <h2 class="h6">@L["Setup.New"]</h2>
+        @{ await Form(null); }
+    </div>
+</div>
+@if (Model.Periods.Count == 0)
+{
+    <div class="card kb-card kb-empty"><div class="card-body text-center text-body-secondary">@L["Setup.NoneYet"]</div></div>
+}
+@foreach (var p in Model.Periods)
+{
+    <div class="card kb-card mb-2" id="item-@p.SchedulePeriodId" data-kb-setup-item>
+        <div class="card-body">
+            <h2 class="h6 mb-2">@p.Name @if (!p.IsActive) { <span class="badge text-bg-secondary">@L["Common.Inactive"]</span> }</h2>
+            @{ await Form(p); }
+        </div>
+    </div>
+}

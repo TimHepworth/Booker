@@ -549,4 +549,165 @@ If it wasn’t you, you can ignore this email.</value></data>
   <data name="Js.Diary.Editor.Deposit" xml:space="preserve"><value>deposit {0}</value></data>
   <data name="Js.Diary.Editor.ChooseCustomer" xml:space="preserve"><value>{0}: search and choose from the list.</value></data>
   <data name="Js.Diary.Editor.NoMatches" xml:space="preserve"><value>No matches.</value></data>
+  <data name="Recurrence.Frequency.Daily" xml:space="preserve"><value>Daily</value></data>
+  <data name="Recurrence.Frequency.Weekly" xml:space="preserve"><value>Weekly</value></data>
+  <data name="Recurrence.Frequency.Fortnightly" xml:space="preserve"><value>Every two weeks</value></data>
+  <data name="Recurrence.Frequency.Monthly" xml:space="preserve"><value>Monthly</value></data>
+  <data name="Recurrence.Summary" xml:space="preserve"><value>Repeats: {0}. {1} of up to {2} booked so far.</value></data>
+  <data name="Attendance.Attended" xml:space="preserve"><value>Attended</value></data>
+  <data name="Attendance.Absent" xml:space="preserve"><value>Absent</value></data>
+  <data name="Attendance.Late" xml:space="preserve"><value>Late</value></data>
+  <data name="Attendance.Excused" xml:space="preserve"><value>Excused</value></data>
+  <data name="Links.Kind.FollowUp" xml:space="preserve"><value>Follow-up</value></data>
+  <data name="Links.Kind.Collection" xml:space="preserve"><value>Collection</value></data>
+  <data name="WaitingList.Status.Waiting" xml:space="preserve"><value>Waiting</value></data>
+  <data name="WaitingList.Status.Offered" xml:space="preserve"><value>Offered</value></data>
+  <data name="WaitingList.Status.Accepted" xml:space="preserve"><value>Accepted</value></data>
+  <data name="WaitingList.Status.Declined" xml:space="preserve"><value>Declined</value></data>
+  <data name="WaitingList.Status.Expired" xml:space="preserve"><value>Offer expired</value></data>
+  <data name="WaitingList.Status.Removed" xml:space="preserve"><value>Removed</value></data>
+  <data name="WaitingList.OfferUntil" xml:space="preserve"><value>Offer open until {0}</value></data>
+  <data name="Packages.Balance" xml:space="preserve"><value>{0}: {1} left</value></data>
+  <data name="Diary.Editor.AddService" xml:space="preserve"><value>Add another {0}</value></data>
+  <data name="Diary.Editor.RemoveService" xml:space="preserve"><value>Remove this {0}</value></data>
+  <data name="Diary.Editor.Package" xml:space="preserve"><value>Pay with a package</value></data>
+  <data name="Diary.Editor.NoPackage" xml:space="preserve"><value>Don’t use a package</value></data>
+  <data name="Diary.Editor.Repeat" xml:space="preserve"><value>Repeat</value></data>
+  <data name="Diary.Editor.RepeatFrequency" xml:space="preserve"><value>How often</value></data>
+  <data name="Diary.Editor.RepeatNever" xml:space="preserve"><value>Doesn’t repeat</value></data>
+  <data name="Diary.Editor.RepeatEvery" xml:space="preserve"><value>Every (interval)</value></data>
+  <data name="Diary.Editor.RepeatOn" xml:space="preserve"><value>On these days</value></data>
+  <data name="Diary.Editor.RepeatCount" xml:space="preserve"><value>Number of times</value></data>
+  <data name="Diary.Editor.RepeatUntil" xml:space="preserve"><value>Or until</value></data>
+  <data name="Diary.Editor.RepeatPeriod" xml:space="preserve"><value>Within term or season</value></data>
+  <data name="Diary.Editor.RepeatHelp" xml:space="preserve"><value>At most {0} times. Dates that can’t be booked are listed afterwards so you can skip them or pick another time.</value></data>
+  <data name="Diary.Editor.Scope" xml:space="preserve"><value>Apply to</value></data>
+  <data name="Diary.Editor.ScopeThis" xml:space="preserve"><value>Only this {0}</value></data>
+  <data name="Diary.Editor.ScopeFollowing" xml:space="preserve"><value>This and all following in the series</value></data>
+  <data name="Diary.Saved.Series" xml:space="preserve"><value>Booked {0} in the series.</value></data>
+  <data name="Diary.Saved.SeriesConflicts" xml:space="preserve"><value>{0} date(s) couldn’t be booked: open the entry to review them.</value></data>
+  <data name="Diary.Saved.SeriesUpdated" xml:space="preserve"><value>Series changed from this date: {0} booked.</value></data>
+  <data name="Diary.Saved.SeriesCancelled" xml:space="preserve"><value>This and the following dates are cancelled.</value></data>
+  <data name="Diary.Saved.AttendeeAdded" xml:space="preserve"><value>Added.</value></data>
+  <data name="Diary.Saved.AttendeeRemoved" xml:space="preserve"><value>Removed.</value></data>
+  <data name="Diary.Saved.Attendance" xml:space="preserve"><value>Attendance saved.</value></data>
+  <data name="Diary.Saved.PackageUsed" xml:space="preserve"><value>Paid with the package.</value></data>
+  <data name="Diary.Saved.WaitingAdded" xml:space="preserve"><value>Added to the waiting list.</value></data>
+  <data name="Diary.Saved.WaitingOffered" xml:space="preserve"><value>Place offered.</value></data>
+  <data name="Diary.Saved.WaitingAccepted" xml:space="preserve"><value>Offer accepted and booked.</value></data>
+  <data name="Diary.Saved.WaitingClosed" xml:space="preserve"><value>Waiting list updated.</value></data>
+  <data name="Diary.Saved.DateSkipped" xml:space="preserve"><value>Date skipped.</value></data>
+  <data name="Diary.Saved.DateBooked" xml:space="preserve"><value>Date booked.</value></data>
+  <data name="Error.Attendance.Disabled" xml:space="preserve"><value>Attendance isn’t recorded for this business.</value></data>
+  <data name="Error.Attendance.PlaceCancelled" xml:space="preserve"><value>That place has been cancelled.</value></data>
+  <data name="Error.Attendance.StatusInvalid" xml:space="preserve"><value>Choose an attendance option from the list.</value></data>
+  <data name="Error.Booking.AllocationInvalid" xml:space="preserve"><value>That time could not be allocated. Please try again.</value></data>
+  <data name="Error.Booking.AppointmentClosed" xml:space="preserve"><value>This entry is closed and can’t be changed.</value></data>
+  <data name="Error.Booking.HoldInvalid" xml:space="preserve"><value>The hold on this time has ended. Please choose the time again.</value></data>
+  <data name="Error.Booking.OutsideServiceArea" xml:space="preserve"><value>That address is outside the areas we cover.</value></data>
+  <data name="Error.Booking.StaffOutsideArea" xml:space="preserve"><value>{0}: doesn’t cover that address.</value></data>
+  <data name="Error.Combinations.MembersInvalid" xml:space="preserve"><value>A combination needs at least two of the same type, not shared.</value></data>
+  <data name="Error.Links.Disabled" xml:space="preserve"><value>Linked appointments aren’t used by this business.</value></data>
+  <data name="Error.Links.KindInvalid" xml:space="preserve"><value>That kind of link isn’t available.</value></data>
+  <data name="Error.Packages.AlreadyUsed" xml:space="preserve"><value>A package has already paid for this place.</value></data>
+  <data name="Error.Packages.Disabled" xml:space="preserve"><value>Session packages aren’t used by this business.</value></data>
+  <data name="Error.Packages.Expired" xml:space="preserve"><value>That package has expired.</value></data>
+  <data name="Error.Packages.Inactive" xml:space="preserve"><value>That package is no longer sold.</value></data>
+  <data name="Error.Packages.Invalid" xml:space="preserve"><value>Check the package name, number of sessions and validity.</value></data>
+  <data name="Error.Packages.NoSessionsLeft" xml:space="preserve"><value>That package has no sessions left.</value></data>
+  <data name="Error.Packages.NotForCustomer" xml:space="preserve"><value>That package belongs to someone else.</value></data>
+  <data name="Error.Packages.NotForService" xml:space="preserve"><value>That package can’t be used for this service.</value></data>
+  <data name="Error.Packages.NotFound" xml:space="preserve"><value>Package not found.</value></data>
+  <data name="Error.Packages.NotOnline" xml:space="preserve"><value>Packages can’t be used online here.</value></data>
+  <data name="Error.Recurrence.CountInvalid" xml:space="preserve"><value>Enter a number of times within the allowed limit.</value></data>
+  <data name="Error.Recurrence.DateInvalid" xml:space="preserve"><value>Choose a valid date.</value></data>
+  <data name="Error.Recurrence.DayOfMonthInvalid" xml:space="preserve"><value>Choose a day of the month between 1 and 31.</value></data>
+  <data name="Error.Recurrence.Disabled" xml:space="preserve"><value>Repeating appointments aren’t used by this business.</value></data>
+  <data name="Error.Recurrence.EndInvalid" xml:space="preserve"><value>The end date must be after the start.</value></data>
+  <data name="Error.Recurrence.ExceptionInvalid" xml:space="preserve"><value>That date isn’t part of the series.</value></data>
+  <data name="Error.Recurrence.FrequencyNotAllowed" xml:space="preserve"><value>That repeat option isn’t available.</value></data>
+  <data name="Error.Recurrence.IntervalInvalid" xml:space="preserve"><value>Enter an interval between 1 and 52.</value></data>
+  <data name="Error.Recurrence.NotInSeries" xml:space="preserve"><value>This entry isn’t part of a series.</value></data>
+  <data name="Error.Recurrence.OutsidePeriod" xml:space="preserve"><value>The start date is outside the chosen term or season.</value></data>
+  <data name="Error.Recurrence.StartNotInPattern" xml:space="preserve"><value>The first date must fall on one of the chosen days.</value></data>
+  <data name="Error.Recurrence.WeekdaysInvalid" xml:space="preserve"><value>Choose at least one day.</value></data>
+  <data name="Error.SchedulePeriods.DatesInvalid" xml:space="preserve"><value>The end date must be on or after the start date.</value></data>
+  <data name="Error.SchedulePeriods.Disabled" xml:space="preserve"><value>Terms and seasons aren’t used by this business.</value></data>
+  <data name="Error.ServiceAreas.PrefixInvalid" xml:space="preserve"><value>Enter postcode beginnings of letters and numbers only.</value></data>
+  <data name="Error.WaitingList.Disabled" xml:space="preserve"><value>Waiting lists aren’t used by this business.</value></data>
+  <data name="Error.WaitingList.NothingFree" xml:space="preserve"><value>There’s no free place to offer yet.</value></data>
+  <data name="Error.WaitingList.OfferExpired" xml:space="preserve"><value>That offer has expired.</value></data>
+  <data name="Error.WaitingList.PlacesAvailable" xml:space="preserve"><value>There are places free: book directly instead.</value></data>
+  <data name="Error.WaitingList.SessionClosed" xml:space="preserve"><value>That session is no longer open.</value></data>
+  <data name="Error.WaitingList.StatusInvalid" xml:space="preserve"><value>That waiting list entry can’t be changed now.</value></data>
+  <data name="Error.WaitingList.TargetInvalid" xml:space="preserve"><value>Choose a session, or a service with a preferred time.</value></data>
+  <data name="Js.Diary.Repeats" xml:space="preserve"><value>repeats</value></data>
+  <data name="Js.Diary.Extras.Series" xml:space="preserve"><value>Series</value></data>
+  <data name="Js.Diary.Extras.Conflicts" xml:space="preserve"><value>These dates couldn’t be booked:</value></data>
+  <data name="Js.Diary.Extras.BookAt" xml:space="preserve"><value>Book at this time</value></data>
+  <data name="Js.Diary.Extras.BookAtTime" xml:space="preserve"><value>Time for {0}</value></data>
+  <data name="Js.Diary.Extras.Skip" xml:space="preserve"><value>Skip</value></data>
+  <data name="Js.Diary.Extras.Attendees" xml:space="preserve"><value>Attendees</value></data>
+  <data name="Js.Diary.Extras.PlacesTaken" xml:space="preserve"><value>{0} of {1} places taken</value></data>
+  <data name="Js.Diary.Extras.Attendance" xml:space="preserve"><value>Attendance: {0}</value></data>
+  <data name="Js.Diary.Extras.NotRecorded" xml:space="preserve"><value>Not recorded</value></data>
+  <data name="Js.Diary.Extras.UsePackage" xml:space="preserve"><value>Pay with a package: {0}</value></data>
+  <data name="Js.Diary.Extras.UsePackagePrompt" xml:space="preserve"><value>Pay with a package…</value></data>
+  <data name="Js.Diary.Extras.Remove" xml:space="preserve"><value>Remove</value></data>
+  <data name="Js.Diary.Extras.RemoveName" xml:space="preserve"><value>Remove {0}</value></data>
+  <data name="Js.Diary.Extras.AddAttendee" xml:space="preserve"><value>Add someone</value></data>
+  <data name="Js.Diary.Extras.SearchCustomer" xml:space="preserve"><value>Search by name, email or phone</value></data>
+  <data name="Js.Diary.Extras.Add" xml:space="preserve"><value>Add</value></data>
+  <data name="Js.Diary.Extras.AddWaiting" xml:space="preserve"><value>Waiting list</value></data>
+  <data name="Js.Diary.Extras.Full" xml:space="preserve"><value>This session is full.</value></data>
+  <data name="Js.Diary.Extras.FullWaiting" xml:space="preserve"><value>This session is full: add people to the waiting list.</value></data>
+  <data name="Js.Diary.Extras.WaitingList" xml:space="preserve"><value>Waiting list</value></data>
+  <data name="Js.Diary.Extras.NoneWaiting" xml:space="preserve"><value>Nobody is waiting.</value></data>
+  <data name="Js.Diary.Extras.Offer" xml:space="preserve"><value>Offer a place</value></data>
+  <data name="Js.Diary.Extras.Accept" xml:space="preserve"><value>Accept</value></data>
+  <data name="Js.Diary.Extras.Decline" xml:space="preserve"><value>Decline</value></data>
+  <data name="Js.Diary.Extras.Links" xml:space="preserve"><value>Linked</value></data>
+  <data name="Js.Diary.Extras.LinkTo" xml:space="preserve"><value>{0}: {1} ({2})</value></data>
+  <data name="Js.Diary.Extras.LinkFrom" xml:space="preserve"><value>{0} of: {1} ({2})</value></data>
+  <data name="Js.Diary.Extras.BookLinked" xml:space="preserve"><value>Book: {0}</value></data>
+  <data name="Js.Diary.Extras.Linking" xml:space="preserve"><value>{0} for {1}</value></data>
+  <data name="Nav.Packages" xml:space="preserve"><value>Packages</value></data>
+  <data name="Nav.ServiceAreas" xml:space="preserve"><value>Service areas</value></data>
+  <data name="Nav.Combinations" xml:space="preserve"><value>Combinations</value></data>
+  <data name="Nav.SchedulePeriods" xml:space="preserve"><value>Terms and seasons</value></data>
+  <data name="Setup.Saved" xml:space="preserve"><value>Saved.</value></data>
+  <data name="Setup.New" xml:space="preserve"><value>Add new</value></data>
+  <data name="Setup.Add" xml:space="preserve"><value>Add</value></data>
+  <data name="Setup.Name" xml:space="preserve"><value>Name</value></data>
+  <data name="Setup.Active" xml:space="preserve"><value>Active</value></data>
+  <data name="Setup.NoneYet" xml:space="preserve"><value>Nothing here yet.</value></data>
+  <data name="Setup.Packages.Title" xml:space="preserve"><value>Session packages</value></data>
+  <data name="Setup.Packages.Intro" xml:space="preserve"><value>Sell a number of sessions together. Each booking paid with a package uses one session per place; cancelling gives it back.</value></data>
+  <data name="Setup.Packages.Sessions" xml:space="preserve"><value>Sessions</value></data>
+  <data name="Setup.Packages.Price" xml:space="preserve"><value>Price</value></data>
+  <data name="Setup.Packages.ValidDays" xml:space="preserve"><value>Valid for (days)</value></data>
+  <data name="Setup.Areas.Title" xml:space="preserve"><value>Service areas</value></data>
+  <data name="Setup.Areas.Intro" xml:space="preserve"><value>Areas you travel to, matched on the start of the postcode. Only the {0} you tick are offered for addresses in an area.</value></data>
+  <data name="Setup.Areas.Travel" xml:space="preserve"><value>Travel time (minutes)</value></data>
+  <data name="Setup.Areas.Prefixes" xml:space="preserve"><value>Postcode beginnings</value></data>
+  <data name="Setup.Areas.PrefixesHelp" xml:space="preserve"><value>Separate with commas, for example SW1, SW2 or 750.</value></data>
+  <data name="Setup.Periods.Title" xml:space="preserve"><value>Terms and seasons</value></data>
+  <data name="Setup.Periods.Intro" xml:space="preserve"><value>Named date ranges. A repeating booking can be limited to one, so it stops at the end of term.</value></data>
+  <data name="Setup.Periods.Kind" xml:space="preserve"><value>Kind</value></data>
+  <data name="Setup.Periods.Start" xml:space="preserve"><value>First day</value></data>
+  <data name="Setup.Periods.End" xml:space="preserve"><value>Last day</value></data>
+  <data name="SchedulePeriods.Kind.Term" xml:space="preserve"><value>Term</value></data>
+  <data name="SchedulePeriods.Kind.Season" xml:space="preserve"><value>Season</value></data>
+  <data name="SchedulePeriods.Kind.Course" xml:space="preserve"><value>Course</value></data>
+  <data name="Setup.Combinations.Title" xml:space="preserve"><value>Combinations</value></data>
+  <data name="Setup.Combinations.Intro" xml:space="preserve"><value>{0} of the same type that can be booked together when one alone is too small, such as two tables pushed together.</value></data>
+  <data name="Setup.Combinations.Order" xml:space="preserve"><value>Order</value></data>
+  <data name="Packages.Title" xml:space="preserve"><value>Packages</value></data>
+  <data name="Packages.NoneOwned" xml:space="preserve"><value>No packages yet.</value></data>
+  <data name="Packages.Used" xml:space="preserve"><value>{0} of {1} used</value></data>
+  <data name="Packages.Expires" xml:space="preserve"><value>expires {0}</value></data>
+  <data name="Packages.Sell" xml:space="preserve"><value>Sell a package</value></data>
+  <data name="Packages.SellButton" xml:space="preserve"><value>Record sale</value></data>
+  <data name="Packages.SellHelp" xml:space="preserve"><value>Take payment in person. Online payment arrives with card payments.</value></data>
+  <data name="Packages.Sold" xml:space="preserve"><value>Package added.</value></data>
 </root>

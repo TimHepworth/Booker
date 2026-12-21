@@ -28,7 +28,7 @@ BEGIN
        AND (a.HoldExpiresUtc IS NULL OR a.HoldExpiresUtc > @Now);
 
     SELECT a.AppointmentId, a.BookingReference, a.LocationId, a.StartUtc, a.EndUtc, a.StatusCode, a.SubStatusCode, a.Capacity,
-           a.PriceAmount, a.CurrencyCode, a.Title, a.RowVersion,
+           a.PriceAmount, a.CurrencyCode, a.Title, a.RowVersion, a.RecurrenceRuleId,
            c.DisplayName AS CustomerName,
            ISNULL(p.Places, 0) AS PlacesTaken,
            s.ServiceId, s.ServiceName, ISNULL(sv.ColourKey, 'blue') AS ColourKey, ISNULL(n.ServiceCount, 0) AS ServiceCount
