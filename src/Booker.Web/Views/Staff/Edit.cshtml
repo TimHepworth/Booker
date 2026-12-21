@@ -1,0 +1,185 @@
+@using Booker.Domain.Management
+@model StaffPageModel
+@{
+    Layout = "_AppLayout";
+    var singular = await Config.TermAsync("Term.Staff");
+    var servicesTerm = await Config.TermAsync("Term.Service", plural: true);
+    var locationsTerm = await Config.TermAsync("Term.Location", plural: true);
+    var isNew = Model.Form.StaffId is null;
+    ViewData["Title"] = isNew ? L["Common.AddNew", singular].Value : Model.Form.DisplayName;
+    var action = isNew ? "/app/staff/new" : $"/app/staff/{Model.Form.StaffId}";
+}
+<div class="kb-page-header">
+    <div class="min-w-0">
+        <a class="small" href="/app/staff">@L["Common.BackTo", await Config.TermAsync("Term.Staff", plural: true)]</a>
+        <h1 class="h4 mb-0 text-truncate">@ViewData["Title"]</h1>
+    </div>
+</div>
+<form method="post" asp-antiforgery="true" action="@action" novalidate data-kb-staff-form>
+    <input type="hidden" name="Form.RowVersion" value="@Model.Form.RowVersion" />
+    <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+    <div class="row g-3">
+        <div class="col-xl-6">
+            <div class="card kb-card h-100">
+                <div class="card-body">
+                    <h2 class="h6 mb-3">@L["Staff.Details"]</h2>
+                    <div class="mb-3">
+                        <label asp-for="Form.DisplayName" class="form-label"></label>
+                        <input asp-for="Form.DisplayName" class="form-control" />
+                    </div>
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-7">
+                            <label asp-for="Form.Email" class="form-label"></label>
+                            <input asp-for="Form.Email" class="form-control" type="email" />
+                        </div>
+                        <div class="col-md-5">
+                            <label asp-for="Form.Phone" class="form-label"></label>
+                            <input asp-for="Form.Phone" class="form-control" type="tel" />
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="Form.UserId" class="form-label"></label>
+                        <select asp-for="Form.UserId" class="form-select" asp-items="@(new SelectList(Model.Users, "UserId", "DisplayName"))">
+                            <option value="">@L["Staff.NoLogin"]</option>
+                        </select>
+                        <div class="form-text">@L["Staff.LinkedUser.Help"]</div>
+                    </div>
+                    <partial name="_ColourPicker" model="@(("Form.ColourKey", Model.Form.ColourKey))" />
+                    <partial name="_CustomFields" model="@(new CustomFieldsModel { Definitions = Model.FieldDefinitions, Values = Model.Form.Fields })" />
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label asp-for="Form.SortOrder" class="form-label"></label>
+                            <input asp-for="Form.SortOrder" class="form-control" type="number" min="0" max="999" />
+                        </div>
+                        <div class="col-md-8 d-flex flex-column justify-content-end">
+                            <div class="form-check">
+                                <input asp-for="Form.IsBookable" class="form-check-input" />
+                                <label asp-for="Form.IsBookable" class="form-check-label"></label>
+                            </div>
+                            <div class="form-check">
+                                <input asp-for="Form.IsActive" class="form-check-input" />
+                                <label asp-for="Form.IsActive" class="form-check-label"></label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-6">
+            <div class="card kb-card mb-3">
+                <div class="card-body">
+                    <h2 class="h6 mb-1">@L["Staff.WorkingHours"]</h2>
+                    <p class="form-text mt-0">@L["Staff.WorkingHours.Help"]</p>
+                    <partial name="_WeekEditor" model="@(new WeekEditorModel("Hours", Model.Hours, AllowBreaks: true))" />
+                </div>
+            </div>
+            <div class="card kb-card">
+                <div class="card-body">
+                    <div class="row g-3">
+                        <fieldset class="col-md-6" data-kb-staff-services>
+                            <legend class="form-label fs-6">@servicesTerm</legend>
+                            @if (Model.Services.Count == 0)
+                            {
+                                <p class="small text-body-secondary">@L["Common.NoneYet", servicesTerm]</p>
+                            }
+                            @foreach (var service in Model.Services)
+                            {
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="svc_@service.ServiceId" name="serviceIds" value="@service.ServiceId" checked="@Model.ServiceIds.Contains(service.ServiceId)" />
+                                    <label class="form-check-label" for="svc_@service.ServiceId">@service.Name</label>
+                                </div>
+                            }
+                        </fieldset>
+                        <fieldset class="col-md-6" data-kb-staff-locations>
+                            <legend class="form-label fs-6">@locationsTerm</legend>
+                            @if (Model.Locations.Count == 0)
+                            {
+                                <p class="small text-body-secondary">@L["Common.NoneYet", locationsTerm]</p>
+                            }
+                            @foreach (var location in Model.Locations)
+                            {
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="loc_@location.LocationId" name="locationIds" value="@location.LocationId" checked="@Model.LocationIds.Contains(location.LocationId)" />
+                                    <label class="form-check-label" for="loc_@location.LocationId">@location.Name</label>
+                                </div>
+                            }
+                        </fieldset>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="kb-form-actions">
+        <button type="submit" class="btn btn-primary">@L["Common.Save"]</button>
+    </div>
+</form>
+@if (!isNew)
+{
+    <div class="card kb-card mt-3" id="time-off" data-kb-time-off>
+        <div class="card-body">
+            <h2 class="h6 mb-1">@L["TimeOff.Title"]</h2>
+            <p class="form-text mt-0">@L["TimeOff.Help", Model.TimeZoneId]</p>
+            @if (Model.TimeOff.Count == 0)
+            {
+                <p class="small text-body-secondary">@L["TimeOff.None"]</p>
+            }
+            else
+            {
+                <ul class="list-group mb-3">
+                    @foreach (var item in Model.TimeOff)
+                    {
+                        var start = ManagementRules.ToLocal(item.StartUtc, Model.TimeZoneId);
+                        var end = ManagementRules.ToLocal(item.EndUtc, Model.TimeZoneId);
+                        <li class="list-group-item d-flex justify-content-between align-items-center gap-2" data-kb-time-off-item>
+                            <span class="min-w-0">
+                                <span class="d-block">@L["TimeOff.Kind." + item.Kind] · @L["Closures.Range", start.ToString("g"), end.ToString("g")]</span>
+                                @if (!string.IsNullOrEmpty(item.Note))
+                                {
+                                    <span class="small text-body-secondary d-block text-truncate">@item.Note</span>
+                                }
+                            </span>
+                            <form method="post" asp-antiforgery="true" action="/app/staff/@Model.Form.StaffId/time-off/@item.StaffTimeOffId/remove">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">@L["Common.Remove"]</button>
+                            </form>
+                        </li>
+                    }
+                </ul>
+            }
+            <form method="post" asp-antiforgery="true" action="/app/staff/@Model.Form.StaffId/time-off" class="row g-2 align-items-end">
+                <div class="col-6 col-md-3">
+                    <label class="form-label small" for="to_kind">@L["Field.TimeOffKind"]</label>
+                    <select class="form-select form-select-sm" id="to_kind" name="NewTimeOff.Kind">
+                        @foreach (var kind in Enum.GetValues<TimeOffKind>())
+                        {
+                            <option value="@kind">@L["TimeOff.Kind." + kind]</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-6 col-md-3">
+                    <label class="form-label small" for="to_start">@L["Field.StartDate"]</label>
+                    <input class="form-control form-control-sm" type="date" id="to_start" name="NewTimeOff.StartDate" required />
+                </div>
+                <div class="col-6 col-md-3">
+                    <label class="form-label small" for="to_end">@L["Field.EndDate"]</label>
+                    <input class="form-control form-control-sm" type="date" id="to_end" name="NewTimeOff.EndDate" required />
+                </div>
+                <div class="col-6 col-md-3">
+                    <label class="form-label small" for="to_note">@L["Field.Note"]</label>
+                    <input class="form-control form-control-sm" id="to_note" name="NewTimeOff.Note" maxlength="200" />
+                </div>
+                <div class="col-6 col-md-3">
+                    <label class="form-label small" for="to_start_time">@L["Field.StartTime"]</label>
+                    <input class="form-control form-control-sm" type="time" step="300" id="to_start_time" name="NewTimeOff.StartTime" />
+                </div>
+                <div class="col-6 col-md-3">
+                    <label class="form-label small" for="to_end_time">@L["Field.EndTime"]</label>
+                    <input class="form-control form-control-sm" type="time" step="300" id="to_end_time" name="NewTimeOff.EndTime" />
+                </div>
+                <div class="col-12 col-md-6">
+                    <span class="form-text d-block">@L["TimeOff.TimesHelp"]</span>
+                    <button type="submit" class="btn btn-sm btn-outline-primary">@L["TimeOff.Add"]</button>
+                </div>
+            </form>
+        </div>
+    </div>
+}

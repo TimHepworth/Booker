@@ -1,6 +1,7 @@
 using Booker.Application.Abstractions;
 using Booker.Application.Auditing;
 using Booker.Application.Configuration;
+using Booker.Application.Management;
 using Booker.Application.Preferences;
 using Booker.Application.Templates;
 using Booker.Application.Tenancy;
@@ -47,6 +48,14 @@ public static class DependencyInjection
         services.AddScoped<IReferenceDataRepository, ReferenceDataRepository>();
         services.AddScoped<ITenantConfigurationRepository, TenantConfigurationRepository>();
         services.AddScoped<ICustomFieldRepository, CustomFieldRepository>();
+
+        // Business management (Phase 3).
+        services.AddScoped<ILocationRepository, LocationRepository>();
+        services.AddScoped<IStaffRepository, StaffRepository>();
+        services.AddScoped<IResourceRepository, ResourceRepository>();
+        services.AddScoped<IServiceRepository, ServiceRepository>();
+        services.AddScoped<ICustomerRepository, CustomerRepository>();
+        services.AddScoped<IOnboardingRepository, OnboardingRepository>();
 
         services.AddScoped<IUserStore<BookerUser>, BookerUserStore>();
         services.AddScoped<IRoleStore<BookerRole>, BookerRoleStore>();

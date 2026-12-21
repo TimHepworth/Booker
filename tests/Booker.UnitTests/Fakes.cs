@@ -38,6 +38,10 @@ internal sealed class FakeMembershipRepository : ITenantMembershipRepository
         Task.FromResult<IReadOnlyList<BusinessSummary>>(Memberships.Where(m => m.UserId == userId)
             .Select(m => new BusinessSummary(m.TenantId, Guid.Empty, m.TenantDisplayName, m.Slug, m.RoleCode)).ToList());
 
+    public Task<IReadOnlyList<(long UserId, string DisplayName)>> ListMembersAsync(int tenantId, CancellationToken cancellationToken = default) =>
+        Task.FromResult<IReadOnlyList<(long UserId, string DisplayName)>>(Memberships.Where(m => m.TenantId == tenantId)
+            .Select(m => (m.UserId, "User " + m.UserId)).ToList());
+
     public static TenantMembership Member(int tenantId, long userId, params string[] permissions) =>
         new(tenantId, tenantId * 100 + userId, userId, TenantRoles.BusinessOwner, "Business " + tenantId, "business-" + tenantId,
             "Europe/London", "en-GB", "GBP", permissions.ToHashSet());

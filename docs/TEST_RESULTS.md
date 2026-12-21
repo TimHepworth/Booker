@@ -73,3 +73,36 @@ Migration runner checked by hand against a scratch database: first run applied e
 published both templates; the second run applied only `security/Grants.sql` and reported both
 templates unchanged; a direct `UPDATE` of a published template version as `sa` failed with error 50410.
 
+## Phase 3: Core business management
+
+| | |
+|---|---|
+| Execution date | 21 Dec 2026 |
+| Environment | Cloud workspace, Ubuntu 24.04; .NET SDK 10.0.116; SQL Server 2022 (16.0.4335.5) in Docker; Chromium (Playwright build 1243, pre-installed) |
+| Build command | `dotnet build Booker.sln` |
+| Build result | Succeeded, 0 warnings, 0 errors |
+| Test command | `dotnet test --solution Booker.sln --no-build`, with `BOOKER_TEST_SQL_ADMIN` and `BOOKER_E2E_CHROMIUM` set |
+| Result | **326 passed, 0 failed, 0 skipped** |
+
+| Project | Tests | Result |
+|---|---|---|
+| Booker.UnitTests | 184 | Passed |
+| Booker.ArchitectureTests | 40 | Passed |
+| Booker.IntegrationTests | 92 | Passed |
+| Booker.EndToEndTests | 10 | Passed |
+
+New in Phase 3: `ManagementRulesTests` (14 unit), `BusinessManagementTests` (14 integration: CRUD and
+cross-business attacks per aggregate, onboarding step, salon vs driving instructor features),
+`ManagementWebTests` (11 integration: pages render, resources page 404 without the capability, another
+business's records give 404 and posts change nothing), `Phase3JourneyTests` (3 end to end: salon
+onboarding and clients, driving instructor resuming onboarding and adding students with a level field,
+French at 375 px with no horizontal overflow).
+
+SQL Server 2019 check (for the `0003` fix, PR #4): all migrations applied on SQL Server 2019 CU32 in
+Docker and on a 2022 database at compatibility level 130; the 81 integration tests that existed at the
+time passed against 2019.
+
+Failures found during development and fixed before the runs above: dictionary form parameters bound the
+antiforgery token; custom field inputs had the wrong name prefix; an unhandled not-found error gave a 500
+instead of a 404; integer ids were read as 64-bit.
+

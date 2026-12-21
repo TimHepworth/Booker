@@ -1,0 +1,50 @@
+@model WeekEditorModel
+@{
+    string T(TimeOnly? t) => t?.ToString("HH:mm", System.Globalization.CultureInfo.InvariantCulture) ?? string.Empty;
+    var days = Model.Week.Days.Count == 7 ? Model.Week.Days : Enumerable.Range(1, 7).Select(d => new DayHoursInput { DayOfWeek = d }).ToList();
+}
+<div class="kb-week" data-kb-week="@Model.Prefix">
+    <div class="kb-week-head d-none d-md-grid small text-body-secondary">
+        <span>@L["Hours.Day"]</span>
+        <span>@L["Hours.Opens"]</span>
+        <span>@L["Hours.Closes"]</span>
+        @if (Model.AllowBreaks)
+        {
+            <span>@L["Hours.BreakStart"]</span>
+            <span>@L["Hours.BreakEnd"]</span>
+        }
+    </div>
+    @for (var i = 0; i < days.Count; i++)
+    {
+        var day = days[i];
+        var name = $"{Model.Prefix}.Days[{i}]";
+        var id = $"{Model.Prefix.Replace('.', '_')}_{i}";
+        <div class="kb-week-row @(Model.AllowBreaks ? "kb-week-row-breaks" : string.Empty)" data-kb-day="@day.DayOfWeek">
+            <input type="hidden" name="@(name).DayOfWeek" value="@day.DayOfWeek" />
+            <div class="form-check mb-0">
+                <input class="form-check-input" type="checkbox" id="@(id)_open" name="@(name).IsOpen" value="true" checked="@day.IsOpen" />
+                <input type="hidden" name="@(name).IsOpen" value="false" />
+                <label class="form-check-label fw-medium" for="@(id)_open">@WeekInput.DayName(day.DayOfWeek)</label>
+            </div>
+            <div>
+                <label class="visually-hidden" for="@(id)_start">@L["Hours.Opens"]</label>
+                <input class="form-control form-control-sm" type="time" step="300" id="@(id)_start" name="@(name).Start" value="@T(day.Start)" />
+            </div>
+            <div>
+                <label class="visually-hidden" for="@(id)_end">@L["Hours.Closes"]</label>
+                <input class="form-control form-control-sm" type="time" step="300" id="@(id)_end" name="@(name).End" value="@T(day.End)" />
+            </div>
+            @if (Model.AllowBreaks)
+            {
+                <div>
+                    <label class="visually-hidden" for="@(id)_bs">@L["Hours.BreakStart"]</label>
+                    <input class="form-control form-control-sm" type="time" step="300" id="@(id)_bs" name="@(name).BreakStart" value="@T(day.BreakStart)" />
+                </div>
+                <div>
+                    <label class="visually-hidden" for="@(id)_be">@L["Hours.BreakEnd"]</label>
+                    <input class="form-control form-control-sm" type="time" step="300" id="@(id)_be" name="@(name).BreakEnd" value="@T(day.BreakEnd)" />
+                </div>
+            }
+        </div>
+    }
+</div>

@@ -1,0 +1,54 @@
+@using Booker.Domain.Configuration
+@model CustomFieldsModel
+@if (Model.Definitions.Count > 0)
+{
+    <div class="row g-3 mb-3" data-kb-custom-fields>
+        @foreach (var field in Model.Definitions)
+        {
+            var name = Model.NamePrefix + "[" + field.FieldKey + "]";
+            var id = Model.IdPrefix + field.FieldKey;
+            var value = Model.Values.GetValueOrDefault(field.FieldKey);
+            var label = field.Label(Model.Culture, Model.FallbackCulture);
+            <div class="@(field.DataType == FieldDataType.MultilineText ? "col-12" : "col-md-6")" data-kb-field="@field.FieldKey">
+                @switch (field.DataType)
+                {
+                    case FieldDataType.Boolean:
+                        <div class="form-check mt-md-4">
+                            <input class="form-check-input" type="checkbox" id="@id" name="@name" value="true" checked="@(value == "true")" />
+                            <input type="hidden" name="@name" value="false" />
+                            <label class="form-check-label" for="@id">@label</label>
+                        </div>
+                        break;
+                    case FieldDataType.MultilineText:
+                        <label class="form-label" for="@id">@label</label>
+                        <textarea class="form-control" id="@id" name="@name" rows="3" maxlength="@(field.MaxLength ?? 4000)" required="@field.IsRequired">@value</textarea>
+                        break;
+                    case FieldDataType.Choice:
+                        <label class="form-label" for="@id">@label</label>
+                        <select class="form-select" id="@id" name="@name" required="@field.IsRequired">
+                            <option value="">@L["Common.NoneSelected"]</option>
+                            @foreach (var option in field.Options.Where(o => o.IsActive).OrderBy(o => o.SortOrder))
+                            {
+                                var optionLabel = option.Labels.GetValueOrDefault(Model.Culture) ?? option.Labels.GetValueOrDefault(Model.FallbackCulture) ?? option.OptionKey;
+                                <option value="@option.OptionKey" selected="@(value == option.OptionKey)">@optionLabel</option>
+                            }
+                        </select>
+                        break;
+                    case FieldDataType.Number:
+                        <label class="form-label" for="@id">@label</label>
+                        <input class="form-control" type="number" step="any" id="@id" name="@name" value="@value" min="@field.MinValue" max="@field.MaxValue" required="@field.IsRequired" />
+                        break;
+                    case FieldDataType.Date:
+                        <label class="form-label" for="@id">@label</label>
+                        <input class="form-control" type="date" id="@id" name="@name" value="@value" required="@field.IsRequired" />
+                        break;
+                    default:
+                        <label class="form-label" for="@id">@label</label>
+                        <input class="form-control" id="@id" name="@name" value="@value" maxlength="@(field.MaxLength ?? 4000)" required="@field.IsRequired" />
+                        break;
+                }
+                @Html.ValidationMessage(name, new { @class = "invalid-feedback d-block" })
+            </div>
+        }
+    </div>
+}

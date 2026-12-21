@@ -304,6 +304,32 @@ not an arbitrary property bag (spec §13).
 | `KB_ServicePackages` | TenantId, ServicePackageId, Name, ServiceId, SessionCount, PriceAmount, CurrencyCode, ValidityDays NULL, IsActive | Session packages (Phase 6) |
 | `KB_CustomerPackages` | TenantId, CustomerPackageId, CustomerId, ServicePackageId, SessionsTotal, SessionsUsed, PurchasedUtc, ExpiresUtc, AppointmentPaymentId NULL | Balance; usage recorded per attendee |
 
+#### 4.3–4.7 as built in Phase 3 (migration `0004_Business_Management.sql`)
+
+The tables above are the design. Phase 3 built 20 of them, with these differences:
+
+* **Built:** `KB_Addresses`, `KB_Locations`, `KB_LocationWorkingHours`, `KB_LocationClosures`,
+  `KB_Staff`, `KB_StaffAvailability`, `KB_StaffTimeOff`, `KB_StaffLocations`, `KB_StaffServices`,
+  `KB_ResourceTypes`, `KB_Resources`, `KB_ResourceAvailability`, `KB_ResourceClosures`,
+  `KB_ServiceCategories`, `KB_Services`, `KB_ServiceRequirements`, `KB_Customers`,
+  `KB_CustomerContacts`, `KB_CustomerNotes`, `KB_ServiceRecipients`.
+* **Deferred:** `KB_ServiceAreas`, `KB_StaffServiceAreas` (mobile services), `KB_ServiceResources`
+  (per-resource prices), `KB_ServicePackages`, `KB_CustomerPackages` (Phase 6), and the
+  `EffectiveFrom`/`EffectiveTo` columns on weekly hours (one current week per staff member,
+  resource and location for now).
+* **Location closures** are whole local dates (`StartDate`, `EndDate`), because a closed day is a
+  calendar day where the location is. Staff time off and resource closures are stored in UTC and
+  entered in the location's local time (ADR-036).
+* **Customer preferences** are columns on `KB_Customers` (`SmsReminders`, `EmailReminders`,
+  `PreferencesUpdatedUtc`) rather than a separate table (ADR-035). Archiving sets `ArchivedUtc`.
+* **Resource types** carry `Name`, `IsPooled` and `DefaultCapacity`; applying an industry copies the
+  template's resource types (`KB_SP_Tenant_ApplyTemplate`).
+* **Services** keep `SourceServiceKey` when created from a template default, and requirements are
+  numbered by `Ordinal`. `KB_StaffServices` has no override columns yet.
+* **Customer history** reads `KB_AuditLogs`; index `IX_KB_AuditLogs_Tenant_Entity` was added (ADR-037).
+* Table types `KB_TT_WeeklyInterval` and `KB_TT_ServiceRequirement` replace a whole week or a whole
+  requirement list in one call.
+
 ### 4.8 Appointments
 
 | Table | Key columns | Notes |

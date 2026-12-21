@@ -1,0 +1,259 @@
+@inject Booker.Application.Abstractions.ITenantContext Tenant
+@using Booker.Domain.Management
+@model CustomerPageModel
+@{
+    Layout = "_AppLayout";
+    var singular = await Config.TermAsync("Term.Customer");
+    var isNew = Model.Form.CustomerId is null;
+    ViewData["Title"] = isNew ? L["Common.AddNew", singular].Value : Model.Form.DisplayName;
+    var action = isNew ? "/app/customers/new" : $"/app/customers/{Model.Form.CustomerId}";
+    var features = Model.Features!;
+    var readOnly = !Model.CanManage;
+    var timeZone = Tenant.Membership.TimeZoneId;
+    string When(DateTime utc) => ManagementRules.ToLocal(utc, timeZone).ToString("g");
+}
+<div class="kb-page-header">
+    <div class="min-w-0">
+        <a class="small" href="/app/customers">@L["Common.BackTo", await Config.TermAsync("Term.Customer", plural: true)]</a>
+        <h1 class="h4 mb-0 text-truncate">@ViewData["Title"]
+            @if (Model.Details?.Customer.IsArchived == true)
+            {
+                <span class="badge text-bg-secondary align-middle">@L["Customers.ArchivedBadge"]</span>
+            }
+        </h1>
+    </div>
+    @if (!isNew && Model.CanManage)
+    {
+        <form method="post" asp-antiforgery="true" action="/app/customers/@Model.Form.CustomerId/archive">
+            <input type="hidden" name="archived" value="@(Model.Details!.Customer.IsArchived ? "false" : "true")" />
+            <button type="submit" class="btn btn-outline-secondary btn-sm">@L[Model.Details.Customer.IsArchived ? "Customers.Restore" : "Customers.Archive"]</button>
+        </form>
+    }
+</div>
+<div class="row g-3">
+    <div class="col-xl-7">
+        <form method="post" asp-antiforgery="true" action="@action" novalidate data-kb-customer-form>
+            <input type="hidden" name="Form.RowVersion" value="@Model.Form.RowVersion" />
+            <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+            <div class="card kb-card">
+                <div class="card-body">
+                    <fieldset disabled="@readOnly">
+                        <div class="mb-3">
+                            <label asp-for="Form.DisplayName" class="form-label"></label>
+                            <input asp-for="Form.DisplayName" class="form-control" />
+                        </div>
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label asp-for="Form.GivenName" class="form-label"></label>
+                                <input asp-for="Form.GivenName" class="form-control" autocomplete="off" />
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="Form.FamilyName" class="form-label"></label>
+                                <input asp-for="Form.FamilyName" class="form-control" autocomplete="off" />
+                            </div>
+                        </div>
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-7">
+                                <label asp-for="Form.Email" class="form-label"></label>
+                                <input asp-for="Form.Email" class="form-control" type="email" autocomplete="off" />
+                            </div>
+                            <div class="col-md-5">
+                                <label asp-for="Form.Phone" class="form-label"></label>
+                                <input asp-for="Form.Phone" class="form-control" type="tel" autocomplete="off" />
+                            </div>
+                        </div>
+                        @if (features.UsesCustomerPremises)
+                        {
+                            <partial name="_Address" model="@(("Form.Address", Model.Form.Address))" />
+                        }
+                        <partial name="_CustomFields" model="@(new CustomFieldsModel { Definitions = Model.FieldDefinitions, Values = Model.Form.Fields })" />
+                        <fieldset class="mb-3" data-kb-preferences>
+                            <legend class="form-label fs-6">@L["Customers.Preferences"]</legend>
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label asp-for="Form.PreferredCulture" class="form-label small"></label>
+                                    <select asp-for="Form.PreferredCulture" class="form-select">
+                                        <option value="">@L["Customers.BusinessLanguage"]</option>
+                                        @foreach (var culture in Model.Cultures)
+                                        {
+                                            <option value="@culture">@LanguageNames.NativeName(culture)</option>
+                                        }
+                                    </select>
+                                </div>
+                                <div class="col-md-6 d-flex flex-column justify-content-end">
+                                    <div class="form-check">
+                                        <input asp-for="Form.SmsReminders" class="form-check-input" />
+                                        <label asp-for="Form.SmsReminders" class="form-check-label"></label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input asp-for="Form.EmailReminders" class="form-check-input" />
+                                        <label asp-for="Form.EmailReminders" class="form-check-label"></label>
+                                    </div>
+                                </div>
+                            </div>
+                        </fieldset>
+                    </fieldset>
+                    @if (Model.CanManage)
+                    {
+                        <button type="submit" class="btn btn-primary">@L["Common.Save"]</button>
+                    }
+                </div>
+            </div>
+        </form>
+    </div>
+    @if (Model.Details is { } details)
+    {
+        <div class="col-xl-5 d-flex flex-column gap-3">
+            <div class="card kb-card" id="contacts" data-kb-contacts>
+                <div class="card-body">
+                    <h2 class="h6">@L["Contacts.Title"]</h2>
+                    @if (details.Contacts.Count == 0)
+                    {
+                        <p class="small text-body-secondary">@L["Contacts.None"]</p>
+                    }
+                    <ul class="list-unstyled mb-2">
+                        @foreach (var contact in details.Contacts)
+                        {
+                            <li class="d-flex justify-content-between align-items-center gap-2 mb-1" data-kb-contact>
+                                <span class="min-w-0 text-truncate"><span class="text-body-secondary small">@L["Contacts.Kind." + contact.Kind]@(contact.Label is null ? string.Empty : " (" + contact.Label + ")")</span> @contact.Value</span>
+                                @if (Model.CanManage)
+                                {
+                                    <form method="post" asp-antiforgery="true" action="/app/customers/@details.Customer.CustomerId/contacts/@contact.CustomerContactId/remove">
+                                        <button type="submit" class="btn btn-sm btn-link text-danger p-0" aria-label="@L["Common.Remove"]"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+                                    </form>
+                                }
+                            </li>
+                        }
+                    </ul>
+                    @if (Model.CanManage)
+                    {
+                        <form method="post" asp-antiforgery="true" action="/app/customers/@details.Customer.CustomerId/contacts" class="row g-2">
+                            <div class="col-4">
+                                <label class="visually-hidden" for="contact_kind">@L["Contacts.KindLabel"]</label>
+                                <select class="form-select form-select-sm" id="contact_kind" name="kind">
+                                    @foreach (var kind in Enum.GetValues<ContactKind>())
+                                    {
+                                        <option value="@kind">@L["Contacts.Kind." + kind]</option>
+                                    }
+                                </select>
+                            </div>
+                            <div class="col-8">
+                                <label class="visually-hidden" for="contact_value">@L["Contacts.Value"]</label>
+                                <input class="form-control form-control-sm" id="contact_value" name="value" maxlength="256" placeholder="@L["Contacts.Value"]" required />
+                            </div>
+                            <div class="col-8">
+                                <label class="visually-hidden" for="contact_label">@L["Contacts.Label"]</label>
+                                <input class="form-control form-control-sm" id="contact_label" name="label" maxlength="100" placeholder="@L["Contacts.Label"]" />
+                            </div>
+                            <div class="col-4">
+                                <button type="submit" class="btn btn-sm btn-outline-primary w-100">@L["Common.Add"]</button>
+                            </div>
+                        </form>
+                    }
+                </div>
+            </div>
+            @if (features.UsesServiceRecipients)
+            {
+                var recipientPlural = await Config.TermAsync("Term.Recipient", plural: true);
+                <div class="card kb-card" id="recipients" data-kb-recipients>
+                    <div class="card-body">
+                        <h2 class="h6">@recipientPlural</h2>
+                        @if (details.Recipients.Count == 0)
+                        {
+                            <p class="small text-body-secondary">@L["Common.NoneYet", recipientPlural]</p>
+                        }
+                        @foreach (var recipient in details.Recipients)
+                        {
+                            <form method="post" asp-antiforgery="true" action="/app/customers/@details.Customer.CustomerId/recipients/@recipient.ServiceRecipientId" class="kb-recipient mb-3" data-kb-recipient="@recipient.DisplayName">
+                                <input type="hidden" name="rowVersion" value="@Convert.ToBase64String(recipient.RowVersion)" />
+                                <fieldset disabled="@readOnly">
+                                    <div class="d-flex gap-2 align-items-center mb-2">
+                                        <label class="visually-hidden" for="rcp_@recipient.ServiceRecipientId">@L["Field.Name"]</label>
+                                        <input class="form-control form-control-sm" id="rcp_@recipient.ServiceRecipientId" name="displayName" value="@recipient.DisplayName" maxlength="200" />
+                                        <div class="form-check text-nowrap">
+                                            <input class="form-check-input" type="checkbox" id="rcp_arch_@recipient.ServiceRecipientId" name="archived" value="true" checked="@recipient.IsArchived" />
+                                            <label class="form-check-label small" for="rcp_arch_@recipient.ServiceRecipientId">@L["Customers.ArchivedBadge"]</label>
+                                        </div>
+                                    </div>
+                                    <partial name="_CustomFields" model="@(new CustomFieldsModel { Definitions = Model.RecipientFieldDefinitions, Values = Model.RecipientValues.GetValueOrDefault(recipient.ServiceRecipientId) ?? new(), IdPrefix = $"rcp{recipient.ServiceRecipientId}_", NamePrefix = "Fields" })" />
+                                </fieldset>
+                                @if (Model.CanManage)
+                                {
+                                    <button type="submit" class="btn btn-sm btn-outline-secondary">@L["Common.SaveShort"]</button>
+                                }
+                            </form>
+                        }
+                        @if (Model.CanManage)
+                        {
+                            <form method="post" asp-antiforgery="true" action="/app/customers/@details.Customer.CustomerId/recipients" class="kb-recipient-new mt-2" data-kb-recipient-new>
+                                <label class="form-label small" for="new_recipient">@L["Common.AddNew", await Config.TermAsync("Term.Recipient")]</label>
+                                <input class="form-control form-control-sm mb-2" id="new_recipient" name="displayName" maxlength="200" required />
+                                <partial name="_CustomFields" model="@(new CustomFieldsModel { Definitions = Model.RecipientFieldDefinitions, IdPrefix = "rcpnew_", NamePrefix = "Fields" })" />
+                                <button type="submit" class="btn btn-sm btn-outline-primary">@L["Common.Add"]</button>
+                            </form>
+                        }
+                    </div>
+                </div>
+            }
+            <div class="card kb-card" id="notes" data-kb-notes>
+                <div class="card-body">
+                    <h2 class="h6">@L["Notes.Title"]</h2>
+                    @if (Model.CanManage)
+                    {
+                        <form method="post" asp-antiforgery="true" action="/app/customers/@details.Customer.CustomerId/notes" class="mb-3">
+                            <label class="visually-hidden" for="note_body">@L["Notes.New"]</label>
+                            <textarea class="form-control form-control-sm mb-2" id="note_body" name="body" rows="2" maxlength="4000" placeholder="@L["Notes.New"]" required></textarea>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="note_confidential" name="confidential" value="true" />
+                                    <label class="form-check-label small" for="note_confidential">@L["Notes.Confidential"]</label>
+                                </div>
+                                <button type="submit" class="btn btn-sm btn-outline-primary">@L["Notes.Add"]</button>
+                            </div>
+                        </form>
+                    }
+                    @if (details.Notes.Count == 0)
+                    {
+                        <p class="small text-body-secondary">@L["Notes.None"]</p>
+                    }
+                    @foreach (var note in details.Notes)
+                    {
+                        <div class="kb-note mb-2" data-kb-note>
+                            <div class="d-flex justify-content-between gap-2 small text-body-secondary">
+                                <span>@note.CreatedByName · @When(note.CreatedUtc)
+                                    @if (note.IsConfidential)
+                                    {
+                                        <span class="badge text-bg-warning">@L["Notes.ConfidentialBadge"]</span>
+                                    }
+                                </span>
+                                @if (Model.CanManage)
+                                {
+                                    <form method="post" asp-antiforgery="true" action="/app/customers/@details.Customer.CustomerId/notes/@note.CustomerNoteId/remove">
+                                        <button type="submit" class="btn btn-sm btn-link text-danger p-0" aria-label="@L["Common.Remove"]"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+                                    </form>
+                                }
+                            </div>
+                            <p class="mb-0 kb-note-body">@note.Body</p>
+                        </div>
+                    }
+                </div>
+            </div>
+            @if (features.UsesCustomerHistory)
+            {
+                <div class="card kb-card" id="history" data-kb-history>
+                    <div class="card-body">
+                        <h2 class="h6">@L["History.Title"]</h2>
+                        <p class="small text-body-secondary">@L["History.Since", When(details.Customer.CreatedUtc)]</p>
+                        <ul class="list-unstyled small mb-0">
+                            @foreach (var entry in Model.History)
+                            {
+                                <li class="mb-1" data-kb-history-entry="@entry.Action">@L["History." + entry.Action] · @When(entry.OccurredUtc)@(entry.ActorName is null ? string.Empty : " · " + entry.ActorName)</li>
+                            }
+                        </ul>
+                        <p class="small text-body-secondary mt-2 mb-0">@L["History.AppointmentsNote", await Config.TermAsync("Term.Appointment", plural: true)]</p>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>

@@ -18,6 +18,9 @@ public interface ITenantMembershipRepository
     Task<TenantMembership?> GetMembershipAsync(int tenantId, long userId, CancellationToken cancellationToken = default);
 
     Task<IReadOnlyList<BusinessSummary>> ListForUserAsync(long userId, CancellationToken cancellationToken = default);
+
+    /// <summary>Active members of a business: user id and display name only.</summary>
+    Task<IReadOnlyList<(long UserId, string DisplayName)>> ListMembersAsync(int tenantId, CancellationToken cancellationToken = default);
 }
 
 public sealed record NewTenant(string Slug, string DisplayName, string TimeZoneId, string DefaultCulture, string CurrencyCode);

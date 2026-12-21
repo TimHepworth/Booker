@@ -1,0 +1,56 @@
+@model IReadOnlyList<Booker.Application.Management.StaffMember>
+@{
+    Layout = "_AppLayout";
+    var plural = await Config.TermAsync("Term.Staff", plural: true);
+    var singular = await Config.TermAsync("Term.Staff");
+    ViewData["Title"] = plural;
+    var showInactive = ViewData["ShowInactive"] is true;
+}
+<div class="kb-page-header">
+    <h1 class="h4 mb-0">@plural</h1>
+    <a class="btn btn-primary" href="/app/staff/new" data-kb-new><i class="bi bi-plus-lg" aria-hidden="true"></i> @L["Common.AddNew", singular]</a>
+</div>
+<div class="mb-2 small">
+    @if (showInactive)
+    {
+        <a href="/app/staff">@L["Common.HideInactive"]</a>
+    }
+    else
+    {
+        <a href="/app/staff?inactive=true">@L["Common.ShowInactive"]</a>
+    }
+</div>
+@if (Model.Count == 0)
+{
+    <div class="card kb-card kb-empty"><div class="card-body text-center text-body-secondary">@L["Common.NoneYet", plural]</div></div>
+}
+else
+{
+    <div class="list-group kb-list" data-kb-list>
+        @foreach (var member in Model)
+        {
+            <a class="list-group-item list-group-item-action d-flex align-items-center gap-2" href="/app/staff/@member.StaffId" data-kb-staff="@member.DisplayName">
+                <span class="kb-dot kb-palette-@member.ColourKey" aria-hidden="true"></span>
+                <span class="min-w-0 flex-grow-1">
+                    <span class="fw-medium d-block text-truncate">@member.DisplayName</span>
+                    @if (member.Email is not null)
+                    {
+                        <span class="small text-body-secondary d-block text-truncate">@member.Email</span>
+                    }
+                </span>
+                @if (member.UserId is not null)
+                {
+                    <span class="badge text-bg-light border">@L["Staff.HasLogin"]</span>
+                }
+                @if (!member.IsBookable)
+                {
+                    <span class="badge text-bg-light border">@L["Staff.NotBookable"]</span>
+                }
+                @if (!member.IsActive)
+                {
+                    <span class="badge text-bg-secondary">@L["Common.Inactive"]</span>
+                }
+            </a>
+        }
+    </div>
+}

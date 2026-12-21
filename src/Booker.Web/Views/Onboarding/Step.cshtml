@@ -1,0 +1,235 @@
+@using Booker.Domain.Configuration
+@model OnboardingModel
+@{
+    Layout = "_AppLayout";
+    ViewData["Title"] = L["Onboarding.Title"];
+    var steps = Enumerable.Range(3, 7).ToList();
+    var staffPlural = await Config.TermAsync("Term.Staff", plural: true);
+    var servicesPlural = await Config.TermAsync("Term.Service", plural: true);
+}
+<div class="kb-page-header">
+    <div>
+        <h1 class="h4 mb-1">@L["Onboarding.Title"]</h1>
+        <p class="text-body-secondary mb-0">@L["Onboarding.Progress", Model.Step - 2, steps.Count]</p>
+    </div>
+</div>
+<nav aria-label="@L["Onboarding.Steps"]" class="mb-3">
+    <ol class="kb-steps" data-kb-steps>
+        @foreach (var s in steps)
+        {
+            var state = s == Model.Step ? "current" : s < Model.StoredStep || s < Model.Step ? "done" : "todo";
+            <li class="kb-step kb-step-@state" aria-current="@(s == Model.Step ? "step" : null)">
+                @if (s <= Model.StoredStep && s != Model.Step && (s == 3 || Model.IndustryId is not null))
+                {
+                    <a href="/app/onboarding/@s">@L["Onboarding.Step." + s]</a>
+                }
+                else
+                {
+                    <span>@L["Onboarding.Step." + s]</span>
+                }
+            </li>
+        }
+    </ol>
+</nav>
+<div class="card kb-card kb-form-card" data-kb-onboarding-step="@Model.Step">
+    <div class="card-body">
+        <h2 class="h5">@L["Onboarding.Step." + Model.Step]</h2>
+        <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+        @switch (Model.Step)
+        {
+            case 3:
+                <p class="text-body-secondary">@L["Onboarding.Industry.Help"]</p>
+                <form method="post" asp-antiforgery="true" action="/app/onboarding/3">
+                    <label for="industryId" class="form-label">@L["Settings.Industry.Choose"]</label>
+                    <select id="industryId" name="industryId" class="form-select mb-3" required>
+                        <option value="" disabled selected="@(Model.IndustryId is null)">@L["Settings.Industry.Choose"]</option>
+                        @foreach (var group in Model.IndustryGroups)
+                        {
+                            <optgroup label="@group.CategoryName">
+                                @foreach (var industry in group.Industries)
+                                {
+                                    <option value="@industry.IndustryId" selected="@(industry.IndustryId == Model.IndustryId)">@industry.Name</option>
+                                }
+                            </optgroup>
+                        }
+                    </select>
+                    <button type="submit" class="btn btn-primary">@L["Onboarding.Continue"]</button>
+                </form>
+                break;
+            case 4:
+                <p class="text-body-secondary">@L["Onboarding.Template.Help"]</p>
+                @if (Model.Setup is { } setup)
+                {
+                    <dl class="row kb-details">
+                        <dt class="col-sm-4">@L["Dashboard.Setup.Industry"]</dt>
+                        <dd class="col-sm-8" data-kb-industry>@setup.IndustryName</dd>
+                        <dt class="col-sm-4">@L["Dashboard.Setup.Template"]</dt>
+                        <dd class="col-sm-8" data-kb-template>@setup.TemplateName</dd>
+                        <dt class="col-sm-4">@L["Dashboard.Setup.Terms"]</dt>
+                        <dd class="col-sm-8">@string.Join(", ", setup.Terms.Select(t => t.Plural))</dd>
+                    </dl>
+                }
+                @if (Model.Features is { } f)
+                {
+                    <ul class="kb-feature-list list-unstyled small mb-3" data-kb-template-features>
+                        @if (f.UsesStaff) { <li><i class="bi bi-check2" aria-hidden="true"></i> @L["Onboarding.Feature.Staff", staffPlural]</li> }
+                        @if (f.UsesResources) { <li><i class="bi bi-check2" aria-hidden="true"></i> @L["Onboarding.Feature.Resources", await Config.TermAsync("Term.Resource", plural: true)]</li> }
+                        @if (f.UsesBuffers) { <li><i class="bi bi-check2" aria-hidden="true"></i> @L["Onboarding.Feature.Buffers"]</li> }
+                        @if (f.UsesGroupCapacity) { <li><i class="bi bi-check2" aria-hidden="true"></i> @L["Onboarding.Feature.Groups"]</li> }
+                        @if (f.UsesServiceRecipients) { <li><i class="bi bi-check2" aria-hidden="true"></i> @L["Onboarding.Feature.Recipients", await Config.TermAsync("Term.Recipient", plural: true)]</li> }
+                        @if (f.UsesCustomerPremises) { <li><i class="bi bi-check2" aria-hidden="true"></i> @L["Onboarding.Feature.Premises"]</li> }
+                    </ul>
+                }
+                <form method="post" asp-antiforgery="true" action="/app/onboarding/4" class="d-flex gap-2 flex-wrap">
+                    <button type="submit" class="btn btn-primary">@L["Onboarding.Continue"]</button>
+                    <a class="btn btn-outline-secondary" href="/app/onboarding/3">@L["Onboarding.ChangeIndustry"]</a>
+                </form>
+                break;
+            case 5:
+                <p class="text-body-secondary">@L["Onboarding.Hours.Help"]</p>
+                <form method="post" asp-antiforgery="true" action="/app/onboarding/5">
+                    <partial name="_WeekEditor" model="@(new WeekEditorModel("Hours", Model.Hours, AllowBreaks: false))" />
+                    <button type="submit" class="btn btn-primary mt-3">@L["Onboarding.Continue"]</button>
+                </form>
+                break;
+            case 6:
+                @if (Model.Features?.UsesStaff == false)
+                {
+                    <p class="text-body-secondary">@L["Onboarding.Staff.NotNeeded"]</p>
+                }
+                else
+                {
+                    <p class="text-body-secondary">@L["Onboarding.Staff.Help", staffPlural]</p>
+                    <ul class="list-group mb-3" data-kb-list>
+                        @foreach (var member in Model.Staff)
+                        {
+                            <li class="list-group-item d-flex align-items-center gap-2" data-kb-staff="@member.DisplayName">
+                                <span class="kb-dot kb-palette-@member.ColourKey" aria-hidden="true"></span>@member.DisplayName
+                            </li>
+                        }
+                    </ul>
+                    <form method="post" asp-antiforgery="true" action="/app/onboarding/6" class="row g-2 align-items-end mb-3">
+                        <input type="hidden" name="add" value="true" />
+                        <div class="col-md-5">
+                            <label class="form-label small" for="newName">@L["Field.Name"]</label>
+                            <input class="form-control" id="newName" name="newName" maxlength="200" required />
+                        </div>
+                        <div class="col-md-5">
+                            <label class="form-label small" for="newEmail">@L["Field.Email"]</label>
+                            <input class="form-control" type="email" id="newEmail" name="newEmail" maxlength="256" />
+                        </div>
+                        <div class="col-md-2">
+                            <button type="submit" class="btn btn-outline-primary w-100">@L["Common.Add"]</button>
+                        </div>
+                    </form>
+                }
+                <form method="post" asp-antiforgery="true" action="/app/onboarding/6">
+                    <button type="submit" class="btn btn-primary">@L["Onboarding.Continue"]</button>
+                </form>
+                break;
+            case 7:
+                @if (Model.ExistingServices.Count > 0)
+                {
+                    <p class="text-body-secondary">@L["Onboarding.Services.Existing", servicesPlural]</p>
+                    <ul class="list-group mb-3" data-kb-list>
+                        @foreach (var service in Model.ExistingServices)
+                        {
+                            <li class="list-group-item" data-kb-service="@service.Name">@service.Name</li>
+                        }
+                    </ul>
+                    <form method="post" asp-antiforgery="true" action="/app/onboarding/7">
+                        <button type="submit" class="btn btn-primary">@L["Onboarding.Continue"]</button>
+                    </form>
+                }
+                else
+                {
+                    <p class="text-body-secondary">@L["Onboarding.Services.Help", servicesPlural]</p>
+                    <form method="post" asp-antiforgery="true" action="/app/onboarding/7">
+                        <div class="kb-service-rows" data-kb-service-rows>
+                            @for (var i = 0; i < Model.Services.Count; i++)
+                            {
+                                var row = Model.Services[i];
+                                <div class="kb-service-row" data-kb-template-service="@row.Key">
+                                    <input type="hidden" name="rows[@i].Key" value="@row.Key" />
+                                    <input type="hidden" name="rows[@i].PricingMode" value="@row.PricingMode" />
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="inc_@i" name="rows[@i].Include" value="true" checked="@row.Include" />
+                                        <input type="hidden" name="rows[@i].Include" value="false" />
+                                        <label class="visually-hidden" for="inc_@i">@L["Onboarding.Services.Include"]</label>
+                                    </div>
+                                    <div>
+                                        <label class="form-label small" for="name_@i">@L["Field.Name"]</label>
+                                        <input class="form-control form-control-sm" id="name_@i" name="rows[@i].Name" value="@row.Name" maxlength="200" />
+                                    </div>
+                                    <div>
+                                        <label class="form-label small" for="dur_@i">@L["Field.DurationShort"]</label>
+                                        <input class="form-control form-control-sm" type="number" id="dur_@i" name="rows[@i].DurationMinutes" value="@row.DurationMinutes" min="5" max="1440" step="5" />
+                                    </div>
+                                    <div>
+                                        @if (row.PricingMode == PricingMode.Free)
+                                        {
+                                            <span class="form-label small d-block">@L["Field.Price"]</span>
+                                            <span class="small">@L["Pricing.Free"]</span>
+                                        }
+                                        else
+                                        {
+                                            <label class="form-label small" for="price_@i">@L[row.PricingMode == PricingMode.PerHour ? "Field.PricePerHour" : "Field.Price"] (@Model.CurrencyCode)</label>
+                                            <input class="form-control form-control-sm" type="number" id="price_@i" name="rows[@i].Price" value="@row.Price?.ToString(System.Globalization.CultureInfo.InvariantCulture)" min="0" step="0.01" />
+                                        }
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                        @if (Model.ResourceTypes.Count > 0)
+                        {
+                            <fieldset class="mt-3" data-kb-resource-counts>
+                                <legend class="form-label fs-6">@L["Onboarding.Resources.Help"]</legend>
+                                <div class="row g-2">
+                                    @foreach (var type in Model.ResourceTypes)
+                                    {
+                                        <div class="col-6 col-md-4">
+                                            <label class="form-label small" for="rc_@type.TypeKey">@(type.Name ?? await Config.TermAsync("Term.ResourceType." + type.TypeKey, plural: true))</label>
+                                            <input class="form-control form-control-sm" type="number" id="rc_@type.TypeKey" name="resourceCounts[@type.TypeKey]" value="1" min="0" max="50" />
+                                        </div>
+                                    }
+                                </div>
+                            </fieldset>
+                        }
+                        <button type="submit" class="btn btn-primary mt-3">@L["Onboarding.Services.Create", servicesPlural]</button>
+                    </form>
+                }
+                break;
+            case 8:
+                <p class="text-body-secondary">@L["Onboarding.Preferences.Help"]</p>
+                <form method="post" asp-antiforgery="true" action="/app/onboarding/8">
+                    @if (Model.Rules.Count == 0)
+                    {
+                        <p class="small">@L["Onboarding.Preferences.None"]</p>
+                    }
+                    <div class="row g-3 mb-3">
+                        @foreach (var rule in Model.Rules)
+                        {
+                            var id = "rule_" + rule.Path.Replace('.', '_');
+                            <div class="col-md-6" data-kb-rule="@rule.Path">
+                                <label class="form-label" for="@id">@L[rule.LabelKey]</label>
+                                <input class="form-control" type="number" id="@id" name="rules[@rule.Path]" value="@rule.Value" min="@rule.Minimum" max="@rule.Maximum" />
+                            </div>
+                        }
+                    </div>
+                    <button type="submit" class="btn btn-primary">@L["Onboarding.Continue"]</button>
+                </form>
+                break;
+            default:
+                <p class="text-body-secondary">@L["Onboarding.Finish.Help"]</p>
+                <ul class="list-unstyled small mb-3" data-kb-summary>
+                    <li>@L["Onboarding.Summary.Locations", Model.State.LocationCount]</li>
+                    <li>@L["Onboarding.Summary.Staff", Model.State.StaffCount]</li>
+                    <li>@L["Onboarding.Summary.Services", Model.State.ServiceCount]</li>
+                </ul>
+                <form method="post" asp-antiforgery="true" action="/app/onboarding/9">
+                    <button type="submit" class="btn btn-primary">@L["Onboarding.Finish"]</button>
+                </form>
+                break;
+        }
+    </div>
+</div>
