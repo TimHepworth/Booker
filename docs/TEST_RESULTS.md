@@ -144,3 +144,52 @@ instructor's hours; a test that built the booking service with the wrong constru
 
 The migration was also applied to a Phase 3 database at compatibility level 130 (upgrade path) on SQL Server 2022.
 
+
+## Phase 5: Universal diary interface
+
+| | |
+|---|---|
+| Execution date | 21 Dec 2026 |
+| Environment | Cloud workspace, Ubuntu 24.04; .NET SDK 10.0.116; SQL Server 2022 in Docker; Chromium (Playwright build 1243, pre-installed); Node.js 22 |
+| Build command | `dotnet build Booker.sln` |
+| Build result | Succeeded, 0 warnings, 0 errors |
+| Test command | `dotnet test --solution Booker.sln --no-build`, with `BOOKER_TEST_SQL_ADMIN` and `BOOKER_E2E_CHROMIUM` set |
+| Result | **396 passed, 0 failed, 0 skipped** |
+
+| Project | Tests | Result |
+|---|---|---|
+| Booker.UnitTests | 231 | Passed |
+| Booker.ArchitectureTests | 42 | Passed |
+| Booker.IntegrationTests | 108 | Passed |
+| Booker.EndToEndTests | 15 | Passed |
+
+New in Phase 5:
+
+* `DiaryTests` (5 integration, through HTTP): the salon template and a rehearsal-rooms template get different
+  diary configurations (staff columns vs room columns, slot size, hours, terms, buffers, variable lengths, the
+  band-name field) from the same page and script; the feed returns only the visible range, in local time, with
+  buffers and shading for staff hours and location hours; moves onto a booked time or outside working hours are
+  refused with a localised reason and change nothing; a stale row version is refused; resizes; a drag to
+  another staff column reassigns the appointment; the editor creates, updates (with a status change) and cancels;
+  another business's appointment cannot be read, moved or seen in the feed.
+* `Phase5DiaryTests` (5 end-to-end, Chromium): create (click an empty slot), move (drag), resize (drag the
+  bottom edge), drag to another column and cancel, in light/English and dark/French; a drag onto a booked time
+  is refused, the appointment goes back to where it was, and the reason shows in the page language; keyboard
+  moves and resizes (Alt + arrows), week and month views and navigation; on a phone the diary opens as a list
+  with large touch targets and the editor replaces dragging; the rehearsal-rooms template draws room columns
+  with buffers and its own words. Axe (WCAG 2.2 AA) finds no serious or critical issues on the day, week and
+  month views in both themes.
+* `JavaScriptModuleTests` (1 unit) runs `node --test tests/js/*.test.mjs`: 15 tests of the diary layout maths
+  (dates without time-zone drift, weeks by culture, month grids, visible ranges, snapping, midnight splitting,
+  side-by-side lanes, drops, resizes, shading).
+* Architecture: the diary code (JavaScript, view, controller, service) may not name industries, templates or
+  categories, and there is only one diary module.
+
+Failures during development, fixed before the run above: Bootstrap tooltips sat over the resize handle (now
+`pointer-events: none`); axe measured toolbar buttons mid-transition and Bootstrap's grey outline buttons were
+too faint (toolbar buttons now use the design tokens, without transitions); the "not available" message
+blamed working hours when the staff member was simply booked (reworded); test set-up mistakes (a template's
+resource type created twice, a required "number of musicians" field not supplied, a check made before the
+move request had finished).
+
+`KB_SP_Appointment_ListForDiary` was also applied to the Phase 4 database at compatibility level 130.

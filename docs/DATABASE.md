@@ -370,6 +370,16 @@ The tables above are the design. Phase 3 built 20 of them, with these difference
   in Phase 5.
 * **Table types:** `KB_TT_AppointmentService`, `KB_TT_Allocation`, `KB_TT_Attendee`, `KB_TT_IdAmount`.
 
+#### 4.8 added in Phase 5 (diary)
+
+* **No migration.** One repeatable procedure: `KB_SP_Appointment_ListForDiary` (`@TenantId`, `@FromUtc`,
+  `@ToUtc`, optional `@LocationId`) returns the appointments overlapping the visible range (with the primary
+  customer, first service and its colour, places taken and service count), then their staff and resource
+  allocations. It seeks `IX_KB_Appointments_Tenant_Start` from 24 hours before the range (the longest allowed
+  appointment) and leaves out expired holds. With a location it also lists appointments at customers' premises.
+* Working hours, time off, closures and opening hours for the diary's shading come from the existing
+  `KB_SP_Availability_GetContext`, so the diary needs two round trips per visible range.
+
 ### 4.9 Subscriptions and entitlements
 
 See [PRICING.md](PRICING.md).
