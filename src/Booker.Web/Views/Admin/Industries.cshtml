@@ -12,25 +12,27 @@
 <section class="card kb-card mb-3" aria-labelledby="kb-admin-categories">
     <div class="card-body">
         <h2 class="h6 mb-3" id="kb-admin-categories">@L["Admin.Industries.Categories"]</h2>
-        <table class="table table-sm kb-admin-table mb-0">
-            <thead><tr><th scope="col">@L["Admin.Field.Category"]</th><th scope="col" class="kb-num">@L["Admin.Nav.Industries"]</th><th scope="col">@L["Admin.Field.Offered"]</th><th scope="col"><span class="visually-hidden">@L["Admin.Field.Actions"]</span></th></tr></thead>
-            <tbody>
-                @foreach (var c in Model.Categories)
-                {
-                    <tr data-kb-admin-category="@c.Code">
-                        <td><code>@c.Code</code></td>
-                        <td class="kb-num">@c.Industries</td>
-                        <td>@(c.IsActive ? L["Common.Yes"] : L["Common.No"])</td>
-                        <td class="text-end">
-                            <form method="post" action="/admin/categories/@c.Code/active" asp-antiforgery="true">
-                                <input type="hidden" name="active" value="@(c.IsActive ? "false" : "true")" />
-                                <button class="btn btn-outline-primary btn-sm" type="submit">@(c.IsActive ? L["Admin.Deactivate"] : L["Admin.Activate"])</button>
-                            </form>
-                        </td>
-                    </tr>
-                }
-            </tbody>
-        </table>
+        <div class="table-responsive">
+            <table class="table table-sm kb-admin-table mb-0">
+                <thead><tr><th scope="col">@L["Admin.Field.Category"]</th><th scope="col" class="kb-num">@L["Admin.Nav.Industries"]</th><th scope="col">@L["Admin.Field.Offered"]</th><th scope="col"><span class="visually-hidden">@L["Admin.Field.Actions"]</span></th></tr></thead>
+                <tbody>
+                    @foreach (var c in Model.Categories)
+                    {
+                        <tr data-kb-admin-category="@c.Code">
+                            <td><code>@c.Code</code></td>
+                            <td class="kb-num">@c.Industries</td>
+                            <td>@(c.IsActive ? L["Common.Yes"] : L["Common.No"])</td>
+                            <td class="text-end">
+                                <form method="post" action="/admin/categories/@c.Code/active" asp-antiforgery="true">
+                                    <input type="hidden" name="active" value="@(c.IsActive ? "false" : "true")" />
+                                    <button class="btn btn-outline-primary btn-sm" type="submit">@(c.IsActive ? L["Admin.Deactivate"] : L["Admin.Activate"])</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
     </div>
 </section>
 <section class="card kb-card" aria-labelledby="kb-admin-industries">

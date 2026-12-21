@@ -604,4 +604,14 @@ public static class KbProcedures
     {
         public static readonly StoredProcedure SetActive = new("dbo.KB_SP_BusinessCategory_SetActive");
     }
+
+    public static class Health
+    {
+        public static readonly StoredProcedure Check = new("dbo.KB_SP_Health_Check");
+    }
+
+    public static class PaymentReconciliation
+    {
+        public static readonly StoredProcedure Check = new("dbo.KB_SP_PaymentReconciliation_Check");
+    }
 }

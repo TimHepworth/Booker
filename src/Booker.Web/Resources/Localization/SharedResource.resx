@@ -1406,4 +1406,26 @@ If it wasn’t you, you can ignore this email.</value></data>
   <data name="Error.Subscription.OverrideInvalid" xml:space="preserve"><value>That value does not suit this feature, or the expiry date is in the past.</value></data>
   <data name="Error.NotFound" xml:space="preserve"><value>That item no longer exists.</value></data>
   <data name="Error.ImmutableRecord" xml:space="preserve"><value>That item can no longer be changed (for example, a version that is already published or retired).</value></data>
+  <data name="Admin.Nav.Reconciliation" xml:space="preserve"><value>Reconciliation</value></data>
+  <data name="Admin.Reconciliation.Help" xml:space="preserve"><value>Checks that every Stripe payment had its effect exactly once and that every SMS wallet agrees with its ledger. Checked again every six hours.</value></data>
+  <data name="Admin.Reconciliation.Payments" xml:space="preserve"><value>Payments</value></data>
+  <data name="Admin.Reconciliation.PaymentsOk" xml:space="preserve"><value>All payments reconcile.</value></data>
+  <data name="Admin.Reconciliation.Wallets" xml:space="preserve"><value>SMS wallets</value></data>
+  <data name="Admin.Reconciliation.WalletsOk" xml:space="preserve"><value>All SMS wallets agree with their ledgers.</value></data>
+  <data name="Admin.Reconciliation.Rule" xml:space="preserve"><value>Problem</value></data>
+  <data name="Admin.Reconciliation.Record" xml:space="preserve"><value>Record</value></data>
+  <data name="Admin.Reconciliation.Detail" xml:space="preserve"><value>Detail</value></data>
+  <data name="Admin.Reconciliation.Wallet" xml:space="preserve"><value>Wallet (available / held)</value></data>
+  <data name="Admin.Reconciliation.Ledger" xml:space="preserve"><value>Ledger (available / held)</value></data>
+  <data name="Admin.Reconciliation.Rule.Checkout.PaidWithoutPayment" xml:space="preserve"><value>Paid checkout without a payment</value></data>
+  <data name="Admin.Reconciliation.Rule.Payment.RefundTotalMismatch" xml:space="preserve"><value>Refunded amount differs from the refunds</value></data>
+  <data name="Admin.Reconciliation.Rule.Payment.StatusMismatch" xml:space="preserve"><value>Payment status disagrees with its refunds</value></data>
+  <data name="Admin.Reconciliation.Rule.SmsPurchase.CreditMissing" xml:space="preserve"><value>Paid SMS purchase not credited</value></data>
+  <data name="Admin.Reconciliation.Rule.SmsPurchase.CreditDuplicated" xml:space="preserve"><value>SMS purchase credited more than once</value></data>
+  <data name="Admin.Reconciliation.Rule.SmsPurchase.CreditedUnpaid" xml:space="preserve"><value>Credits given for an unpaid purchase</value></data>
+  <data name="Admin.Reconciliation.Rule.SmsPurchase.RefundMismatch" xml:space="preserve"><value>Refunded credits differ from the ledger</value></data>
+  <data name="Admin.Reconciliation.Rule.Checkout.StuckPending" xml:space="preserve"><value>Checkout still pending after expiry</value></data>
+  <data name="Admin.Reconciliation.Rule.SmsPurchase.StuckPending" xml:space="preserve"><value>SMS purchase pending for over a day</value></data>
+  <data name="Admin.Reconciliation.Rule.Invoice.PaidShort" xml:space="preserve"><value>Invoice paid with less than due</value></data>
+  <data name="Admin.Reconciliation.Rule.Webhook.Dead" xml:space="preserve"><value>Stripe event failed every attempt</value></data>
 </root>

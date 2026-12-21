@@ -4,13 +4,81 @@ _Last updated: 21 Dec 2026_
 
 ## Current phase
 
-**Phase 14: New industry acceptance test**, passed, **awaiting Tim's review**. Phase 13 is in review (PR #15);
-Phase 14 is built on it. The industry was added with two configuration files and no engine change.
+**Phase 15: Security and production readiness**, complete, **awaiting Tim's review**. One critical finding needs
+Tim: the committed `sa` password in `appsettings.json` must be rotated (SECURITY_REVIEW finding 1).
 
 ## Build status
 
-`dotnet build Booker.sln`: succeeded, 0 warnings, 0 errors (21 Dec 2026). All 696 tests pass.
+`dotnet build Booker.sln`: succeeded, 0 warnings, 0 errors (21 Dec 2026). All 701 tests pass.
 See [TEST_RESULTS.md](TEST_RESULTS.md).
+
+## Phase 15 completion report (spec §45)
+
+| | |
+|---|---|
+| **PHASE** | 15: Security and production readiness |
+| **STATUS** | Complete, pending review. Not production-ready until finding 1 is fixed and live Stripe and Twilio runs are done |
+| **IMPLEMENTED** | Security review ([SECURITY_REVIEW.md](SECURITY_REVIEW.md)) with automated checks of anonymous access, roles, antiforgery, raw HTML and redirects. Tenant isolation sweep over every page and form with an id. Database permission review (app login, role grants, no dynamic SQL). SQL performance with 47,000 appointments and 30,000 customers; concurrent booking load test. Stripe and SMS wallet reconciliation (procedure, six-hourly job, `/admin/reconciliation`). Whole-site accessibility, theme, translation and phone sweep. Production setup: SMTP email (MailKit), start-up configuration check, `/health/live` and `/health/ready`, forwarded headers, shared and encrypted key ring, `appsettings.Production.json`, `DbMigrate --verify`. [DEPLOYMENT.md](DEPLOYMENT.md) |
+| **DATABASE OBJECTS CREATED** | 2 procedures: `KB_SP_Health_Check`, `KB_SP_PaymentReconciliation_Check`. No migration |
+| **FILES CREATED OR MODIFIED** | Infrastructure: `Email/SmtpEmailSender`, `Data/ConnectionStringReview`, `PaymentReconciliationRepository`, `KbProcedures`, DI, MailKit package. Application: `Payments/PaymentReconciliation`. Web: `ProductionReadiness`, `DatabaseHealthCheck`, `PaymentReconciliationWorker`, `Program`, `SecurityHeadersMiddleware` (COOP, status-page nonce), `StripePriceSync` (resilient start), admin reconciliation page and navigation, `appsettings.Production.json`, site CSS (outline button contrast), admin industries table, home layout, 22 EN/FR strings. Migrator: `--verify`. Tests: listed in TEST_RESULTS. Docs: DEPLOYMENT, SECURITY_REVIEW, DECISIONS ADR-099 to 103, DATABASE §7, ARCHITECTURE §17, TEST_RESULTS, PROGRESS |
+| **TESTS EXECUTED** | 701: unit 351 (including 20 Node tests run as one), architecture 51, integration 260, end-to-end 39. All passed. Live Stripe and Twilio: not executed (no credentials) |
+| **BUILD RESULT** | Succeeded, 0 warnings |
+| **ARCHITECTURAL COMPLIANCE** | Pass: no engine change; the web layer no longer references SqlClient |
+| **STORED PROCEDURE COMPLIANCE** | Pass: 2 new `KB_SP_` procedures in the catalogue; no inline SQL in application code; the app role can only execute procedures |
+| **TENANT ISOLATION** | Pass: endpoint-table sweep, reconciliation scoped per business |
+| **THEME / LOCALISATION COMPLIANCE** | Pass: every page in light, dark and system themes, English and French, desktop and phone, axe clean |
+| **INDUSTRY INDEPENDENCE** | Pass: unchanged |
+| **KNOWN ISSUES** | See below |
+| **NEXT PHASE** | None in the plan. Visual polish requested by Tim, as a separate PR |
+
+### Spec §46 definition of done, item by item
+
+| Requirement | Evidence | Met |
+|---|---|---|
+| Solution builds | `dotnet build Booker.sln`, 0 warnings | Yes |
+| Database deployment works | Migrator creates and updates the test databases every run; `--verify` tested | Yes |
+| Identity authentication works | Phase 1 tests; lockout, confirmation, reset | Yes |
+| Tenant isolation works | Per-feature tests and the Phase 15 sweep | Yes |
+| All data persistence uses stored procedures | Architecture tests; app role can only execute `KB_SP_` | Yes |
+| No inline SQL exists in runtime C# | Architecture tests | Yes |
+| Database naming conventions are enforced | `DatabaseConventionTests` | Yes |
+| Businesses can register | Phase 1 and 2 journeys | Yes |
+| All 12 templates work | Catalogue theories cover every template (13 including rehearsal rooms) | Yes |
+| Generic booking engine works | Phase 4 to 6 tests; engine frozen | Yes |
+| Appointment conflicts are prevented | Race tests; Phase 15 load test | Yes |
+| Day/week/month diaries work | Phase 5 browser tests | Yes |
+| Appointment drag/drop works | Phase 5 browser tests | Yes |
+| Public online booking works | Phase 8 tests | Yes |
+| Three subscription tiers work | Phase 9 tests | Yes |
+| Free registration requires no card | Phase 9 tests | Yes |
+| Stripe Billing works | Phase 10 tests against a fake Stripe | **Automated only**: live test-mode run pending credentials |
+| Stripe Connect works | Phase 10 tests against a fake Stripe | **Automated only**: as above |
+| Appointment deposits work | Phase 10 tests | **Automated only**: as above |
+| Prepaid SMS credits work | Phase 11 tests | **Automated only**: live purchase pending credentials |
+| SMS quantity discounts work | Phase 11 tests | Yes |
+| Low-balance alerts work | Phase 12 tests | Yes |
+| Automatic top-up works | Phase 12 tests against a fake Stripe | **Automated only**: as above |
+| English localisation is complete | Key parity, sweep finds no key shown | Yes |
+| French localisation is complete | Key parity, translation review test, sweep | Yes |
+| Light theme works | Sweep | Yes |
+| Dark theme works | Sweep | Yes |
+| System theme works | Sweep (system following light and dark) | Yes |
+| Mobile layouts work | Sweep at 390 px | Yes |
+| Automated tests pass | 701 passed | Yes |
+| New industry acceptance test passes | Phase 14; allow-list test fixed for squash merges | Yes |
+| Deployment documentation is complete | DEPLOYMENT.md | Yes |
+
+**Production readiness is not claimed yet.** Two things remain, neither of them code: rotating the committed `sa`
+password (and moving the connection string to environment configuration), and running the Stripe and Twilio
+scenarios of STRIPE_TESTING §4 to §8 in test mode with real credentials, then once live.
+
+### Phase 15 notes and known limitations
+
+* Finding 1 (committed `sa` password) is left for Tim to rotate; the file was not changed.
+* When many customers ask for "anyone" at once, a request whose chosen stylist was just taken is refused instead
+  of trying the next stylist; the customer picks again. Recorded, not changed (engine frozen).
+* Customer "contains" search scans the business's customers (about 150 ms at 20,000); fine well beyond that.
+* The hosting provider is still open (ARCHITECTURE Q1); DEPLOYMENT.md is host-agnostic.
 
 ## Phase 14 completion report (spec §45)
 

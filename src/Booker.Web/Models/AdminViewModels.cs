@@ -68,3 +68,10 @@ public sealed class AdminLogsViewModel
 
     public required IReadOnlyList<AdminNotificationFailure> NotificationFailures { get; init; }
 }
+
+public sealed class AdminReconciliationViewModel
+{
+    public required IReadOnlyList<Booker.Application.Payments.ReconciliationIssue> Payments { get; init; }
+
+    public required IReadOnlyList<Booker.Application.Sms.SmsWalletMismatch> Wallets { get; init; }
+}

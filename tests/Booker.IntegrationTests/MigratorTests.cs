@@ -22,6 +22,18 @@ public sealed class MigratorTests(SqlServerFixture sql) : IDisposable
     }
 
     [Fact]
+    public async Task Verify_passes_on_an_up_to_date_database_and_fails_when_a_script_is_not_applied()
+    {
+        // Phase 15 deployment verification: --verify changes nothing and exits 4 when the database is behind the folder.
+        var (_, connection) = await NewDatabaseAsync();
+        Assert.Equal(0, await Booker.DbMigrate.Program.Main(["--connection", connection, "--database-folder", _folder, "--verify"]));
+
+        await File.AppendAllTextAsync(Path.Combine(_folder, "stored-procedures", "KB_SP_Tenant_Get.sql"), "\n-- changed\n", TestContext.Current.CancellationToken);
+        Assert.Equal(4, await Booker.DbMigrate.Program.Main(["--connection", connection, "--database-folder", _folder, "--verify"]));
+        Assert.Equal(4, await Booker.DbMigrate.Program.Main(["--connection", connection, "--database-folder", _folder, "--verify"]));
+    }
+
+    [Fact]
     public async Task Dry_run_lists_pending_scripts_without_applying_them()
     {
         var connection = sql.NewScratchDatabase();

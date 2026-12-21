@@ -6,10 +6,21 @@ using Microsoft.Extensions.Localization;
 
 namespace Booker.Web.Controllers;
 
-/// <summary>Stripe transactions and webhook failures, notification failures and the audit history (spec §32).</summary>
-public sealed class AdminOperationsController(AdministrationService administration, IStringLocalizer<SharedResource> localizer)
+/// <summary>Stripe transactions and webhook failures, reconciliation, notification failures and the audit history (spec §32).</summary>
+public sealed class AdminOperationsController(
+    AdministrationService administration, Booker.Application.Payments.PaymentReconciliationService reconciliation,
+    Booker.Application.Sms.SmsWalletService wallets, IStringLocalizer<SharedResource> localizer)
     : AdminControllerBase(administration, localizer)
 {
+    /// <summary>Stripe and SMS wallet reconciliation (Phase 15): an empty page means everything agrees.</summary>
+    [HttpGet("/admin/reconciliation")]
+    public async Task<IActionResult> Reconciliation(CancellationToken cancellationToken) =>
+        View("~/Views/Admin/Reconciliation.cshtml", new AdminReconciliationViewModel
+        {
+            Payments = await reconciliation.CheckAsync(null, cancellationToken).ConfigureAwait(false),
+            Wallets = await wallets.ReconcileAsync(null, cancellationToken).ConfigureAwait(false),
+        });
+
     [HttpGet("/admin/transactions")]
     public async Task<IActionResult> Transactions([FromQuery] string? kind, [FromQuery] bool allEvents, CancellationToken cancellationToken) =>
         View("~/Views/Admin/Transactions.cshtml", new AdminTransactionsViewModel

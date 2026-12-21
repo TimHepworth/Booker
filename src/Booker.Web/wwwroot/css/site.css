@@ -47,14 +47,24 @@ body {
     filter: brightness(1.08);
 }
 
+/* Outline buttons everywhere use the emphasis tones for their text, which reach 4.5:1 on every surface in both
+   themes where Bootstrap's default primary, secondary and danger tones fall just short (Phase 15 sweep). */
 .btn-outline-primary {
-    --bs-btn-color: var(--kb-accent);
+    --bs-btn-color: var(--bs-primary-text-emphasis);
     --bs-btn-border-color: var(--kb-accent);
     --bs-btn-hover-bg: var(--kb-accent);
     --bs-btn-hover-border-color: var(--kb-accent);
     --bs-btn-hover-color: var(--kb-accent-contrast);
     --bs-btn-active-bg: var(--kb-accent);
     --bs-btn-active-color: var(--kb-accent-contrast);
+}
+
+.btn-outline-secondary {
+    --bs-btn-color: var(--bs-secondary-text-emphasis);
+}
+
+.btn-outline-danger {
+    --bs-btn-color: var(--bs-danger-text-emphasis);
 }
 
 .kb-card {
@@ -102,10 +112,6 @@ body {
     max-width: 46rem;
 }
 
-.kb-industry-jump .btn-outline-secondary {
-    --bs-btn-color: var(--bs-secondary-text-emphasis);
-}
-
 .kb-industry-card {
     background: var(--kb-surface-raised);
     border-color: var(--kb-border);
@@ -140,20 +146,6 @@ body {
 
 .kb-public-options .list-group-item {
     background: var(--kb-surface-raised);
-}
-
-/* Outline buttons on the booking page use the emphasis tones, which reach 4.5:1 on the page background in both
-   themes where Bootstrap's default primary and secondary tones fall just short. */
-.kb-public .btn-outline-primary {
-    --bs-btn-color: var(--bs-primary-text-emphasis);
-}
-
-.kb-public .btn-outline-secondary {
-    --bs-btn-color: var(--bs-secondary-text-emphasis);
-}
-
-.kb-public .btn-outline-danger {
-    --bs-btn-color: var(--bs-danger-text-emphasis);
 }
 
 .kb-public main a:not(.btn):not(.list-group-item) {
@@ -849,16 +841,6 @@ body {
     --bs-offcanvas-width: min(30rem, 100vw);
 }
 
-/* Outline buttons in the editor use the darker (light theme) or lighter (dark theme) text tones, which reach
-   4.5:1 on the page background where Bootstrap's default secondary and danger tones fall just short. */
-.kb-diary-editor .btn-outline-secondary {
-    --bs-btn-color: var(--bs-secondary-text-emphasis);
-}
-
-.kb-diary-editor .btn-outline-danger {
-    --bs-btn-color: var(--bs-danger-text-emphasis);
-}
-
 /* Phase 6: repeat options and the editor's series, attendees, waiting list and links. */
 .kb-repeat {
     border: 1px solid var(--bs-border-color);
@@ -1035,11 +1017,6 @@ body {
     border: 2px solid var(--bs-primary);
 }
 
-.kb-pricing .btn-outline-primary,
-.kb-page-header .btn-outline-primary {
-    --bs-btn-color: var(--bs-primary-text-emphasis);
-}
-
 .kb-pricing-table th[scope=row] {
     font-weight: 400;
 }
@@ -1118,14 +1095,6 @@ body {
 
 .kb-admin code {
     color: var(--kb-text);
-}
-
-.kb-admin .btn-outline-primary {
-    --bs-btn-color: var(--bs-primary-text-emphasis);
-}
-
-.kb-admin .btn-outline-danger {
-    --bs-btn-color: var(--bs-danger-text-emphasis);
 }
 
 /* Visually hidden column headings are absolutely positioned; keep them inside the scrolling table on phones. */

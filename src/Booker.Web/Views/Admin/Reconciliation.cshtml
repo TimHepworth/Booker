@@ -1,0 +1,65 @@
+@model AdminReconciliationViewModel
+@{
+    ViewData["Title"] = L["Admin.Nav.Reconciliation"];
+}
+<div class="kb-page-header">
+    <div>
+        <h1 class="h4 mb-1">@L["Admin.Nav.Reconciliation"]</h1>
+        <p class="text-body-secondary small mb-0">@L["Admin.Reconciliation.Help"]</p>
+    </div>
+</div>
+<section class="card kb-card mb-3" aria-labelledby="kb-admin-recon-payments" data-kb-reconciliation="payments">
+    <div class="card-body">
+        <h2 class="h6 mb-3" id="kb-admin-recon-payments">@L["Admin.Reconciliation.Payments"]</h2>
+        @if (Model.Payments.Count == 0)
+        {
+            <p class="mb-0 small" data-kb-empty="payments"><i class="bi bi-check-circle-fill text-success-emphasis me-1" aria-hidden="true"></i>@L["Admin.Reconciliation.PaymentsOk"]</p>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-sm kb-admin-table mb-0">
+                    <thead><tr><th scope="col">@L["Admin.Reconciliation.Rule"]</th><th scope="col">@L["Admin.Field.Business"]</th><th scope="col">@L["Admin.Reconciliation.Record"]</th><th scope="col">@L["Admin.Reconciliation.Detail"]</th></tr></thead>
+                    <tbody>
+                        @foreach (var issue in Model.Payments)
+                        {
+                            <tr data-kb-reconciliation-issue="@issue.RuleCode">
+                                <td class="small">@L["Admin.Reconciliation.Rule." + issue.RuleCode]</td>
+                                <td class="small">@if (issue.TenantId is { } t) { <a href="/admin/businesses/@t">#@t</a> }</td>
+                                <td class="small"><code>@issue.EntityType @issue.EntityId</code></td>
+                                <td class="small">@issue.Detail</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</section>
+<section class="card kb-card" aria-labelledby="kb-admin-recon-wallets" data-kb-reconciliation="wallets">
+    <div class="card-body">
+        <h2 class="h6 mb-3" id="kb-admin-recon-wallets">@L["Admin.Reconciliation.Wallets"]</h2>
+        @if (Model.Wallets.Count == 0)
+        {
+            <p class="mb-0 small" data-kb-empty="wallets"><i class="bi bi-check-circle-fill text-success-emphasis me-1" aria-hidden="true"></i>@L["Admin.Reconciliation.WalletsOk"]</p>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-sm kb-admin-table mb-0">
+                    <thead><tr><th scope="col">@L["Admin.Field.Business"]</th><th scope="col">@L["Admin.Reconciliation.Wallet"]</th><th scope="col">@L["Admin.Reconciliation.Ledger"]</th></tr></thead>
+                    <tbody>
+                        @foreach (var w in Model.Wallets)
+                        {
+                            <tr data-kb-wallet-mismatch="@w.TenantId">
+                                <td class="small"><a href="/admin/businesses/@w.TenantId">#@w.TenantId</a></td>
+                                <td class="small kb-num">@w.AvailableCredits / @w.ReservedCredits</td>
+                                <td class="small kb-num">@w.LedgerAvailable / @w.LedgerReserved</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</section>

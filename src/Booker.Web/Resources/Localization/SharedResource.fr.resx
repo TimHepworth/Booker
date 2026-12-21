@@ -1406,4 +1406,26 @@ Si ce n’est pas vous, ignorez cet e-mail.</value></data>
   <data name="Error.Subscription.OverrideInvalid" xml:space="preserve"><value>Cette valeur ne convient pas à cette fonctionnalité, ou la date d'expiration est passée.</value></data>
   <data name="Error.NotFound" xml:space="preserve"><value>Cet élément n'existe plus.</value></data>
   <data name="Error.ImmutableRecord" xml:space="preserve"><value>Cet élément ne peut plus être modifié (par exemple une version déjà publiée ou retirée).</value></data>
+  <data name="Admin.Nav.Reconciliation" xml:space="preserve"><value>Rapprochement</value></data>
+  <data name="Admin.Reconciliation.Help" xml:space="preserve"><value>Vérifie que chaque paiement Stripe a produit son effet une seule fois et que chaque portefeuille SMS concorde avec son registre. Nouvelle vérification toutes les six heures.</value></data>
+  <data name="Admin.Reconciliation.Payments" xml:space="preserve"><value>Paiements</value></data>
+  <data name="Admin.Reconciliation.PaymentsOk" xml:space="preserve"><value>Tous les paiements concordent.</value></data>
+  <data name="Admin.Reconciliation.Wallets" xml:space="preserve"><value>Portefeuilles SMS</value></data>
+  <data name="Admin.Reconciliation.WalletsOk" xml:space="preserve"><value>Tous les portefeuilles SMS concordent avec leur registre.</value></data>
+  <data name="Admin.Reconciliation.Rule" xml:space="preserve"><value>Problème</value></data>
+  <data name="Admin.Reconciliation.Record" xml:space="preserve"><value>Enregistrement</value></data>
+  <data name="Admin.Reconciliation.Detail" xml:space="preserve"><value>Détail</value></data>
+  <data name="Admin.Reconciliation.Wallet" xml:space="preserve"><value>Portefeuille (disponible / réservé)</value></data>
+  <data name="Admin.Reconciliation.Ledger" xml:space="preserve"><value>Registre (disponible / réservé)</value></data>
+  <data name="Admin.Reconciliation.Rule.Checkout.PaidWithoutPayment" xml:space="preserve"><value>Paiement en ligne réglé sans paiement enregistré</value></data>
+  <data name="Admin.Reconciliation.Rule.Payment.RefundTotalMismatch" xml:space="preserve"><value>Montant remboursé différent des remboursements</value></data>
+  <data name="Admin.Reconciliation.Rule.Payment.StatusMismatch" xml:space="preserve"><value>Statut du paiement incohérent avec ses remboursements</value></data>
+  <data name="Admin.Reconciliation.Rule.SmsPurchase.CreditMissing" xml:space="preserve"><value>Achat SMS payé non crédité</value></data>
+  <data name="Admin.Reconciliation.Rule.SmsPurchase.CreditDuplicated" xml:space="preserve"><value>Achat SMS crédité plusieurs fois</value></data>
+  <data name="Admin.Reconciliation.Rule.SmsPurchase.CreditedUnpaid" xml:space="preserve"><value>Crédits accordés pour un achat non payé</value></data>
+  <data name="Admin.Reconciliation.Rule.SmsPurchase.RefundMismatch" xml:space="preserve"><value>Crédits remboursés différents du registre</value></data>
+  <data name="Admin.Reconciliation.Rule.Checkout.StuckPending" xml:space="preserve"><value>Paiement en ligne toujours en attente après expiration</value></data>
+  <data name="Admin.Reconciliation.Rule.SmsPurchase.StuckPending" xml:space="preserve"><value>Achat SMS en attente depuis plus d'un jour</value></data>
+  <data name="Admin.Reconciliation.Rule.Invoice.PaidShort" xml:space="preserve"><value>Facture payée pour un montant inférieur au dû</value></data>
+  <data name="Admin.Reconciliation.Rule.Webhook.Dead" xml:space="preserve"><value>Événement Stripe en échec à chaque tentative</value></data>
 </root>

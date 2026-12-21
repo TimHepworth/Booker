@@ -11,6 +11,7 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.Data.SqlClient" />
     <PackageReference Include="Stripe.net" />
+    <PackageReference Include="MailKit" />
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="Booker.UnitTests" />

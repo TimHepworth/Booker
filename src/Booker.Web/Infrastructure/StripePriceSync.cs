@@ -45,6 +45,20 @@ public sealed partial class StripePriceSync(IServiceScopeFactory scopes, IConfig
             return;
         }
 
+        try
+        {
+            await SyncAsync(prices, smsPrices, cancellationToken).ConfigureAwait(false);
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException and not Booker.Domain.Exceptions.BookerException)
+        {
+            // The database may not be reachable yet (Phase 15): start anyway, so /health/ready reports it and the host can
+            // retry, instead of the whole application failing to start. The ids are linked at the next start.
+            LogUnavailable(logger, exception);
+        }
+    }
+
+    private async Task SyncAsync(List<StripePriceSetting> prices, List<SmsPriceSetting> smsPrices, CancellationToken cancellationToken)
+    {
         await using var scope = scopes.CreateAsyncScope();
         var sms = scope.ServiceProvider.GetRequiredService<Booker.Application.Sms.ISmsWalletRepository>();
         foreach (var price in smsPrices.Where(p => !string.IsNullOrWhiteSpace(p.PriceId)))
@@ -75,6 +89,9 @@ public sealed partial class StripePriceSync(IServiceScopeFactory scopes, IConfig
     }
 
     public Task StopAsync(CancellationToken cancellationToken) => Task.CompletedTask;
+
+    [LoggerMessage(Level = LogLevel.Error, Message = "Stripe prices could not be linked at start-up because the database was not available.")]
+    private static partial void LogUnavailable(ILogger logger, Exception exception);
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "The Stripe price for {Plan} {Currency} {Interval} could not be linked ({Reason}).")]
     private static partial void LogFailed(ILogger logger, string plan, string currency, string interval, string reason);

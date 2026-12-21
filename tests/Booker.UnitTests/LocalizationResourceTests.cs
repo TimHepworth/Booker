@@ -25,6 +25,33 @@ public sealed partial class LocalizationResourceTests
         Assert.All(english.Concat(french), pair => Assert.False(string.IsNullOrWhiteSpace(pair.Value), pair.Key));
     }
 
+    /// <summary>
+    /// Phase 15 translation review: a French text may be the same as the English one only where the word is the same in
+    /// both languages (Date, Description, Notes, Type, Messages...) or is a code or a unit. Anything else that is the same
+    /// is an untranslated text. A new entry here needs a reviewer's agreement that it is right in French.
+    /// </summary>
+    private static readonly string[] SameInBothLanguages =
+    [
+        "Admin.Actor.Webhook", "Admin.Field.Action", "Admin.Field.Actions", "Admin.Field.Code", "Admin.Field.Kind",
+        "Admin.Field.Version", "Admin.Nav", "Admin.Nav.Transactions", "Admin.Sms.Messages", "Admin.Sms.Segments",
+        "Admin.TenantStatus.Active", "Attendance.Absent", "Billing.Invoice.Date", "Billing.Invoice.Pdf", "Common.MinutesShort",
+        "Common.Pages", "Contacts.KindLabel", "Currency.EUR", "Diary.Editor.Date", "Field.Description", "Field.DurationShort",
+        "Field.Note", "Field.ResourceType", "Field.TimeOffKind", "Js.Diary.Editor.Edit", "Notes.Title", "Plan.Name.Standard",
+        "Public.Hours", "Public.HoursMinutes", "Public.Minutes", "Public.Places", "ResourceTypes.Title", "Services.Minutes",
+        "Sms.Col.Date", "Sms.Col.Message", "Sms.Encoding.Gsm7", "Sms.Encoding.Ucs2", "Sms.Settings.Kind.Confirmation",
+    ];
+
+    [Fact]
+    public void French_texts_are_translated_except_words_that_are_the_same_in_both_languages()
+    {
+        var english = Load("SharedResource.resx");
+        var french = Load("SharedResource.fr.resx");
+
+        var same = english.Where(p => french.TryGetValue(p.Key, out var fr) && fr == p.Value).Select(p => p.Key).Order(StringComparer.Ordinal).ToList();
+        Assert.Empty(same.Except(SameInBothLanguages));
+        Assert.Empty(SameInBothLanguages.Except(same));
+    }
+
     [Fact]
     public void Format_placeholders_match_between_languages()
     {
