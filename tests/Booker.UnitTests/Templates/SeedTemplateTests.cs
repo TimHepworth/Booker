@@ -5,24 +5,13 @@ using Booker.Tests.Shared;
 
 namespace Booker.UnitTests.Templates;
 
-/// <summary>The industry catalogue (Phase 7): one platform template per business category, every industry covered once.</summary>
+/// <summary>The industry catalogue (Phase 7, extended in Phase 14): every business category has a platform template and every industry is covered by exactly one template of its category.</summary>
 public sealed partial class SeedTemplateTests
 {
+    // Every template in the seed folder is checked, so a new industry's template (Phase 14) is covered without a
+    // test change.
     private static readonly string[] FileNames =
-    [
-        "salon.treatment.v1.json",
-        "health.clinical.v1.json",
-        "therapy.counselling.v1.json",
-        "coaching.personal.v1.json",
-        "classes.group.v1.json",
-        "education.lessons.v1.json",
-        "professional.consultation.v1.json",
-        "mobile.onsite.v1.json",
-        "workshop.repairs.v1.json",
-        "property.viewings.v1.json",
-        "studio.creative.v1.json",
-        "fittings.personal.v1.json",
-    ];
+        [.. Directory.GetFiles(TemplateTestData.TemplatesFolder, "*.json").Select(Path.GetFileName).Order(StringComparer.Ordinal)!];
 
     public static TheoryData<string> Files => new(FileNames);
 
@@ -50,14 +39,14 @@ public sealed partial class SeedTemplateTests
     }
 
     [Fact]
-    public void There_is_one_template_per_category_and_every_industry_is_in_exactly_one_template_of_its_category()
+    public void Every_category_has_a_template_and_every_industry_is_in_exactly_one_template_of_its_category()
     {
         var documents = Documents();
         var categories = Categories();
         var industries = Industries();
 
-        Assert.Equal(FileNames.Length, Directory.GetFiles(TemplateTestData.TemplatesFolder, "*.json").Length);
-        Assert.Equal(categories.Values.Order(), documents.Select(d => d.Template.Category).Order());
+        Assert.True(FileNames.Length >= 12, $"Only {FileNames.Length} templates.");
+        Assert.Equal(categories.Values.Order(), documents.Select(d => d.Template.Category).Distinct().Order());
 
         var listed = documents.SelectMany(d => d.Template.Industries.Select(i => (Industry: i, d.Template.Category))).ToList();
         Assert.Equal(industries.Keys.Order(), listed.Select(l => l.Industry).Order());

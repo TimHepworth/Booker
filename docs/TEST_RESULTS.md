@@ -601,3 +601,44 @@ The first runs found: wrong ledger kind and audit action names in assertions; a 
 view (caught by the presentation rules test); axe contrast failures for `code` and outline buttons on table
 backgrounds in both themes; and sideways scroll on the plans page at phone width, caused by absolutely positioned
 visually hidden table headings escaping the scroll container. All fixed.
+
+## Phase 14: New industry acceptance test
+
+| | |
+|---|---|
+| Execution date | 21 Dec 2026 |
+| Environment | Cloud workspace, Ubuntu 24.04; .NET SDK 10.0.116; SQL Server 2022 in Docker; Chromium (Playwright, pre-installed); Node.js 22 |
+| Build command | `dotnet build Booker.sln` |
+| Build result | Succeeded, 0 warnings, 0 errors |
+| Test command | `dotnet test --project tests/<project> --no-build` for each project, with `BOOKER_TEST_SQL_ADMIN` and `BOOKER_E2E_CHROMIUM` set; `node --test "tests/js/*.test.mjs"` (20 passed) |
+| Result | **696 passed, 0 failed, 0 skipped** |
+
+| Project | Tests | Result |
+|---|---|---|
+| Booker.UnitTests | 350 | Passed |
+| Booker.ArchitectureTests | 47 | Passed |
+| Booker.IntegrationTests | 244 | Passed |
+| Booker.EndToEndTests | 35 | Passed |
+
+The migrator ran over the existing Phase 13 database: the new template was validated and published
+(`studio.music-rehearsal.v1.json: published`), the others unchanged. Fresh databases are deployed the same way by
+the test fixtures.
+
+New in Phase 14 (details in [NEW_INDUSTRY_ACCEPTANCE.md](NEW_INDUSTRY_ACCEPTANCE.md)):
+
+* `MusicRehearsalRoomsTests` (6 integration, the business's real resolved configuration): the industry is
+  selectable and resolves to its template, capabilities, fields and English/French terminology; rooms of 4, 6 and 10
+  with rates of 15, 25 and 40 an hour, priced per started hour for the length chosen; too many musicians refused;
+  1–8 hours in half-hour steps; overlaps and the 15-minute cleanup refused, six bands racing for one room and one
+  winning; optional staff with the engineer never double booked; weekly and fortnightly series with the taken date
+  reported; online booking with the musician count and band name stored.
+* `NewIndustryAdditionTests` (2 architecture): the industry's commit touches only allowed files, each documented;
+  the allow-list refuses engine, controller, procedure, schema and diary files.
+* `Phase14RehearsalRoomsTests` (2 end-to-end, English/light and French/dark): the industries page lists the new
+  industry, a band books a room online step by step (4 room choices, 15 lengths, price 120 for 2 h 30 in the large
+  room), the owner sees it in the room column with its cleanup; axe on every page; no sideways scroll on a phone.
+* The catalogue theories (`IndustryCatalogueTests`, `PublicBookingTests`, `SeedTemplateTests`) include the new
+  template; they fill required fields generically.
+
+The first runs found only wrong expectations in the new tests (refusal reason codes, one price, the "any room"
+choice). The diary card does not show the band name; see finding 1 in NEW_INDUSTRY_ACCEPTANCE.md.

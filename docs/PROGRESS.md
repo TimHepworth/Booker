@@ -4,14 +4,40 @@ _Last updated: 21 Dec 2026_
 
 ## Current phase
 
-**Phase 13: Dashboards and administration**, implemented and tested, **awaiting Tim's review**. Phases 0–12 are
-merged (PR #1–#14). Phase 13 makes no change to the booking engine. Live Twilio and Stripe test mode are still
-pending credentials.
+**Phase 14: New industry acceptance test**, passed, **awaiting Tim's review**. Phase 13 is in review (PR #15);
+Phase 14 is built on it. The industry was added with two configuration files and no engine change.
 
 ## Build status
 
-`dotnet build Booker.sln`: succeeded, 0 warnings, 0 errors (21 Dec 2026). All 683 tests pass.
+`dotnet build Booker.sln`: succeeded, 0 warnings, 0 errors (21 Dec 2026). All 696 tests pass.
 See [TEST_RESULTS.md](TEST_RESULTS.md).
+
+## Phase 14 completion report (spec §45)
+
+| | |
+|---|---|
+| **PHASE** | 14: New industry acceptance test |
+| **STATUS** | Passed, pending review |
+| **IMPLEMENTED** | **Private Music Rehearsal Rooms** added through configuration only: template `studio.music-rehearsal` v1 and industry `MusicRehearsalRooms` with English and French names. Every spec requirement (rooms, capacities, per-room prices, durations, optional staff, cleanup buffers, recurrence, conflict prevention, online booking, English/French terminology, light/dark themes) proved by tests against the generic engine. Architecture test checks the industry's commit against an allow-list and the documentation. Full report: [NEW_INDUSTRY_ACCEPTANCE.md](NEW_INDUSTRY_ACCEPTANCE.md) |
+| **DATABASE OBJECTS CREATED** | None. Seed: one industry row and two names in `005_Industries.sql`; one template file |
+| **FILES CREATED OR MODIFIED** | Industry commit: `database/seed/templates/studio.music-rehearsal.v1.json`, `database/seed/005_Industries.sql`. Tests: `MusicRehearsalRoomsTests`, `RehearsalStudio`, `RequiredFields`, `NewIndustryAdditionTests`, `Phase14RehearsalRoomsTests`; `SeedTemplateTests`, `IndustryCatalogueTests`, `PublicBookingTests` extended. Docs: NEW_INDUSTRY_ACCEPTANCE.md, DECISIONS ADR-097 and 098, TEMPLATE_SCHEMA §2 note, TEST_RESULTS, PROGRESS |
+| **TESTS EXECUTED** | 696: unit 350 (including 20 Node tests run as one), architecture 47, integration 244, end-to-end 35. All passed |
+| **BUILD RESULT** | Succeeded, 0 warnings |
+| **ARCHITECTURAL COMPLIANCE** | **Pass: the core architectural test.** No booking engine, controller, CRUD service, availability, conflict detection, appointment procedure, diary JavaScript or schema change (checked by `NewIndustryAdditionTests`) |
+| **STORED PROCEDURE COMPLIANCE** | Pass: no new procedures, no inline SQL in application code |
+| **TENANT ISOLATION** | Pass: unchanged; each test business is its own tenant |
+| **THEME / LOCALISATION COMPLIANCE** | Pass: English/light and French/dark in the browser, axe clean |
+| **INDUSTRY INDEPENDENCE** | Pass: the industry exists only as data |
+| **KNOWN ISSUES** | See below |
+| **NEXT PHASE** | Phase 15: Security and production readiness, after review |
+
+### Phase 14 notes and known limitations
+
+* Diary cards do not yet use the template's `display.appointmentLabel` or `showInDiary` fields (all templates); the
+  band name is stored but not on the card. Generic diary presentation work, not needed by the spec's requirements.
+* With optional staff, "Room with sound engineer" is booked without an engineer when the engineer is busy and was
+  not named. That is the generic meaning of Optional; a business can make staff Required.
+* The allow-list test needs git history; in a copy without it the test reports itself skipped.
 
 ## Phase 13 completion report (spec §45)
 
@@ -523,11 +549,12 @@ Tim's Phase 0 focus points:
 * Phase 4 generic booking engine.
 * Phase 5 universal diary.
 * Phases 6–12 (merged).
-* Phase 13 dashboards and administration (this report).
+* Phase 13 dashboards and administration (in review).
+* Phase 14 new industry acceptance test (this report).
 
 ## Outstanding requirements
 
-* Phases 14–15 (see DEVELOPMENT_PLAN.md).
+* Phase 15 (see DEVELOPMENT_PLAN.md).
 * Phase 1 follow-ups listed under known issues.
 * Commit DEPLOYMENT.md in Phase 15.
 
@@ -543,4 +570,4 @@ Tim's Phase 0 focus points:
 
 ## Next action
 
-Tim reviews the Phase 13 pull request. Phase 14 (new industry acceptance test) follows straight on, as Tim asked.
+Tim reviews the Phase 13 and Phase 14 pull requests. After approval, Phase 15 (security and production readiness) starts.

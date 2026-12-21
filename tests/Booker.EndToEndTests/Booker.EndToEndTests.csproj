@@ -27,6 +27,7 @@
     <Compile Include="..\Booker.IntegrationTests\BookingWorld.cs" Link="Shared\BookingWorld.cs" />
     <Compile Include="..\Booker.IntegrationTests\PublicBusinessSetup.cs" Link="Shared\PublicBusinessSetup.cs" />
     <Compile Include="..\Booker.IntegrationTests\StudioTemplate.cs" Link="Shared\StudioTemplate.cs" />
+    <Compile Include="..\Booker.IntegrationTests\RehearsalStudio.cs" Link="Shared\RehearsalStudio.cs" />
     <Using Include="Xunit" />
     <None Include="..\Booker.IntegrationTests\Sql\*.sql" Link="Sql\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
