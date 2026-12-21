@@ -486,3 +486,46 @@ Tim's confirmation), **Superseded**.
   modified file.
 * **Reason:** New industries must be added by configuration only (CLAUDE.md core architectural test).
 
+### ADR-047: Diary column moves go through the engine's reschedule
+
+* **Status:** Accepted (Phase 5). Engine change under ADR-046.
+* **Decision:** Dragging an appointment to another staff or resource column calls `RescheduleAsync` with the
+  new owner in place of the old one (new optional `staffIds` / `resourceIds` parameters). The engine plans it
+  exactly like a new booking: qualification, hours, time off, conflicts and the row version are all checked
+  again, and the procedure's conflict check stays authoritative.
+* **Reason:** Spec §14 ("drag between staff where permitted") without a second move path. "Where permitted"
+  is whatever the engine allows for that business's configuration.
+* **Alternatives:** `UpdateAsync` with a rebuilt request. Rejected: it replaces attendees, which would rewrite
+  their booking history on every drag.
+
+### ADR-048: The diary works in local wall-clock time; the browser never converts time zones
+
+* **Status:** Accepted (Phase 5)
+* **Decision:** The diary feed sends every time as `yyyy-MM-ddTHH:mm` in the diary location's time zone, with
+  shading as minutes after local midnight. Moves send back a local date and time, which the server converts
+  with `BookingClock` (ADR-045). The JavaScript does its date arithmetic on plain dates, so the browser's own time
+  zone and clock changes cannot move anything. When the browser is in another zone the diary says which zone it
+  shows (ARCHITECTURE §7.8).
+* **Reason:** One set of clock-change rules, in one place, tested in .NET.
+
+### ADR-049: One generic diary module, driven by a configuration object
+
+* **Status:** Accepted (Phase 5)
+* **Decision:** `/app/diary` renders one page and one ES module (`wwwroot/js/modules/diary/`). The page
+  embeds a `DiaryClientConfig` built from the resolved configuration: column type and the column types the
+  business can switch between, slot size, visible hours, default and phone views, terms, statuses and
+  transitions, buffers, variable durations, locations and services. The editor's fields come from the same
+  configuration and the business's appointment fields. An architecture test keeps industry and template names
+  out of the diary code and forbids a second diary module.
+* **Reason:** Phase 5 acceptance: switching template changes diary presentation without duplicating diary
+  code. Shown by tests with the salon template (stylist columns) and a rehearsal-rooms template (room columns,
+  30-minute slots, buffers, variable lengths, band-name field).
+
+### ADR-050: Diary tests: Node's built-in runner for layout maths, axe in Playwright
+
+* **Status:** Accepted (Phase 5)
+* **Decision:** The diary's layout maths (`layout.js`: dates, weeks, months, lanes, snapping, midnight
+  splitting, shading) is pure and tested with `node --test tests/js/*.test.mjs`, with no npm packages. A unit test
+  runs the same command so `dotnet test` covers it (skipped, visibly, without Node). Accessibility is checked in
+  the end-to-end tests with `Deque.AxeCore.Playwright` (WCAG 2.2 AA rules; serious and critical findings fail).
+* **Reason:** Spec testing requirements for Phase 5 without adding a JavaScript build chain.

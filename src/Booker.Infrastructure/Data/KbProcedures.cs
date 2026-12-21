@@ -272,6 +272,7 @@ public static class KbProcedures
         public static readonly StoredProcedure Get = new("dbo.KB_SP_Appointment_Get");
         public static readonly StoredProcedure CheckConflicts = new("dbo.KB_SP_Appointment_CheckConflicts");
         public static readonly StoredProcedure ReleaseExpiredHolds = new("dbo.KB_SP_Appointment_ReleaseExpiredHolds");
+        public static readonly StoredProcedure ListForDiary = new("dbo.KB_SP_Appointment_ListForDiary");
     }
 
     public static class AppointmentAttendee

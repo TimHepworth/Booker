@@ -4,14 +4,49 @@ _Last updated: 21 Dec 2026_
 
 ## Current phase
 
-**Phase 4: Generic booking engine**, implemented and tested, **awaiting Tim's review**. The engine is now
-frozen under change control (ADR-046, [ENGINE_FREEZE_REVIEW.md](ENGINE_FREEZE_REVIEW.md)).
-Phases 0–3 are merged (PR #1, #2, #3, #5), with the SQL Server 2019 fix (PR #4).
+**Phase 5: Universal diary interface**, implemented and tested, **awaiting Tim's review**.
+Phases 0–4 are merged (PR #1, #2, #3, #5, #6), with the SQL Server 2019 fix (PR #4). The engine is frozen
+under change control (ADR-046); Phase 5 made one recorded change to it (ADR-047).
 
 ## Build status
 
-`dotnet build Booker.sln`: succeeded, 0 warnings, 0 errors (21 Dec 2026). All 384 tests pass.
+`dotnet build Booker.sln`: succeeded, 0 warnings, 0 errors (21 Dec 2026). All 396 tests pass.
 See [TEST_RESULTS.md](TEST_RESULTS.md).
+
+## Phase 5 completion report (spec §45)
+
+| | |
+|---|---|
+| **PHASE** | 5: Universal diary interface |
+| **STATUS** | Complete, pending review |
+| **IMPLEMENTED** | `/app/diary` with day, week, month and list (agenda) views; staff columns, resource columns or one column, switchable where the business uses both; date navigation, today, date picker; filters by location, staff, resource, service and status; shading for working hours, breaks, time off, closures and opening hours; preparation and clean-up buffers; current-time line; colour by service and style by status; tooltips (with the same text on the element for screen readers); midnight-crossing appointments split across days; side-by-side overlaps; click an empty slot to book; drag to move, drag the bottom edge to resize, drag to another column to reassign, all re-checked by the server, with the appointment put back and a localised reason when refused; keyboard moves and resizes (Alt + arrows) announced to screen readers; touch drag after a long press; on phones the template's phone view (list by default) with large touch targets; editor in an offcanvas panel (customer search, service, staff, resource, location, date, time, length, status, notes, the business's appointment fields, "book outside hours", cancel with confirmation); English and French; light and dark |
+| **DATABASE OBJECTS CREATED** | `KB_SP_Appointment_ListForDiary` (122 procedures). No migration |
+| **FILES CREATED OR MODIFIED** | `database/stored-procedures/KB_SP_Appointment_ListForDiary.sql`; `src/Booker.Application/Diary/**` (feed, shading, moves); `AppointmentBookingService.RescheduleAsync` (optional new staff/resources, ADR-047); `DiaryRepository.cs`, `KbProcedures`; `DiaryController.cs`, `DiaryViewModels.cs`, `Views/Diary/Index.cshtml`, sidebar link; `wwwroot/js/modules/diary/{layout,diary,editor}.js`, `diary-page.js`, `http.js` JSON helpers; diary styles and tokens; 101 English and French strings (diary, statuses, every `Booking.*` reason); tests (unit, JS, integration, end-to-end, architecture), test template `tests/Shared/Templates/test.rehearsal-rooms.v1.json`; docs: DECISIONS (ADR-047 to 050), DATABASE, ENGINE_FREEZE_REVIEW change log, PROGRESS, TEST_RESULTS |
+| **TESTS EXECUTED** | 396: unit 231 (including 15 Node tests run as one), architecture 42, integration 108, end-to-end 15. All passed |
+| **BUILD RESULT** | Succeeded, 0 warnings |
+| **ARCHITECTURAL COMPLIANCE** | Pass: no inline SQL; one diary module driven by configuration (new architecture test); engine change recorded |
+| **STORED PROCEDURE COMPLIANCE** | Pass: tenant-scoped, catalogued, no dynamic SQL |
+| **TENANT ISOLATION** | Pass: another business's appointments cannot be read, moved or listed (integration test) |
+| **THEME / LOCALISATION COMPLIANCE** | Pass: end-to-end flows in light/English and dark/French; colours only from tokens; axe finds no serious issues in either theme |
+| **INDUSTRY INDEPENDENCE** | Pass: salon (stylist columns) and rehearsal rooms (room columns) use the same page, script and endpoints |
+| **KNOWN ISSUES** | See below |
+| **NEXT PHASE** | Phase 6: Advanced booking, after review |
+
+### Phase 5 notes and known limitations
+
+* The editor edits an appointment's first service, first staff member and first resource. Appointments with
+  several services keep the others unchanged; adding services in the editor comes with Phase 6 (multiple
+  services, group sessions, attendees list, recurrence).
+* Appointment fields marked "show in diary" and the template's `display` settings (label and tooltip fields,
+  colour by resource) are not used on the diary blocks yet; blocks show customer, service and status.
+* The week view shows the location's opening hours as shading unless one staff member or resource is
+  filtered.
+* There is no quick "new customer" in the editor; customers are added on the customers screen.
+* Moving between locations from the diary is not offered; the editor's location field does it.
+* On a phone, the business switcher and the language selector in the top bar overlap at 375px wide (layout from
+  Phase 1, not the diary).
+* The test template for rehearsal rooms uses a test-only industry; the real studio industries arrive in
+  Phase 7.
 
 ## Phase 4 completion report (spec §45)
 
@@ -46,7 +81,7 @@ See [TEST_RESULTS.md](TEST_RESULTS.md).
 * Recurrence, waiting lists, attendance, packages and linked appointments are Phase 6, on top of the frozen engine.
 * `KB_SP_Appointment_ReleaseExpiredHolds` exists but nothing runs it on a schedule yet (the background job host
   arrives with notifications). Expired holds already stop blocking time without it.
-* The diary list procedures (`KB_SP_Appointment_ListForDiary`) come with the diary in Phase 5.
+* The diary list procedures (`KB_SP_Appointment_ListForDiary`) come with the diary in Phase 5 (done).
 
 ## Phase 3 completion report (spec §45)
 
@@ -252,4 +287,4 @@ Tim's Phase 0 focus points:
 
 ## Next action
 
-Tim reviews the Phase 4 pull request. After approval, Phase 5 (Universal diary interface) starts.
+Tim reviews the Phase 5 pull request. After approval, Phase 6 (Advanced booking) starts.

@@ -388,3 +388,445 @@ body {
 .kb-onboarding-card {
     border-left: 4px solid var(--kb-accent);
 }
+
+/* ------------------------------------------------------------------ Diary (spec §14) */
+
+.kb-colour-blue { --kb-swatch: var(--kb-palette-blue); }
+.kb-colour-teal { --kb-swatch: var(--kb-palette-teal); }
+.kb-colour-green { --kb-swatch: var(--kb-palette-green); }
+.kb-colour-amber { --kb-swatch: var(--kb-palette-amber); }
+.kb-colour-red { --kb-swatch: var(--kb-palette-red); }
+.kb-colour-purple { --kb-swatch: var(--kb-palette-purple); }
+.kb-colour-pink { --kb-swatch: var(--kb-palette-pink); }
+.kb-colour-slate { --kb-swatch: var(--kb-palette-slate); }
+
+.kb-diary {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    min-height: 0;
+}
+
+.kb-diary-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+
+.kb-diary-title {
+    min-width: 12rem;
+}
+
+.kb-diary-datepicker {
+    width: auto;
+}
+
+.kb-diary-filters {
+    padding: 0.5rem 0;
+}
+
+.kb-diary-body {
+    background: var(--kb-surface);
+    border: 1px solid var(--kb-border);
+    border-radius: 0.5rem;
+    min-height: 12rem;
+    overflow: hidden;
+}
+
+.kb-diary-body[aria-busy="true"] {
+    opacity: 0.6;
+}
+
+.kb-diary-empty {
+    padding: 2rem 1rem;
+    text-align: center;
+    margin: 0;
+}
+
+.kb-diary-grid {
+    --kb-diary-gutter: 3.5rem;
+    display: flex;
+    flex-direction: column;
+    height: min(75vh, 60rem);
+    overflow-x: auto;
+}
+
+.kb-diary-head,
+.kb-diary-rows {
+    display: grid;
+    grid-template-columns: var(--kb-diary-gutter) repeat(var(--kb-diary-columns), minmax(7.5rem, 1fr));
+    min-width: calc(var(--kb-diary-gutter) + var(--kb-diary-columns) * 7.5rem);
+}
+
+.kb-diary-head {
+    border-bottom: 1px solid var(--kb-border);
+    background: var(--kb-surface);
+    position: sticky;
+    top: 0;
+    z-index: 3;
+}
+
+.kb-diary-colhead {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    padding: 0.4rem 0.5rem;
+    font-weight: 600;
+    font-size: 0.875rem;
+    border-left: 1px solid var(--kb-diary-line-strong);
+    min-width: 0;
+}
+
+.kb-diary-daylink {
+    font-weight: 600;
+    font-size: 0.875rem;
+    padding: 0;
+    text-decoration: none;
+}
+
+.kb-diary-daylink[aria-current="date"],
+.kb-month-date[aria-current="date"] {
+    color: var(--kb-accent-contrast);
+    background: var(--kb-accent);
+    border-radius: 1rem;
+    padding: 0 0.5rem;
+}
+
+.kb-diary-scroll {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    min-width: max-content;
+}
+
+.kb-diary-rows {
+    position: relative;
+}
+
+.kb-diary-gutter {
+    position: relative;
+}
+
+.kb-diary-hour {
+    position: absolute;
+    right: 0.4rem;
+    transform: translateY(-0.55em);
+    font-size: 0.75rem;
+    color: var(--kb-text-muted);
+}
+
+.kb-diary-hour:first-child {
+    transform: none;
+}
+
+.kb-diary-col {
+    position: relative;
+    border-left: 1px solid var(--kb-diary-line-strong);
+    background-image:
+        repeating-linear-gradient(to bottom, var(--kb-diary-line-strong) 0 1px, transparent 1px var(--kb-diary-hourpx)),
+        repeating-linear-gradient(to bottom, var(--kb-diary-line) 0 1px, transparent 1px var(--kb-diary-slot));
+    background-position: 0 var(--kb-diary-hour-offset), 0 0;
+    cursor: copy;
+}
+
+.kb-diary-shade {
+    position: absolute;
+    left: 0;
+    right: 0;
+    background: repeating-linear-gradient(135deg, var(--kb-diary-shade) 0 6px, var(--kb-diary-shade-stripe) 6px 12px);
+    pointer-events: none;
+}
+
+.kb-diary-buffer {
+    position: absolute;
+    border-radius: 0.25rem;
+    background: repeating-linear-gradient(45deg, transparent 0 4px, var(--kb-diary-buffer) 4px 6px);
+    border: 1px dashed var(--kb-diary-buffer);
+    pointer-events: none;
+    z-index: 1;
+}
+
+.kb-diary-now {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: var(--kb-diary-now);
+    z-index: 4;
+    pointer-events: none;
+}
+
+.kb-diary-now::before {
+    content: "";
+    position: absolute;
+    left: -4px;
+    top: -3px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--kb-diary-now);
+}
+
+.kb-appt {
+    position: absolute;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    padding: 0.15rem 0.4rem;
+    border-radius: 0.35rem;
+    border-left: 4px solid var(--kb-swatch, var(--kb-accent));
+    background: color-mix(in srgb, var(--kb-swatch, var(--kb-accent)) 16%, var(--kb-surface));
+    color: var(--kb-text);
+    font-size: 0.78rem;
+    line-height: 1.25;
+    cursor: pointer;
+    user-select: none;
+    box-shadow: var(--kb-shadow);
+}
+
+.kb-appt:focus-visible {
+    outline: 2px solid var(--kb-accent);
+    outline-offset: 1px;
+    z-index: 5;
+}
+
+.kb-appt-movable {
+    cursor: grab;
+    touch-action: pan-y;
+}
+
+.kb-appt-dragging {
+    cursor: grabbing;
+    opacity: 0.85;
+    z-index: 6;
+    box-shadow: 0 6px 16px color-mix(in srgb, var(--kb-text) 25%, transparent);
+}
+
+.kb-appt-armed {
+    outline: 2px dashed var(--kb-accent);
+}
+
+.kb-appt-saving {
+    opacity: 0.6;
+}
+
+.kb-appt-refused {
+    animation: kb-refused 0.6s ease-in-out 2;
+}
+
+@keyframes kb-refused {
+    50% { box-shadow: 0 0 0 3px var(--kb-diary-refused); }
+}
+
+.kb-appt-time {
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.kb-appt-title,
+.kb-appt-meta,
+.kb-appt-status {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.kb-appt-meta,
+.kb-appt-status {
+    color: var(--kb-text-muted);
+}
+
+.kb-appt-resize {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 8px;
+    cursor: ns-resize;
+}
+
+.kb-appt-resize::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: 2px;
+    width: 1.5rem;
+    height: 2px;
+    margin-left: -0.75rem;
+    border-radius: 1px;
+    background: var(--kb-text-muted);
+    opacity: 0.6;
+}
+
+.kb-appt-continues-before {
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+}
+
+.kb-appt-continues-after {
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+}
+
+/* Status styles: tentative appointments are dashed, finished ones are muted, cancelled ones are struck through. */
+.kb-status-Pending,
+.kb-status-Reserved {
+    border-left-style: dashed;
+    background: var(--kb-surface);
+}
+
+.kb-status-Completed,
+.kb-status-NoShow {
+    opacity: 0.7;
+}
+
+.kb-status-Cancelled {
+    opacity: 0.6;
+    text-decoration: line-through;
+}
+
+.kb-month-day {
+    width: 14.28%;
+    height: 7rem;
+    vertical-align: top;
+    padding: 0.25rem !important;
+}
+
+.kb-month-outside {
+    background: var(--kb-surface-subtle);
+}
+
+.kb-month-outside .kb-month-date {
+    color: var(--kb-text-muted);
+}
+
+.kb-month-date {
+    font-size: 0.85rem;
+    font-weight: 600;
+    padding: 0 0.25rem;
+    text-decoration: none;
+}
+
+.kb-month-chip {
+    display: block;
+    width: 100%;
+    margin-top: 2px;
+    padding: 0 0.3rem;
+    border: 0;
+    border-left: 3px solid var(--kb-swatch, var(--kb-accent));
+    border-radius: 0.25rem;
+    background: color-mix(in srgb, var(--kb-swatch, var(--kb-accent)) 14%, var(--kb-surface));
+    color: var(--kb-text);
+    font-size: 0.75rem;
+    text-align: start;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.kb-agenda {
+    padding: 0.75rem;
+}
+
+.kb-agenda-day + .kb-agenda-day {
+    margin-top: 1rem;
+}
+
+.kb-agenda-item {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    width: 100%;
+    min-height: 3rem;
+    padding: 0.6rem 0.75rem;
+    border: 0;
+    border-left: 4px solid var(--kb-swatch, var(--kb-accent));
+    background: transparent;
+    color: var(--kb-text);
+    text-align: start;
+}
+
+.kb-agenda-time {
+    font-weight: 600;
+    white-space: nowrap;
+    min-width: 6.5rem;
+}
+
+.kb-agenda-main {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.kb-agenda-meta {
+    font-size: 0.85rem;
+    color: var(--kb-text-muted);
+}
+
+.kb-status-badge {
+    background: var(--kb-surface-subtle);
+    color: var(--kb-text);
+    border: 1px solid var(--kb-border);
+    font-weight: 500;
+}
+
+.kb-diary-editor {
+    --bs-offcanvas-width: min(30rem, 100vw);
+}
+
+.kb-customer-option {
+    display: block;
+    width: 100%;
+    padding: 0.5rem 0.75rem;
+    border: 0;
+    background: transparent;
+    color: var(--kb-text);
+    text-align: start;
+}
+
+@media (max-width: 767.98px) {
+    .kb-diary-grid {
+        height: 70vh;
+    }
+
+    .kb-appt {
+        font-size: 0.85rem;
+    }
+
+    .kb-appt-resize {
+        height: 14px;
+    }
+
+    .kb-month-day {
+        height: 5rem;
+    }
+}
+
+/* Tooltips never catch the pointer, so they can't cover a drag or resize handle. */
+.tooltip {
+    pointer-events: none;
+}
+
+/* Diary toolbar buttons use the token colours (Bootstrap's grey outline is too faint on our surfaces). */
+.kb-diary .btn-outline-secondary {
+    --bs-btn-color: var(--kb-text);
+    --bs-btn-border-color: var(--kb-border);
+    --bs-btn-bg: var(--kb-surface);
+    --bs-btn-hover-color: var(--kb-text);
+    --bs-btn-hover-bg: var(--kb-surface-subtle);
+    --bs-btn-hover-border-color: var(--kb-border);
+    --bs-btn-active-color: var(--kb-accent-contrast);
+    --bs-btn-active-bg: var(--kb-accent);
+    --bs-btn-active-border-color: var(--kb-accent);
+    --bs-btn-disabled-color: var(--kb-text-muted);
+    --bs-btn-disabled-bg: var(--kb-surface);
+    --bs-btn-disabled-border-color: var(--kb-border);
+}
+
+.kb-diary .btn {
+    transition: none;
+}

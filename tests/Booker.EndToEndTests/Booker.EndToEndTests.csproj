@@ -10,6 +10,7 @@
     <PackageReference Include="Testcontainers.MsSql" />
     <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
     <PackageReference Include="Microsoft.Playwright" />
+    <PackageReference Include="Deque.AxeCore.Playwright" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\Booker.Web\Booker.Web.csproj" />
@@ -21,6 +22,8 @@
     <Compile Include="..\Booker.IntegrationTests\SqlServerFixture.cs" Link="Shared\SqlServerFixture.cs" />
     <Compile Include="..\Booker.IntegrationTests\BookerWebFactory.cs" Link="Shared\BookerWebFactory.cs" />
     <Compile Include="..\Booker.IntegrationTests\TestData.cs" Link="Shared\TestData.cs" />
+    <Compile Include="..\Booker.IntegrationTests\BookingWorld.cs" Link="Shared\BookingWorld.cs" />
+    <Compile Include="..\Booker.IntegrationTests\StudioTemplate.cs" Link="Shared\StudioTemplate.cs" />
     <Using Include="Xunit" />
     <None Include="..\Booker.IntegrationTests\Sql\*.sql" Link="Sql\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>

@@ -31,6 +31,9 @@ public static class DependencyInjection
         services.AddScoped<BookingPlanner>();
         services.AddScoped<AppointmentBookingService>();
         services.AddScoped<AvailabilityService>();
+
+        // Diary (Phase 5): reads the visible range and applies moves through the engine.
+        services.AddScoped<Diary.DiaryService>();
         return services;
     }
 }

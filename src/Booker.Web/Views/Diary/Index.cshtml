@@ -1,0 +1,225 @@
+@using System.Text.Json
+@model DiaryPageModel
+@{
+    Layout = "_AppLayout";
+    var config = Model.Config;
+    var json = JsonSerializer.Serialize(config, new JsonSerializerOptions(JsonSerializerDefaults.Web));
+    string Term(string key) => config.Terms[key];
+}
+<div class="kb-diary" data-kb-diary>
+    <div class="kb-diary-toolbar">
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+            <div class="btn-group" role="group" aria-label="@L["Diary.Toolbar.Navigate"]">
+                <button type="button" class="btn btn-outline-secondary btn-sm" data-kb-diary-nav="prev" aria-label="@L["Diary.Toolbar.Previous"]"><i class="bi bi-chevron-left" aria-hidden="true"></i></button>
+                <button type="button" class="btn btn-outline-secondary btn-sm" data-kb-diary-nav="today">@L["Diary.Toolbar.Today"]</button>
+                <button type="button" class="btn btn-outline-secondary btn-sm" data-kb-diary-nav="next" aria-label="@L["Diary.Toolbar.Next"]"><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+            </div>
+            <label class="visually-hidden" for="kb-diary-date">@L["Diary.Toolbar.Date"]</label>
+            <input type="date" id="kb-diary-date" class="form-control form-control-sm kb-diary-datepicker" data-kb-diary-date />
+            <h1 class="h5 mb-0 kb-diary-title" data-kb-diary-title aria-live="polite"></h1>
+        </div>
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+            <div class="btn-group" role="group" aria-label="@L["Diary.Toolbar.View"]">
+                @foreach (var view in new[] { "Day", "Week", "Month", "Agenda" })
+                {
+                    <button type="button" class="btn btn-outline-secondary btn-sm" data-kb-diary-view="@view" aria-pressed="false">@L["Diary.View." + view]</button>
+                }
+            </div>
+            @if (config.ColumnTypes.Count > 1)
+            {
+                <div class="btn-group" role="group" aria-label="@L["Diary.Toolbar.Columns"]">
+                    @foreach (var type in config.ColumnTypes)
+                    {
+                        var label = type switch { "Staff" => Term("staffPlural"), "Resource" => Term("resourcePlural"), _ => Term("locationPlural") };
+                        <button type="button" class="btn btn-outline-secondary btn-sm" data-kb-diary-columns="@type" aria-pressed="false">@label</button>
+                    }
+                </div>
+            }
+            <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-toggle="collapse" data-bs-target="#kb-diary-filters"
+                    aria-expanded="false" aria-controls="kb-diary-filters"><i class="bi bi-funnel" aria-hidden="true"></i> @L["Diary.Toolbar.Filters"]</button>
+            @if (config.CanEdit)
+            {
+                <button type="button" class="btn btn-primary btn-sm" data-kb-diary-new><i class="bi bi-plus-lg" aria-hidden="true"></i> @L["Diary.Toolbar.New", Term("appointment")]</button>
+            }
+        </div>
+    </div>
+
+    <div class="collapse" id="kb-diary-filters">
+        <div class="kb-diary-filters row g-2">
+            @if (config.Locations.Count > 1)
+            {
+                <div class="col-6 col-md-3">
+                    <label class="form-label small mb-1" for="kb-filter-location">@Term("location")</label>
+                    <select class="form-select form-select-sm" id="kb-filter-location" data-kb-diary-filter="location">
+                        @foreach (var location in config.Locations)
+                        {
+                            <option value="@location.Id">@location.Name</option>
+                        }
+                    </select>
+                </div>
+            }
+            @if (config.UsesStaff)
+            {
+                <div class="col-6 col-md-3">
+                    <label class="form-label small mb-1" for="kb-filter-staff">@Term("staff")</label>
+                    <select class="form-select form-select-sm" id="kb-filter-staff" data-kb-diary-filter="staff"><option value="">@L["Diary.Filter.All"]</option></select>
+                </div>
+            }
+            @if (config.UsesResources)
+            {
+                <div class="col-6 col-md-3">
+                    <label class="form-label small mb-1" for="kb-filter-resource">@Term("resource")</label>
+                    <select class="form-select form-select-sm" id="kb-filter-resource" data-kb-diary-filter="resource"><option value="">@L["Diary.Filter.All"]</option></select>
+                </div>
+            }
+            <div class="col-6 col-md-3">
+                <label class="form-label small mb-1" for="kb-filter-service">@Term("service")</label>
+                <select class="form-select form-select-sm" id="kb-filter-service" data-kb-diary-filter="service">
+                    <option value="">@L["Diary.Filter.All"]</option>
+                    @foreach (var service in config.Services)
+                    {
+                        <option value="@service.Id">@service.Name</option>
+                    }
+                </select>
+            </div>
+            <div class="col-6 col-md-3">
+                <label class="form-label small mb-1" for="kb-filter-status">@L["Diary.Filter.Status"]</label>
+                <select class="form-select form-select-sm" id="kb-filter-status" data-kb-diary-filter="status">
+                    <option value="active">@L["Diary.Filter.NotCancelled"]</option>
+                    <option value="all">@L["Diary.Filter.All"]</option>
+                    @foreach (var status in config.Statuses)
+                    {
+                        <option value="@status.Code">@status.Label</option>
+                    }
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <p class="small text-body-secondary mb-1" data-kb-diary-zone hidden></p>
+    <div class="kb-diary-body" data-kb-diary-body></div>
+    <div class="visually-hidden" role="status" aria-live="polite" data-kb-diary-live></div>
+    @if (config.CanEdit)
+    {
+        <p class="small text-body-secondary mt-2 mb-0 kb-diary-help d-none d-md-block"><i class="bi bi-keyboard" aria-hidden="true"></i> @L["Diary.KeyboardHelp"]</p>
+    }
+</div>
+
+<div class="offcanvas offcanvas-end kb-diary-editor" tabindex="-1" id="kb-diary-editor" aria-labelledby="kb-editor-title" data-kb-diary-editor>
+    <div class="offcanvas-header border-bottom">
+        <h2 class="h5 offcanvas-title" id="kb-editor-title" data-kb-editor-title></h2>
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="@L["Common.Close"]" data-kb-editor-close></button>
+    </div>
+    <div class="offcanvas-body">
+        <form novalidate data-kb-editor-form>
+            <input type="hidden" name="RowVersion" />
+            <input type="hidden" name="CustomerId" />
+            <div class="alert alert-danger" role="alert" tabindex="-1" data-kb-editor-error hidden></div>
+
+            <dl class="row small mb-3" data-kb-editor-existing hidden>
+                <dt class="col-5">@L["Diary.Editor.Reference"]</dt>
+                <dd class="col-7 mb-1" data-kb-editor-reference></dd>
+                <dt class="col-5">@L["Diary.Editor.Price"]</dt>
+                <dd class="col-7 mb-0" data-kb-editor-price></dd>
+            </dl>
+
+            <div class="mb-3">
+                <label class="form-label" for="kb-editor-customer">@Term("customer")</label>
+                <p class="form-control-plaintext fw-semibold py-0 mb-1" data-kb-customer-chosen hidden></p>
+                <input type="search" class="form-control" id="kb-editor-customer" autocomplete="off" data-kb-customer-search
+                       placeholder="@L["Diary.Editor.SearchCustomer"]" aria-describedby="kb-editor-customer-help" />
+                <div id="kb-editor-customer-help" class="form-text">@L["Diary.Editor.SearchHelp"]</div>
+                <ul class="list-group mt-1 kb-customer-results" data-kb-customer-results aria-live="polite"></ul>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label" for="kb-editor-service">@Term("service")</label>
+                <select class="form-select" id="kb-editor-service" name="ServiceId" required>
+                    <option value="">@L["Common.NoneSelected"]</option>
+                    @foreach (var service in config.Services)
+                    {
+                        <option value="@service.Id">@service.Name</option>
+                    }
+                </select>
+            </div>
+
+            @if (config.UsesStaff)
+            {
+                <div class="mb-3">
+                    <label class="form-label" for="kb-editor-staff">@Term("staff")</label>
+                    <select class="form-select" id="kb-editor-staff" name="StaffId"></select>
+                </div>
+            }
+            @if (config.UsesResources)
+            {
+                <div class="mb-3">
+                    <label class="form-label" for="kb-editor-resource">@Term("resource")</label>
+                    <select class="form-select" id="kb-editor-resource" name="ResourceId"></select>
+                </div>
+            }
+            @if (config.Locations.Count > 1)
+            {
+                <div class="mb-3">
+                    <label class="form-label" for="kb-editor-location">@Term("location")</label>
+                    <select class="form-select" id="kb-editor-location" name="LocationId">
+                        @foreach (var location in config.Locations)
+                        {
+                            <option value="@location.Id">@location.Name</option>
+                        }
+                    </select>
+                </div>
+            }
+
+            <div class="row g-2 mb-3">
+                <div class="col-6">
+                    <label class="form-label" for="kb-editor-date">@L["Diary.Editor.Date"]</label>
+                    <input type="date" class="form-control" id="kb-editor-date" name="Date" required />
+                </div>
+                <div class="col-6">
+                    <label class="form-label" for="kb-editor-time">@L["Diary.Editor.Time"]</label>
+                    <input type="time" class="form-control" id="kb-editor-time" name="Time" step="@(config.SlotMinutes * 60)" required />
+                </div>
+                @if (config.VariableDuration)
+                {
+                    <div class="col-6">
+                        <label class="form-label" for="kb-editor-duration">@L["Diary.Editor.Duration"]</label>
+                        <input type="number" class="form-control" id="kb-editor-duration" name="Duration" min="@config.DurationStepMinutes" max="1440" step="@config.DurationStepMinutes" />
+                    </div>
+                }
+            </div>
+
+            <div class="mb-3" data-kb-editor-status hidden>
+                <label class="form-label" for="kb-editor-status">@L["Diary.Editor.Status"]</label>
+                <select class="form-select" id="kb-editor-status" name="Status"></select>
+            </div>
+
+            <partial name="_CustomFields" model="Model.AppointmentFields" />
+
+            <div class="mb-3">
+                <label class="form-label" for="kb-editor-notes">@L["Diary.Editor.Notes"]</label>
+                <textarea class="form-control" id="kb-editor-notes" name="Notes" rows="3" maxlength="2000"></textarea>
+            </div>
+
+            <div class="form-check mb-3">
+                <input class="form-check-input" type="checkbox" id="kb-editor-anyway" name="IgnoreWorkingHours" value="true" />
+                <label class="form-check-label" for="kb-editor-anyway">@L["Diary.Editor.BookAnyway"]</label>
+            </div>
+
+            <div class="d-flex flex-wrap gap-2 align-items-center">
+                <button type="submit" class="btn btn-primary" data-kb-editor-save>@L["Common.Save"]</button>
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="offcanvas" data-kb-editor-close>@L["Common.Close"]</button>
+                <button type="button" class="btn btn-outline-danger ms-auto" data-kb-editor-cancel hidden>@L["Diary.Editor.Cancel", Term("appointment")]</button>
+            </div>
+            <div class="alert alert-warning mt-3 mb-0" role="alertdialog" aria-labelledby="kb-editor-confirm-text" data-kb-editor-confirm hidden>
+                <p class="mb-2" id="kb-editor-confirm-text">@L["Diary.Editor.CancelConfirm", Term("appointment")]</p>
+                <button type="button" class="btn btn-danger btn-sm" data-kb-editor-confirm-yes>@L["Diary.Editor.CancelYes"]</button>
+                <button type="button" class="btn btn-outline-secondary btn-sm" data-kb-editor-confirm-no>@L["Diary.Editor.CancelNo"]</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script type="application/json" id="kb-diary-config" nonce="@Context.CspNonce()">@Html.Raw(json)</script>
+@section Scripts {
+    <script type="module" src="~/js/diary-page.js" asp-append-version="true"></script>
+}

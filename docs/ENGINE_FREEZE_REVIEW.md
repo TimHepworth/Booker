@@ -68,3 +68,9 @@ appointment procedures and tables) needs:
 
 An architecture test (`Booking_engine_knows_nothing_of_subscriptions_industries_or_templates`)
 fails if engine code mentions entitlements, plan names, industries or template identity.
+
+## Change log
+
+| Phase | Change | ADR | Checks |
+|---|---|---|---|
+| 5 | `AppointmentBookingService.RescheduleAsync` takes optional `staffIds` and `resourceIds`, so a drag to another diary column moves the appointment to that staff member or resource. Without them it behaves exactly as before. | ADR-047 | Generic: no industry or template knowledge. `EngineFreezeReviewTests` and `BookingEngineTests` unchanged and passing; new `DiaryTests` cover the reassignment and its refusal |

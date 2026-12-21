@@ -27,6 +27,10 @@
                 </a>
                 <ul class="nav flex-column kb-nav">
                     <li class="nav-item"><a class="nav-link @Active("/app", exact: true)" href="/app"><i class="bi bi-speedometer2" aria-hidden="true"></i>@L["Nav.Dashboard"]</a></li>
+                    @if (Can(Booker.Domain.Tenancy.Permissions.AppointmentsView))
+                    {
+                        <li class="nav-item"><a class="nav-link @Active("/app/diary")" href="/app/diary" data-kb-nav="diary"><i class="bi bi-calendar3-week" aria-hidden="true"></i>@L["Nav.Diary"]</a></li>
+                    }
                     @if (Can(Booker.Domain.Tenancy.Permissions.CustomersView))
                     {
                         <li class="nav-item"><a class="nav-link @Active("/app/customers")" href="/app/customers" data-kb-nav="customers"><i class="bi bi-people" aria-hidden="true"></i>@await Config.TermAsync("Term.Customer", plural: true)</a></li>
@@ -50,7 +54,6 @@
                     }
                     <li class="nav-item"><a class="nav-link @Active("/app/businesses")" href="/app/businesses"><i class="bi bi-buildings" aria-hidden="true"></i>@L["Nav.Businesses"]</a></li>
                 </ul>
-                <p class="kb-nav-note small text-body-secondary mt-auto px-3 pb-3 mb-0">@L["Nav.ComingSoonNote"]</p>
             </div>
         </nav>
         <div class="kb-main">
