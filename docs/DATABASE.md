@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Document status | Phase 0 deliverable, awaiting review |
-| Database | `Booker` on Microsoft SQL Server 2022+ (compatibility level 160) |
+| Database | `Booker` on Microsoft SQL Server 2022+ (compatibility level 160). The scripts also run at compatibility level 130 or above on SQL Server 2019+ (the UTF-8 collation needs 2019), and must not use features that need level 160 |
 | Related | [ARCHITECTURE.md](ARCHITECTURE.md) §5, [TEMPLATE_SCHEMA.md](TEMPLATE_SCHEMA.md), [SMS.md](SMS.md), [PRICING.md](PRICING.md) |
 
 This document defines the database conventions, the logical schema, the stored-procedure
