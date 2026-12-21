@@ -35,7 +35,10 @@ BEGIN
                   AND NOT EXISTS (SELECT 1 FROM dbo.KB_ResourceTypes AS t WHERE t.TenantId = @TenantId AND t.ResourceTypeId = q.ResourceTypeId))
         THROW 50404, N'Resource type not found.', 1;
     IF EXISTS (SELECT 1 FROM @Requirements WHERE NOT ((Kind = 'Staff' AND ResourceTypeId IS NULL) OR (Kind = 'Resource' AND ResourceTypeId IS NOT NULL))
-                                              OR Quantity NOT BETWEEN 1 AND 20)
+                                              OR Quantity NOT BETWEEN 1 AND 20
+                                              OR OffsetMinutes < 0 OR OffsetMinutes >= @DurationMinutes
+                                              OR OffsetMinutes + ISNULL(DurationMinutes, 0) > @DurationMinutes
+                                              OR DurationMinutes < 5)
         THROW 50400, N'RequirementInvalid', 1;
 
     BEGIN TRAN;
@@ -50,8 +53,8 @@ BEGIN
     SET @ServiceId = SCOPE_IDENTITY();
 
     DELETE dbo.KB_ServiceRequirements WHERE TenantId = @TenantId AND ServiceId = @ServiceId;
-    INSERT dbo.KB_ServiceRequirements (TenantId, ServiceId, Ordinal, Kind, ResourceTypeId, Quantity)
-    SELECT @TenantId, @ServiceId, Ordinal, Kind, ResourceTypeId, Quantity FROM @Requirements;
+    INSERT dbo.KB_ServiceRequirements (TenantId, ServiceId, Ordinal, Kind, ResourceTypeId, Quantity, OffsetMinutes, DurationMinutes)
+    SELECT @TenantId, @ServiceId, Ordinal, Kind, ResourceTypeId, Quantity, OffsetMinutes, DurationMinutes FROM @Requirements;
 
     INSERT dbo.KB_AuditLogs (TenantId, ActorUserId, ActorKind, Action, EntityType, EntityId)
     VALUES (@TenantId, @ActorUserId, 'User', 'Service.Created', 'Service', CAST(@ServiceId AS VARCHAR (64)));

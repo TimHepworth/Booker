@@ -21,7 +21,11 @@ BEGIN
         THROW 50404, N'Service not found.', 1;
 
     BEGIN TRAN;
-    DELETE dbo.KB_StaffServices WHERE TenantId = @TenantId AND StaffId = @StaffId;
-    INSERT dbo.KB_StaffServices (TenantId, StaffId, ServiceId) SELECT @TenantId, @StaffId, Id FROM @ServiceIds;
+    -- Rows that stay keep their price override.
+    DELETE ss FROM dbo.KB_StaffServices AS ss
+     WHERE ss.TenantId = @TenantId AND ss.StaffId = @StaffId AND NOT EXISTS (SELECT 1 FROM @ServiceIds AS i WHERE i.Id = ss.ServiceId);
+    INSERT dbo.KB_StaffServices (TenantId, StaffId, ServiceId)
+    SELECT @TenantId, @StaffId, i.Id FROM @ServiceIds AS i
+     WHERE NOT EXISTS (SELECT 1 FROM dbo.KB_StaffServices AS ss WHERE ss.TenantId = @TenantId AND ss.StaffId = @StaffId AND ss.ServiceId = i.Id);
     COMMIT;
 END

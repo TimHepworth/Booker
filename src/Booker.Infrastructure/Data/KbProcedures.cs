@@ -177,6 +177,7 @@ public static class KbProcedures
     {
         public static readonly StoredProcedure ReplaceForStaff = new("dbo.KB_SP_StaffService_ReplaceForStaff");
         public static readonly StoredProcedure ReplaceForService = new("dbo.KB_SP_StaffService_ReplaceForService");
+        public static readonly StoredProcedure SetPrice = new("dbo.KB_SP_StaffService_SetPrice");
     }
 
     public static class StaffLocation
@@ -256,5 +257,41 @@ public static class KbProcedures
     {
         public static readonly StoredProcedure Get = new("dbo.KB_SP_Onboarding_Get");
         public static readonly StoredProcedure SetStep = new("dbo.KB_SP_Onboarding_SetStep");
+    }
+
+    public static class ServiceResource
+    {
+        public static readonly StoredProcedure Replace = new("dbo.KB_SP_ServiceResource_Replace");
+    }
+
+    public static class Appointment
+    {
+        public static readonly StoredProcedure Create = new("dbo.KB_SP_Appointment_Create");
+        public static readonly StoredProcedure Update = new("dbo.KB_SP_Appointment_Update");
+        public static readonly StoredProcedure ChangeStatus = new("dbo.KB_SP_Appointment_ChangeStatus");
+        public static readonly StoredProcedure Get = new("dbo.KB_SP_Appointment_Get");
+        public static readonly StoredProcedure CheckConflicts = new("dbo.KB_SP_Appointment_CheckConflicts");
+        public static readonly StoredProcedure ReleaseExpiredHolds = new("dbo.KB_SP_Appointment_ReleaseExpiredHolds");
+    }
+
+    public static class AppointmentAttendee
+    {
+        public static readonly StoredProcedure Add = new("dbo.KB_SP_AppointmentAttendee_Add");
+        public static readonly StoredProcedure Remove = new("dbo.KB_SP_AppointmentAttendee_Remove");
+    }
+
+    public static class AppointmentStatus
+    {
+        public static readonly StoredProcedure List = new("dbo.KB_SP_AppointmentStatus_List");
+    }
+
+    public static class Availability
+    {
+        public static readonly StoredProcedure GetContext = new("dbo.KB_SP_Availability_GetContext");
+    }
+
+    public static class OutboxEvent
+    {
+        public static readonly StoredProcedure ListPending = new("dbo.KB_SP_OutboxEvent_ListPending");
     }
 }

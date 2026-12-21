@@ -154,8 +154,8 @@ public sealed class ParameterBuilder
         return Structured(name, "dbo.KB_TT_WeeklyInterval", records);
     }
 
-    /// <summary>dbo.KB_TT_ServiceRequirement: (Ordinal, Kind, ResourceTypeId, Quantity) rows, numbered in order from 1.</summary>
-    public ParameterBuilder ServiceRequirements(string name, IEnumerable<(string Kind, int? ResourceTypeId, int Quantity)> requirements)
+    /// <summary>dbo.KB_TT_ServiceRequirement rows, numbered in order from 1.</summary>
+    public ParameterBuilder ServiceRequirements(string name, IEnumerable<Application.Management.ServiceRequirement> requirements)
     {
         SqlMetaData[] metadata =
         [
@@ -163,25 +163,132 @@ public sealed class ParameterBuilder
             new("Kind", SqlDbType.VarChar, 10),
             new("ResourceTypeId", SqlDbType.Int),
             new("Quantity", SqlDbType.TinyInt),
+            new("OffsetMinutes", SqlDbType.SmallInt),
+            new("DurationMinutes", SqlDbType.SmallInt),
         ];
         var records = requirements.Select((requirement, index) =>
         {
             var record = new SqlDataRecord(metadata);
             record.SetByte(0, checked((byte)(index + 1)));
-            record.SetString(1, requirement.Kind);
-            if (requirement.ResourceTypeId is { } typeId)
-            {
-                record.SetInt32(2, typeId);
-            }
-            else
-            {
-                record.SetDBNull(2);
-            }
-
+            record.SetString(1, requirement.Kind.ToString());
+            SetNullable(record, 2, requirement.ResourceTypeId, (r, i, v) => r.SetInt32(i, v));
             record.SetByte(3, checked((byte)requirement.Quantity));
+            record.SetInt16(4, checked((short)requirement.OffsetMinutes));
+            SetNullable(record, 5, requirement.DurationMinutes, (r, i, v) => r.SetInt16(i, checked((short)v)));
             return record;
         }).ToList();
         return Structured(name, "dbo.KB_TT_ServiceRequirement", records);
+    }
+
+    /// <summary>dbo.KB_TT_IdAmount: ids with an optional amount.</summary>
+    public ParameterBuilder IdAmounts(string name, IEnumerable<(long Id, decimal? Amount)> rows)
+    {
+        SqlMetaData[] metadata = [new("Id", SqlDbType.BigInt), new("Amount", SqlDbType.Decimal, 19, 4)];
+        var records = rows.Select(row =>
+        {
+            var record = new SqlDataRecord(metadata);
+            record.SetInt64(0, row.Id);
+            SetNullable(record, 1, row.Amount, (r, i, v) => r.SetDecimal(i, v));
+            return record;
+        }).ToList();
+        return Structured(name, "dbo.KB_TT_IdAmount", records);
+    }
+
+    /// <summary>dbo.KB_TT_AppointmentService rows.</summary>
+    public ParameterBuilder AppointmentServices(string name, IEnumerable<Application.Booking.PlannedService> services)
+    {
+        SqlMetaData[] metadata =
+        [
+            new("SequenceNo", SqlDbType.TinyInt),
+            new("ServiceId", SqlDbType.Int),
+            new("StartOffsetMinutes", SqlDbType.SmallInt),
+            new("DurationMinutes", SqlDbType.SmallInt),
+            new("PreparationMinutes", SqlDbType.SmallInt),
+            new("CleanupMinutes", SqlDbType.SmallInt),
+            new("PricingMode", SqlDbType.VarChar, 10),
+            new("PriceAmount", SqlDbType.Decimal, 19, 4),
+        ];
+        var records = services.Select(s =>
+        {
+            var record = new SqlDataRecord(metadata);
+            record.SetByte(0, checked((byte)s.SequenceNo));
+            record.SetInt32(1, s.ServiceId);
+            record.SetInt16(2, checked((short)s.StartOffsetMinutes));
+            record.SetInt16(3, checked((short)s.DurationMinutes));
+            record.SetInt16(4, checked((short)s.PreparationMinutes));
+            record.SetInt16(5, checked((short)s.CleanupMinutes));
+            record.SetString(6, s.PricingMode.ToString());
+            SetNullable(record, 7, s.PriceAmount, (r, i, v) => r.SetDecimal(i, v));
+            return record;
+        }).ToList();
+        return Structured(name, "dbo.KB_TT_AppointmentService", records);
+    }
+
+    /// <summary>dbo.KB_TT_Allocation rows (staff or resources).</summary>
+    public ParameterBuilder Allocations(string name, IEnumerable<Application.Booking.PlannedAllocation> allocations)
+    {
+        SqlMetaData[] metadata =
+        [
+            new("RowNo", SqlDbType.SmallInt),
+            new("OwnerId", SqlDbType.Int),
+            new("SequenceNo", SqlDbType.TinyInt),
+            new("Quantity", SqlDbType.SmallInt),
+            new("StartUtc", SqlDbType.DateTime2, 0, 0),
+            new("EndUtc", SqlDbType.DateTime2, 0, 0),
+            new("BlockStartUtc", SqlDbType.DateTime2, 0, 0),
+            new("BlockEndUtc", SqlDbType.DateTime2, 0, 0),
+        ];
+        var records = allocations.Select((a, index) =>
+        {
+            var record = new SqlDataRecord(metadata);
+            record.SetInt16(0, checked((short)(index + 1)));
+            record.SetInt32(1, a.OwnerId);
+            record.SetByte(2, checked((byte)a.SequenceNo));
+            record.SetInt16(3, checked((short)a.Quantity));
+            record.SetDateTime(4, a.Span.Start);
+            record.SetDateTime(5, a.Span.End);
+            record.SetDateTime(6, a.Block.Start);
+            record.SetDateTime(7, a.Block.End);
+            return record;
+        }).ToList();
+        return Structured(name, "dbo.KB_TT_Allocation", records);
+    }
+
+    /// <summary>dbo.KB_TT_Attendee rows; the first is the primary attendee.</summary>
+    public ParameterBuilder Attendees(string name, IEnumerable<Application.Booking.BookingAttendee> attendees)
+    {
+        SqlMetaData[] metadata =
+        [
+            new("RowNo", SqlDbType.SmallInt),
+            new("CustomerId", SqlDbType.BigInt),
+            new("ServiceRecipientId", SqlDbType.BigInt),
+            new("IsPrimary", SqlDbType.Bit),
+            new("Places", SqlDbType.SmallInt),
+        ];
+        var records = attendees.Select((a, index) =>
+        {
+            var record = new SqlDataRecord(metadata);
+            record.SetInt16(0, checked((short)(index + 1)));
+            record.SetInt64(1, a.CustomerId);
+            SetNullable(record, 2, a.ServiceRecipientId, (r, i, v) => r.SetInt64(i, v));
+            record.SetBoolean(3, index == 0);
+            record.SetInt16(4, checked((short)a.Places));
+            return record;
+        }).ToList();
+        return Structured(name, "dbo.KB_TT_Attendee", records);
+    }
+
+    private static void SetNullable<T>(SqlDataRecord record, int ordinal, T? value, Action<SqlDataRecord, int, T> set)
+        where T : struct
+    {
+        if (value is { } v)
+        {
+            set(record, ordinal, v);
+        }
+        else
+        {
+            record.SetDBNull(ordinal);
+        }
     }
 
     public ParameterBuilder OutputInt(string name) => AddOutput(name, SqlDbType.Int);
