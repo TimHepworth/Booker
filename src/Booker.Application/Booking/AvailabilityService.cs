@@ -18,7 +18,10 @@ public sealed class AvailabilityService(IBookingConfigurationProvider configurat
 
     public const int MaxSlots = 2000;
 
-    /// <param name="request">The booking to fit; its StartUtc is ignored.</param>
+    /// <param name="request">
+    /// The booking to fit; its StartUtc is ignored. With no attendees it is a probe made before the customer is known
+    /// (public booking): times are found without an address or field answers, which the booking itself then checks.
+    /// </param>
     /// <param name="fromLocalDate">First local date to search, in the location's (or business's) time zone.</param>
     /// <param name="toLocalDate">Last local date to search (inclusive).</param>
     public async Task<IReadOnlyList<AvailableSlot>> FindSlotsAsync(
@@ -31,7 +34,7 @@ public sealed class AvailabilityService(IBookingConfigurationProvider configurat
         }
 
         var configuration = await configurations.GetAsync(request.TenantId, cancellationToken).ConfigureAwait(false);
-        var basis = await planner.PrepareAsync(request, configuration, cancellationToken).ConfigureAwait(false);
+        var basis = await planner.PrepareAsync(request, configuration, cancellationToken, probe: request.Attendees.Count == 0).ConfigureAwait(false);
         var zone = BookingClock.Zone(basis.TimeZoneId);
         var rangeStart = BookingClock.ToUtc(fromLocalDate.ToDateTime(TimeOnly.MinValue), zone);
         var rangeEnd = BookingClock.ToUtc(toLocalDate.AddDays(1).ToDateTime(TimeOnly.MinValue), zone);

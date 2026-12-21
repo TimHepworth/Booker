@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="@System.Globalization.CultureInfo.CurrentUICulture.Name"
+      data-theme-pref="@(User.Identity?.IsAuthenticated == true ? User.FindFirst(BookerClaimTypes.Theme)?.Value : null)">
+<head>
+    <partial name="_Head" />
+    <meta name="robots" content="noindex" />
+</head>
+<body class="kb-public d-flex flex-column min-vh-100">
+    <a class="visually-hidden-focusable kb-skip-link" href="#main">@L["Common.SkipToContent"]</a>
+    <header class="border-bottom kb-surface">
+        <nav class="navbar" aria-label="@L["Public.Nav"]">
+            <div class="container kb-public-container">
+                <span class="navbar-brand fw-semibold text-truncate mb-0">@ViewData["Business"]</span>
+                <div class="d-flex align-items-center gap-1">
+                    <partial name="_LanguageSelector" />
+                    <partial name="_ThemeSelector" />
+                </div>
+            </div>
+        </nav>
+    </header>
+    <main id="main" class="flex-grow-1 py-4">
+        <div class="container kb-public-container">
+            @RenderBody()
+        </div>
+    </main>
+    <footer class="border-top py-3 kb-surface">
+        <div class="container kb-public-container d-flex flex-column flex-sm-row justify-content-between gap-2 small text-body-secondary">
+            <span>@L["Public.PoweredBy"] <a href="/">KeyBooker</a></span>
+            <span class="d-flex gap-3"><a href="/privacy">@L["Nav.Privacy"]</a><a href="/terms">@L["Nav.Terms"]</a></span>
+        </div>
+    </footer>
+    <partial name="_Toast" />
+    <partial name="_Scripts" />
+</body>
+</html>

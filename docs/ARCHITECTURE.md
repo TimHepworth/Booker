@@ -479,6 +479,14 @@ of a stale appointment fails cleanly (409) and the diary restores the original p
   range (diary) or by a maximum search window (public booking, default 60 days).
 * The final check in SQL (7.6) is always authoritative. Availability is advisory.
 
+#### 7.7 as built in Phase 8 (public booking)
+
+* A search with no attendees is a probe (ADR-062): times are found before the customer's details are known, and
+  the booking itself checks the address, fields and every other rule again.
+* The public page (`PublicBookingService`) re-finds the chosen start among the slots of that local day on review
+  and on confirmation, and books through `AppointmentBookingService` with `BookingSource.Public` (ADR-061).
+* Group services are booked by joining a scheduled session with places left (`KB_SP_Appointment_ListPublicSessions`).
+
 ### 7.8 Time zones
 
 * All instants are stored as `datetime2(0)` UTC (`...Utc` columns).
@@ -529,6 +537,9 @@ Paid public bookings follow spec §24:
    them, even before the cleanup job runs.
 
 ---
+
+Phase 8 status: the reservation is built in the engine but not used online yet. A public booking that needs a
+deposit is refused (`PublicBooking.PaymentUnavailable`, ADR-063) until the Stripe flow above arrives in Phase 10.
 
 ## 8. Configuration and industry templates
 

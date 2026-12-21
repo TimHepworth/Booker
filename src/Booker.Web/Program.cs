@@ -92,6 +92,9 @@ builder.Services.AddAuthorization();
 
 var authPermitLimit = builder.Configuration.GetValue("RateLimiting:AuthPermitLimit", 10);
 var authWindow = TimeSpan.FromSeconds(builder.Configuration.GetValue("RateLimiting:AuthWindowSeconds", 60));
+var publicReadLimit = builder.Configuration.GetValue("RateLimiting:PublicBookingReadPermitLimit", 120);
+var publicWriteLimit = builder.Configuration.GetValue("RateLimiting:PublicBookingWritePermitLimit", 20);
+var publicWindow = TimeSpan.FromSeconds(builder.Configuration.GetValue("RateLimiting:PublicBookingWindowSeconds", 60));
 builder.Services.AddRateLimiter(o =>
 {
     o.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
@@ -99,6 +102,14 @@ builder.Services.AddRateLimiter(o =>
         RateLimitPartition.GetFixedWindowLimiter(
             context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
             _ => new FixedWindowRateLimiterOptions { PermitLimit = authPermitLimit, Window = authWindow, QueueLimit = 0 }));
+    o.AddPolicy(RateLimitPolicies.PublicBookingRead, context =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            _ => new FixedWindowRateLimiterOptions { PermitLimit = publicReadLimit, Window = publicWindow, QueueLimit = 0 }));
+    o.AddPolicy(RateLimitPolicies.PublicBookingWrite, context =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            _ => new FixedWindowRateLimiterOptions { PermitLimit = publicWriteLimit, Window = publicWindow, QueueLimit = 0 }));
 });
 
 builder.Services.AddHsts(o => o.MaxAge = TimeSpan.FromDays(365));

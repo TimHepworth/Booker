@@ -226,6 +226,16 @@ public sealed class BookingEngineUnitTests
     }
 
     [Fact]
+    public void A_probe_for_times_needs_no_customer_but_keeps_every_other_capacity_rule()
+    {
+        // Online booking looks for times before the customer has given their details (ADR-062).
+        var lines = new[] { new PlanLine(Svc(1, "Cut", 45), 45) };
+        Assert.Equal(1, BookingRulesService.Capacity(Config(), null, lines, [], probe: true));
+        Assert.Equal("Booking.CapacityInvalid", Assert.Throws<DomainValidationException>(() =>
+            BookingRulesService.Capacity(Config(), 5, lines, [], probe: true)).ReasonCode);
+    }
+
+    [Fact]
     public void Recipients_and_places_are_checked_per_attendee()
     {
         var recipients = Config() with { UsesRecipients = true, RecipientRequired = true };

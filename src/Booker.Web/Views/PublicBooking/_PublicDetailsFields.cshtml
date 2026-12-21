@@ -1,0 +1,67 @@
+@model PublicBookingPage
+@{
+    var d = Model.Details;
+    var review = Model.Step == PublicStep.Review;
+}
+<div class="row g-3 mb-3">
+    <div class="col-md-6">
+        <label class="form-label" for="Details_Name">@L["Public.Name"]</label>
+        <input class="form-control" id="Details_Name" name="Details.Name" value="@d.Name" maxlength="200" autocomplete="name" required />
+        <span class="text-danger small" asp-validation-for="Details.Name"></span>
+    </div>
+    <div class="col-md-6">
+        <label class="form-label" for="Details_Email">@L["Public.Email"]</label>
+        <input class="form-control" id="Details_Email" name="Details.Email" value="@d.Email" type="email" maxlength="256" autocomplete="email" required />
+        <span class="text-danger small" asp-validation-for="Details.Email"></span>
+    </div>
+    <div class="col-md-6">
+        <label class="form-label" for="Details_Phone">@L["Field.Phone"] <span class="text-body-secondary small">@L["Public.Optional"]</span></label>
+        <input class="form-control" id="Details_Phone" name="Details.Phone" value="@d.Phone" type="tel" maxlength="40" autocomplete="tel" />
+    </div>
+</div>
+@if (Model.AsksAddress)
+{
+    <fieldset class="mb-3">
+        <legend class="form-label fs-6">@L["Public.Address"]@if (!Model.AddressRequired) { <span class="text-body-secondary small"> @L["Public.Optional"]</span> }</legend>
+        <div class="row g-2">
+            <div class="col-12">
+                <label class="form-label small" for="Details_AddressLine1">@L["Field.AddressLine1"]</label>
+                <input class="form-control" id="Details_AddressLine1" name="Details.AddressLine1" value="@d.AddressLine1" maxlength="200" autocomplete="address-line1" />
+                <span class="text-danger small" asp-validation-for="Details.AddressLine1"></span>
+            </div>
+            <div class="col-12">
+                <label class="form-label small" for="Details_AddressLine2">@L["Field.AddressLine2"]</label>
+                <input class="form-control" id="Details_AddressLine2" name="Details.AddressLine2" value="@d.AddressLine2" maxlength="200" autocomplete="address-line2" />
+            </div>
+            <div class="col-md-7">
+                <label class="form-label small" for="Details_City">@L["Field.City"]</label>
+                <input class="form-control" id="Details_City" name="Details.City" value="@d.City" maxlength="100" autocomplete="address-level2" />
+            </div>
+            <div class="col-md-5">
+                <label class="form-label small" for="Details_PostalCode">@L["Field.PostalCode"]</label>
+                <input class="form-control" id="Details_PostalCode" name="Details.PostalCode" value="@d.PostalCode" maxlength="20" autocomplete="postal-code" />
+                <span class="text-danger small" asp-validation-for="Details.PostalCode"></span>
+            </div>
+        </div>
+    </fieldset>
+}
+@if (Model.Fields is { Definitions.Count: > 0 } fields)
+{
+    var withValues = new CustomFieldsModel
+    {
+        Definitions = fields.Definitions, Values = d.Fields, NamePrefix = fields.NamePrefix, IdPrefix = review ? "review_field_" : fields.IdPrefix,
+        Culture = fields.Culture, FallbackCulture = fields.FallbackCulture,
+    };
+    <partial name="_CustomFields" model="withValues" />
+}
+@if (!review)
+{
+    <div class="kb-hp" aria-hidden="true">
+        <label for="Details_Website">@L["Public.Honeypot"]</label>
+        <input id="Details_Website" name="Details.Website" type="text" tabindex="-1" autocomplete="off" />
+    </div>
+}
+else
+{
+    <input type="hidden" name="Details.Issued" value="@d.Issued" />
+}

@@ -1,0 +1,10 @@
+@model PublicChoiceForm
+<input type="hidden" name="Choice.Service" value="@Model.Service" />
+<input type="hidden" name="Choice.Staff" value="@Model.Staff" />
+<input type="hidden" name="Choice.Resource" value="@Model.Resource" />
+<input type="hidden" name="Choice.Duration" value="@Model.Duration" />
+<input type="hidden" name="Choice.Session" value="@Model.Session" />
+<input type="hidden" name="Choice.Start" value="@Model.Start" />
+<input type="hidden" name="Choice.Places" value="@Model.Places" />
+<input type="hidden" name="Choice.Recipient" value="@Model.Recipient" />
+<input type="hidden" name="Choice.RecipientAnswered" value="@(Model.RecipientAnswered ? "true" : "false")" />

@@ -415,6 +415,18 @@ The tables above are the design. Phase 3 built 20 of them, with these difference
   balance, so simultaneous redemptions cannot overdraw it (ADR-055); group places are still guarded by
   `KB_SP_AppointmentAttendee_Add` (Phase 4).
 
+#### Added in Phase 8 (migration `0007_Public_Booking.sql`)
+
+* **Schema:** `KB_ServiceRecipients.CreatedByUserId` is nullable: recipients named by a customer online have no
+  creating user (ADR-064).
+* **Procedures (new):** `KB_SP_Tenant_GetPublicProfileBySlug` (an active business with a template, by slug: id,
+  public id, name, time zone, culture and currency only); `KB_SP_Customer_SavePublic` (find by email or add a
+  customer, plus address and recipient, in one transaction, audited as `Public`; never changes an existing
+  customer); `KB_SP_Appointment_ListPublicSessions` (scheduled group sessions of a service with places left,
+  excluding reservations and cancelled or finished sessions).
+* **Tenant isolation:** every procedure takes `@TenantId`, resolved by the server from the slug; the page only
+  sees public ids.
+
 ### 4.9 Subscriptions and entitlements
 
 See [PRICING.md](PRICING.md).

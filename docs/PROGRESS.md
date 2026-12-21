@@ -4,21 +4,55 @@ _Last updated: 21 Dec 2026_
 
 ## Current phase
 
-**Phase 7: Industry catalogue**, implemented and tested, **awaiting Tim's review**.
-Phases 0–6 are merged (PR #1–#3, #5–#8), with the SQL Server 2019 fix (PR #4). Phase 7 is configuration only:
-no engine, procedure or migration change (ADR-058).
+**Phase 8: Public online booking**, implemented and tested, **awaiting Tim's review**.
+Phases 0–7 are merged (PR #1–#3, #5–#9), with the SQL Server 2019 fix (PR #4). Phase 8 makes one generic engine
+change under freeze control (ADR-062).
 
 ## Build status
 
-`dotnet build Booker.sln`: succeeded, 0 warnings, 0 errors (21 Dec 2026). All 459 tests pass.
+`dotnet build Booker.sln`: succeeded, 0 warnings, 0 errors (21 Dec 2026). All 487 tests pass.
 See [TEST_RESULTS.md](TEST_RESULTS.md).
+
+## Phase 8 completion report (spec §45)
+
+| | |
+|---|---|
+| **PHASE** | 8: Public online booking |
+| **STATUS** | Complete, pending review |
+| **IMPLEMENTED** | `/book/{slug}`: a public booking page per business with the steps of its template (service or class, staff, resource, duration, time, places, recipient, details, review), each choice offered only when it applies and answered automatically when there is one option. Times found through the engine for up to 14 days at a time with earlier/later navigation; group services list scheduled sessions with places left. Customer details with address (when the business works at the customer's premises) and the template's public appointment fields. Review page priced by the server, agreement and privacy notice, confirmation. Manage link (signed token) showing the booking and allowing cancellation within the business's notice. Bookings needing a deposit are refused until Phase 10. Rate limits, honeypot, time-to-submit check, antiforgery, `noindex`. English and French (75 new strings), light, dark and system themes |
+| **DATABASE OBJECTS CREATED** | Migration `0007_Public_Booking.sql` (`KB_ServiceRecipients.CreatedByUserId` nullable); procedures `KB_SP_Tenant_GetPublicProfileBySlug`, `KB_SP_Customer_SavePublic`, `KB_SP_Appointment_ListPublicSessions` |
+| **FILES CREATED OR MODIFIED** | Application: `PublicBooking/PublicBookingService`, `PublicBookingModels`; engine `AvailabilityService`, `BookingPlanner`, `BookingRulesService` (probe, ADR-062). Infrastructure: `PublicBookingRepository`, `KbProcedures`. Web: `PublicBookingController`, `PublicBookingViewModels`, `CustomFieldReader` (shared with the management forms), views `PublicBooking/Index`, `Manage`, `_PublicChoiceFields`, `_PublicDetailsFields`, `_PublicBookingLayout`, rate-limit policies, styles, resources. Tests: `PublicBookingTests`, `PublicBookingWebTests`, `PublicBusinessSetup`, `Phase8PublicBookingTests`, a probe unit test. Docs: DECISIONS ADR-061 to 066, ENGINE_FREEZE_REVIEW, ARCHITECTURE, DATABASE, TEST_RESULTS, PROGRESS |
+| **TESTS EXECUTED** | 487: unit 264 (including 15 Node tests run as one), architecture 42, integration 160, end-to-end 21. All passed |
+| **BUILD RESULT** | Succeeded, 0 warnings |
+| **ARCHITECTURAL COMPLIANCE** | Pass: stored procedures only, no inline SQL; one generic controller and service; the engine change has an ADR, tests and a freeze-review log entry |
+| **STORED PROCEDURE COMPLIANCE** | Pass: three new `KB_SP_` procedures with `SET NOCOUNT ON`, schema-qualified names, tenant id on every call; catalogue and files agree (`DatabaseConventionTests`) |
+| **TENANT ISOLATION** | Pass: the tenant comes from the slug on the server; only public ids reach the page; another business's service ids, bookings and manage tokens are refused (`PublicBookingTests`, `PublicBookingWebTests`) |
+| **THEME / LOCALISATION COMPLIANCE** | Pass: every string in English and French; the booking flow tested in English/light and French/dark, desktop and phone, with axe on every step |
+| **INDUSTRY INDEPENDENCE** | Pass (acceptance): one industry of each of the 12 templates finds times and books online through the same `PublicBookingService` and engine; specific tests for a salon (staff choice), yoga studio (joining a class with several places), photographer's studio (room and hours, price per hour recalculated), plumber (address and service area) |
+| **KNOWN ISSUES** | See below |
+| **NEXT PHASE** | Phase 9: Subscription entitlements, after review |
+
+### Phase 8 notes and known limitations
+
+* Paid bookings: a booking whose deposit is above zero cannot be confirmed online until Stripe (Phase 10); the
+  review page says so (ADR-063). Templates with deposits default to none.
+* Subscription limits on public booking (spec §18) arrive with entitlements in Phase 9.
+* The confirmation and manage link are shown on screen; emailing them comes with notifications (Phase 12).
+  The Data Protection key ring must be persisted and shared in production (Phase 15) for links to keep working.
+* For mobile businesses the times shown before the address is known are not filtered by service area; an
+  address outside every area is refused on confirmation (ADR-062).
+* Group services are booked by joining sessions the business has scheduled; customers cannot create a session.
+* Only one service per online booking; several services in one visit stay a diary feature for now.
+* A customer row can be created and then left without a booking if the booking is refused at the last moment.
+* The first browser run found outline buttons and links below 4.5:1 contrast on the booking page in both themes;
+  they now use the emphasis text tones.
 
 ## Phase 7 completion report (spec §45)
 
 | | |
 |---|---|
 | **PHASE** | 7: Industry catalogue |
-| **STATUS** | Complete, pending review |
+| **STATUS** | Complete, merged (PR #9) |
 | **IMPLEMENTED** | Ten new platform templates, so every one of the 12 categories has one (TEMPLATE_SCHEMA §7 "as built"): `health.clinical`, `therapy.counselling`, `coaching.personal`, `classes.group`, `professional.consultation`, `mobile.onsite`, `workshop.repairs`, `property.viewings`, `studio.creative`, `fittings.personal`, each with diary layout, capabilities and parameters, booking rules, resource types, default services with requirements, fields, job stages where used, public booking steps, display and palette, terminology and translations in English and French, and overridable settings. 51 new industries (64 in total, 4–8 per category, all of spec §12) with English and French names. Category descriptions in English and French. Public `/industries` page built from the catalogue and the templates (categories, industries, what each template switches on, the words its diary uses), linked from the marketing header and footer |
 | **DATABASE OBJECTS CREATED** | None. Seed data only: `seed/005_Industries.sql` (51 industries and 102 names), `seed/003_BusinessCategories.sql` (24 category descriptions), 10 files in `seed/templates/` |
 | **FILES CREATED OR MODIFIED** | Templates and seeds above; `IndustryCatalogueReader`, `HomeController.Industries`, `Views/Home/Industries.cshtml`, marketing layout links, `CatalogueCategory` model, styles, 33 English and French strings; tests (`SeedTemplateTests`, `IndustryCatalogueTests`, `Phase7IndustriesTests`, wider industry-term check); docs (TEMPLATE_SCHEMA, DECISIONS ADR-058 to 060, DATABASE, TEST_RESULTS, PROGRESS) |
@@ -358,4 +392,4 @@ Tim's Phase 0 focus points:
 
 ## Next action
 
-Tim reviews the Phase 7 pull request. After approval, Phase 8 (Public online booking) starts.
+Tim reviews the Phase 8 pull request. After approval, Phase 9 (Subscription entitlements) starts.

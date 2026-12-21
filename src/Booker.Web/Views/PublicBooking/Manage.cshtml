@@ -1,0 +1,79 @@
+@model PublicBookingResultPage
+@{
+    var b = Model.Booking;
+    var tz = b.TimeZoneId;
+}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        @if (Model.JustBooked)
+        {
+            <div class="alert alert-success" role="status" data-kb-booked>
+                <h1 class="h4 mb-1"><i class="bi bi-check-circle me-2" aria-hidden="true"></i>@L[b.StatusCode == "Pending" ? "Public.Requested" : "Public.Booked"]</h1>
+                <p class="mb-0">@L[b.StatusCode == "Pending" ? "Public.RequestedLead" : "Public.BookedLead", Model.Business.DisplayName]</p>
+            </div>
+        }
+        else if (Model.JustCancelled)
+        {
+            <div class="alert alert-info" role="status" data-kb-cancelled>
+                <h1 class="h4 mb-0">@L["Public.CancelledTitle"]</h1>
+            </div>
+        }
+        else
+        {
+            <h1 class="h3 mb-3">@L["Public.ManageTitle"]</h1>
+        }
+
+        @if (Model.Error is not null)
+        {
+            <div class="alert alert-warning" role="alert" data-kb-public-error>@Model.Error</div>
+        }
+
+        <div class="card mb-3">
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">@L["Public.Reference"]</dt><dd class="col-sm-8 font-monospace" data-kb-reference>@b.BookingReference</dd>
+                    <dt class="col-sm-4">@Model.Term("Term.Service", false)</dt><dd class="col-sm-8">@string.Join(", ", b.ServiceNames)</dd>
+                    <dt class="col-sm-4">@L["Public.When"]</dt>
+                    <dd class="col-sm-8">@PublicBookingPage.LocalTime(b.StartUtc, tz, "f") – @PublicBookingPage.LocalTime(b.EndUtc, tz, "t")</dd>
+                    @if (b.StaffNames.Count > 0)
+                    {
+                        <dt class="col-sm-4">@Model.Term("Term.Staff", false)</dt><dd class="col-sm-8">@string.Join(", ", b.StaffNames)</dd>
+                    }
+                    @if (b.Places > 1)
+                    {
+                        <dt class="col-sm-4">@L["Public.Places"]</dt><dd class="col-sm-8">@b.Places</dd>
+                    }
+                    @if (b.Price is { } price)
+                    {
+                        <dt class="col-sm-4">@L["Public.Price"]</dt><dd class="col-sm-8">@Money.Format(price, b.CurrencyCode)</dd>
+                    }
+                    <dt class="col-sm-4">@L["Public.Status"]</dt>
+                    <dd class="col-sm-8" data-kb-status>@(b.IsCancelled ? L["Public.Status.Cancelled"] : L["Public.Status." + b.StatusCode].ResourceNotFound ? b.StatusCode : L["Public.Status." + b.StatusCode])</dd>
+                </dl>
+            </div>
+        </div>
+
+        @if (!b.IsCancelled)
+        {
+            <div class="card mb-3">
+                <div class="card-body">
+                    <h2 class="h6">@L["Public.KeepLink"]</h2>
+                    <p class="small text-body-secondary">@L["Public.KeepLinkLead"]</p>
+                    <input class="form-control form-control-sm font-monospace" readonly value="@Model.ManageUrl" aria-label="@L["Public.KeepLink"]" data-kb-manage-url />
+                </div>
+            </div>
+            @if (b.CanCancel)
+            {
+                <form method="post" action="@(new Uri(Model.ManageUrl).AbsolutePath)/cancel" asp-antiforgery="true">
+                    <p class="small text-body-secondary">@L["Public.CancelBy", PublicBookingPage.LocalTime(b.CancelByUtc, tz, "f")]</p>
+                    <button class="btn btn-outline-danger" type="submit" data-kb-cancel>@L["Public.Cancel"]</button>
+                </form>
+            }
+            else
+            {
+                <p class="small text-body-secondary" data-kb-too-late>@L["Public.TooLateToCancel", Model.Business.DisplayName]</p>
+            }
+        }
+        <p class="mt-4"><a href="/book/@Model.Business.Slug">@L["Public.BookAnother"]</a></p>
+    </div>
+</div>

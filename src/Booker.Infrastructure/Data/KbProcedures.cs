@@ -70,6 +70,7 @@ public static class KbProcedures
         public static readonly StoredProcedure Get = new("dbo.KB_SP_Tenant_Get");
         public static readonly StoredProcedure Update = new("dbo.KB_SP_Tenant_Update");
         public static readonly StoredProcedure IsSlugAvailable = new("dbo.KB_SP_Tenant_IsSlugAvailable");
+        public static readonly StoredProcedure GetPublicProfileBySlug = new("dbo.KB_SP_Tenant_GetPublicProfileBySlug");
     }
 
     public static class TenantUser
@@ -228,6 +229,7 @@ public static class KbProcedures
     public static class Customer
     {
         public static readonly StoredProcedure Search = new("dbo.KB_SP_Customer_Search");
+        public static readonly StoredProcedure SavePublic = new("dbo.KB_SP_Customer_SavePublic");
         public static readonly StoredProcedure Get = new("dbo.KB_SP_Customer_Get");
         public static readonly StoredProcedure History = new("dbo.KB_SP_Customer_History");
         public static readonly StoredProcedure Create = new("dbo.KB_SP_Customer_Create");
@@ -273,6 +275,7 @@ public static class KbProcedures
         public static readonly StoredProcedure CheckConflicts = new("dbo.KB_SP_Appointment_CheckConflicts");
         public static readonly StoredProcedure ReleaseExpiredHolds = new("dbo.KB_SP_Appointment_ReleaseExpiredHolds");
         public static readonly StoredProcedure ListForDiary = new("dbo.KB_SP_Appointment_ListForDiary");
+        public static readonly StoredProcedure ListPublicSessions = new("dbo.KB_SP_Appointment_ListPublicSessions");
     }
 
     public static class AppointmentAttendee

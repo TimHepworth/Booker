@@ -123,6 +123,52 @@ body {
     color: var(--kb-text);
 }
 
+/* Public booking page (spec §18). */
+.kb-public-container {
+    max-width: 60rem;
+}
+
+.kb-public-summary {
+    background: var(--kb-surface-raised);
+    border-color: var(--kb-border);
+}
+
+.kb-public-time {
+    min-width: 5.5rem;
+    min-height: 2.75rem;
+}
+
+.kb-public-options .list-group-item {
+    background: var(--kb-surface-raised);
+}
+
+/* Outline buttons on the booking page use the emphasis tones, which reach 4.5:1 on the page background in both
+   themes where Bootstrap's default primary and secondary tones fall just short. */
+.kb-public .btn-outline-primary {
+    --bs-btn-color: var(--bs-primary-text-emphasis);
+}
+
+.kb-public .btn-outline-secondary {
+    --bs-btn-color: var(--bs-secondary-text-emphasis);
+}
+
+.kb-public .btn-outline-danger {
+    --bs-btn-color: var(--bs-danger-text-emphasis);
+}
+
+.kb-public main a:not(.btn):not(.list-group-item) {
+    color: var(--bs-primary-text-emphasis);
+}
+
+/* Honeypot: off-screen for people, still in the form for bots. */
+.kb-hp {
+    position: absolute;
+    left: -10000px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+}
+
 /* Application shell: left sidebar, top toolbar, content (spec §34). */
 .kb-shell {
     display: flex;

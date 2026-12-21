@@ -37,7 +37,12 @@ public sealed class BookingPlanner(
     /// <summary>The widest blocked interval around an appointment (buffers and travel), used to size calendar reads.</summary>
     private static readonly TimeSpan CalendarMargin = TimeSpan.FromDays(1);
 
-    public async Task<BookingBasis> PrepareAsync(BookingRequest request, BookingConfiguration configuration, CancellationToken cancellationToken)
+    /// <param name="probe">
+    /// An availability search made before the customer has given their details (public booking): no attendee, address
+    /// or answers to the appointment's fields are needed yet. The booking itself is always prepared without it, so
+    /// every rule is applied when the customer confirms.
+    /// </param>
+    public async Task<BookingBasis> PrepareAsync(BookingRequest request, BookingConfiguration configuration, CancellationToken cancellationToken, bool probe = false)
     {
         ArgumentNullException.ThrowIfNull(request);
         ArgumentNullException.ThrowIfNull(configuration);
@@ -66,10 +71,14 @@ public sealed class BookingPlanner(
             lines.Add(new PlanLine(details, BookingRulesService.Duration(configuration, details.Service, line.DurationMinutes, request.Source)));
         }
 
-        var capacity = BookingRulesService.Capacity(configuration, request.Capacity, lines, request.Attendees);
+        var capacity = BookingRulesService.Capacity(configuration, request.Capacity, lines, request.Attendees, probe);
 
-        var fieldDefinitions = await customFields.ListAsync(request.TenantId, FieldEntity.Appointment, cancellationToken).ConfigureAwait(false);
-        var attendeeCount = BookingRulesService.ValidateFields(fieldDefinitions, request.FieldValues, request.Source);
+        int? attendeeCount = null;
+        if (!probe || request.FieldValues.Count > 0)
+        {
+            var fieldDefinitions = await customFields.ListAsync(request.TenantId, FieldEntity.Appointment, cancellationToken).ConfigureAwait(false);
+            attendeeCount = BookingRulesService.ValidateFields(fieldDefinitions, request.FieldValues, request.Source);
+        }
 
         // Where: the named location, or the business's only location.
         var locationId = request.LocationId;
@@ -86,7 +95,7 @@ public sealed class BookingPlanner(
             timeZoneId = location.TimeZoneId;
         }
 
-        var addressId = await AddressAsync(request, configuration, cancellationToken).ConfigureAwait(false);
+        var addressId = await AddressAsync(request, configuration, probe, cancellationToken).ConfigureAwait(false);
 
         // Mobile staff: only those who cover the area the address is in, with that area's travel time.
         if (configuration.ServiceAreas && addressId is { } address)
@@ -181,7 +190,7 @@ public sealed class BookingPlanner(
             total, deposit, configuration.CurrencyCode, pricedServices, allocation.Staff, allocation.Resources);
     }
 
-    private async Task<long?> AddressAsync(BookingRequest request, BookingConfiguration configuration, CancellationToken cancellationToken)
+    private async Task<long?> AddressAsync(BookingRequest request, BookingConfiguration configuration, bool probe, CancellationToken cancellationToken)
     {
         if (!configuration.CustomerPremises)
         {
@@ -195,7 +204,7 @@ public sealed class BookingPlanner(
             addressId = customer?.Customer.AddressId;
         }
 
-        if (addressId is null && configuration.CustomerAddressRequired)
+        if (addressId is null && configuration.CustomerAddressRequired && !probe)
         {
             throw new DomainValidationException("Booking.AddressRequired");
         }

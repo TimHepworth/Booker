@@ -743,4 +743,79 @@ Si ce n’est pas vous, ignorez cet e-mail.</value></data>
   <data name="Industries.Feature.JobStages" xml:space="preserve"><value>Étapes d'intervention visibles dans l'agenda</value></data>
   <data name="Industries.Feature.SchedulePeriods" xml:space="preserve"><value>Trimestres et saisons</value></data>
   <data name="Industries.Feature.CustomerHistory" xml:space="preserve"><value>Historique client</value></data>
+  <data name="Public.Nav" xml:space="preserve"><value>Entreprise</value></data>
+  <data name="Public.PoweredBy" xml:space="preserve"><value>Réservation en ligne par</value></data>
+  <data name="Public.BookWith" xml:space="preserve"><value>Réserver chez {0}</value></data>
+  <data name="Public.Step.Service" xml:space="preserve"><value>Choisissez : {0}</value></data>
+  <data name="Public.Step.Class" xml:space="preserve"><value>Choisissez : {0}</value></data>
+  <data name="Public.Step.Resource" xml:space="preserve"><value>Choisissez : {0}</value></data>
+  <data name="Public.Step.Staff" xml:space="preserve"><value>Choisissez : {0}</value></data>
+  <data name="Public.Step.Duration" xml:space="preserve"><value>De combien de temps avez-vous besoin ?</value></data>
+  <data name="Public.Step.Time" xml:space="preserve"><value>Choisissez un horaire</value></data>
+  <data name="Public.Step.Participants" xml:space="preserve"><value>Combien de places ?</value></data>
+  <data name="Public.Step.Recipient" xml:space="preserve"><value>Pour qui ou pour quoi ? ({0})</value></data>
+  <data name="Public.Step.Details" xml:space="preserve"><value>Vos coordonnées</value></data>
+  <data name="Public.Step.Review" xml:space="preserve"><value>Vérifiez et confirmez</value></data>
+  <data name="Public.NothingOnline" xml:space="preserve"><value>Rien ne peut être réservé en ligne pour le moment.</value></data>
+  <data name="Public.Group" xml:space="preserve"><value>en groupe</value></data>
+  <data name="Public.Free" xml:space="preserve"><value>Gratuit</value></data>
+  <data name="Public.PerHour" xml:space="preserve"><value>{0} de l'heure</value></data>
+  <data name="Public.Minutes" xml:space="preserve"><value>{0} min</value></data>
+  <data name="Public.Hours" xml:space="preserve"><value>{0} h</value></data>
+  <data name="Public.HoursMinutes" xml:space="preserve"><value>{0} h {1} min</value></data>
+  <data name="Public.AnyStaff" xml:space="preserve"><value>Peu importe ({0} disponible)</value></data>
+  <data name="Public.AnyResource" xml:space="preserve"><value>Peu importe ({0} disponible)</value></data>
+  <data name="Public.UpTo" xml:space="preserve"><value>Jusqu'à {0}</value></data>
+  <data name="Public.EarlierDates" xml:space="preserve"><value>Plus tôt</value></data>
+  <data name="Public.LaterDates" xml:space="preserve"><value>Plus tard</value></data>
+  <data name="Public.TimesIn" xml:space="preserve"><value>Heures : {0}</value></data>
+  <data name="Public.NoTimes" xml:space="preserve"><value>Aucun horaire libre sur ces jours. Essayez des dates plus tardives.</value></data>
+  <data name="Public.PlacesLeft" xml:space="preserve"><value>{0} restante(s)</value></data>
+  <data name="Public.HowManyPlaces" xml:space="preserve"><value>Combien de places souhaitez-vous ?</value></data>
+  <data name="Public.RecipientName" xml:space="preserve"><value>Nom : {0}</value></data>
+  <data name="Public.Continue" xml:space="preserve"><value>Continuer</value></data>
+  <data name="Public.Name" xml:space="preserve"><value>Votre nom</value></data>
+  <data name="Public.Email" xml:space="preserve"><value>E-mail</value></data>
+  <data name="Public.Optional" xml:space="preserve"><value>(facultatif)</value></data>
+  <data name="Public.Address" xml:space="preserve"><value>Adresse du rendez-vous</value></data>
+  <data name="Public.When" xml:space="preserve"><value>Quand</value></data>
+  <data name="Public.Length" xml:space="preserve"><value>Durée</value></data>
+  <data name="Public.Places" xml:space="preserve"><value>Places</value></data>
+  <data name="Public.Price" xml:space="preserve"><value>Prix</value></data>
+  <data name="Public.YourBooking" xml:space="preserve"><value>Votre réservation</value></data>
+  <data name="Public.Change" xml:space="preserve"><value>Modifier</value></data>
+  <data name="Public.ChangeItem" xml:space="preserve"><value>Modifier : {0}</value></data>
+  <data name="Public.Agree" xml:space="preserve"><value>Je réserve chez {0} et j'accepte ses conditions d'annulation.</value></data>
+  <data name="Public.PrivacyNotice" xml:space="preserve"><value>{0} reçoit vos coordonnées pour gérer cette réservation et vous contacter à son sujet. KeyBooker les conserve pour son compte.</value></data>
+  <data name="Public.Confirm" xml:space="preserve"><value>Confirmer la réservation</value></data>
+  <data name="Public.Booked" xml:space="preserve"><value>Votre réservation est confirmée</value></data>
+  <data name="Public.BookedLead" xml:space="preserve"><value>{0} a bien reçu votre réservation. Gardez le lien ci-dessous pour la consulter ou l'annuler.</value></data>
+  <data name="Public.Requested" xml:space="preserve"><value>Demande de réservation envoyée</value></data>
+  <data name="Public.RequestedLead" xml:space="preserve"><value>{0} va confirmer votre réservation. Gardez le lien ci-dessous pour la consulter ou l'annuler.</value></data>
+  <data name="Public.CancelledTitle" xml:space="preserve"><value>Votre réservation est annulée</value></data>
+  <data name="Public.ManageTitle" xml:space="preserve"><value>Votre réservation</value></data>
+  <data name="Public.Reference" xml:space="preserve"><value>Référence</value></data>
+  <data name="Public.Status" xml:space="preserve"><value>Statut</value></data>
+  <data name="Public.Status.Confirmed" xml:space="preserve"><value>Confirmée</value></data>
+  <data name="Public.Status.Pending" xml:space="preserve"><value>En attente de confirmation</value></data>
+  <data name="Public.Status.CheckedIn" xml:space="preserve"><value>Arrivé</value></data>
+  <data name="Public.Status.InProgress" xml:space="preserve"><value>En cours</value></data>
+  <data name="Public.Status.Completed" xml:space="preserve"><value>Terminée</value></data>
+  <data name="Public.Status.NoShow" xml:space="preserve"><value>Absence</value></data>
+  <data name="Public.Status.Cancelled" xml:space="preserve"><value>Annulée</value></data>
+  <data name="Public.KeepLink" xml:space="preserve"><value>Votre lien vers cette réservation</value></data>
+  <data name="Public.KeepLinkLead" xml:space="preserve"><value>Toute personne disposant de ce lien peut voir et annuler la réservation : gardez-le pour vous.</value></data>
+  <data name="Public.CancelBy" xml:space="preserve"><value>Vous pouvez annuler en ligne jusqu'au {0}.</value></data>
+  <data name="Public.Cancel" xml:space="preserve"><value>Annuler la réservation</value></data>
+  <data name="Public.TooLateToCancel" xml:space="preserve"><value>Il est trop tard pour annuler en ligne. Contactez {0}.</value></data>
+  <data name="Public.BookAnother" xml:space="preserve"><value>Faire une autre réservation</value></data>
+  <data name="Error.PublicBooking.PaymentUnavailable" xml:space="preserve"><value>Cette réservation demande un paiement, qui n'est pas encore possible en ligne. Contactez l'entreprise pour réserver.</value></data>
+  <data name="Error.PublicBooking.AgreeRequired" xml:space="preserve"><value>Cochez la case pour confirmer.</value></data>
+  <data name="Error.PublicBooking.NotAccepted" xml:space="preserve"><value>Nous n'avons pas pu enregistrer cette réservation. Réessayez.</value></data>
+  <data name="Error.PublicBooking.TimeTaken" xml:space="preserve"><value>Désolé, cet horaire vient d'être pris. Choisissez-en un autre.</value></data>
+  <data name="Error.PublicBooking.ChooseService" xml:space="preserve"><value>Choisissez ce que vous souhaitez réserver.</value></data>
+  <data name="Error.PublicBooking.ChooseSession" xml:space="preserve"><value>Choisissez une séance.</value></data>
+  <data name="Error.PublicBooking.ChooseStaff" xml:space="preserve"><value>Choisissez avec qui vous souhaitez réserver.</value></data>
+  <data name="Error.PublicBooking.ChooseTime" xml:space="preserve"><value>Choisissez un horaire.</value></data>
+  <data name="Public.Honeypot" xml:space="preserve"><value>Laissez ce champ vide</value></data>
 </root>

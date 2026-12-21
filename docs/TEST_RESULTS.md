@@ -290,3 +290,49 @@ New in Phase 7:
 
 The first end-to-end run found the category jump links below 4.5:1 contrast in both themes (Bootstrap's
 secondary outline colour); they now use the secondary emphasis colour, as the diary editor does. Re-run: passed.
+
+## Phase 8: Public online booking
+
+| | |
+|---|---|
+| Execution date | 21 Dec 2026 |
+| Environment | Cloud workspace, Ubuntu 24.04; .NET SDK 10.0.116; SQL Server 2022 in Docker; Chromium (Playwright build 1243, pre-installed); Node.js 22 |
+| Build command | `dotnet build Booker.sln` |
+| Build result | Succeeded, 0 warnings, 0 errors |
+| Test command | `dotnet test --solution Booker.sln --no-build`, with `BOOKER_TEST_SQL_ADMIN` and `BOOKER_E2E_CHROMIUM` set; `node --test "tests/js/*.test.mjs"` (15 passed) |
+| Result | **487 passed, 0 failed, 0 skipped** |
+
+| Project | Tests | Result |
+|---|---|---|
+| Booker.UnitTests | 264 | Passed |
+| Booker.ArchitectureTests | 42 | Passed |
+| Booker.IntegrationTests | 160 | Passed |
+| Booker.EndToEndTests | 21 | Passed |
+
+New in Phase 8:
+
+* `PublicBookingTests` (20 integration): for one industry of each of the 12 templates, a business set up from
+  its template is found by its slug, times are found with no customer, and a customer books online through
+  `PublicBookingService` (public source, no creating user, public initial status, price from the engine,
+  manage view). A salon customer books the stylist they choose, the time is then taken for that stylist and a
+  repeat booking is refused (`PublicBooking.TimeTaken`); the same email is the same customer and is not
+  changed. Unknown services and staff, too many places, a time inside the notice or off the grid, and services
+  not bookable online are refused. A studio's price per hour is recalculated for the hours chosen and the room
+  then blocks others. A yoga customer joins a scheduled class with three places, too many places are refused,
+  and cancelling gives them back. A plumber needs an address inside the service area; field answers are stored.
+  A deposit is refused (`PublicBooking.PaymentUnavailable`) and a free service still books. Cancelling works
+  before the notice and is refused inside it. One business cannot reach another's services or bookings.
+* `PublicBookingWebTests` (5 integration over HTTP): the whole flow in French (steps, review, agreement
+  required, confirmation, manage page, cancellation); a time taken since the review returns 409 with the times
+  shown again, and a forged start time is not booked; the honeypot, a forged form ticket and a form sent too
+  quickly are refused; the page returns 429 after the read limit; unknown businesses, forged tokens and another
+  business's token are 404.
+* `Phase8PublicBookingTests` (2 end-to-end): a salon in English and light theme, a photographer's studio in
+  French and dark theme, clicked through every step to confirmation, the manage link and cancellation, on a
+  desktop and a 390-pixel phone, with no serious axe findings on any step.
+* `BookingEngineUnitTests.A_probe_for_times_needs_no_customer_but_keeps_every_other_capacity_rule` (1 unit).
+
+The first runs found: two forms using a manual antiforgery token instead of the tag helper, and a hard-coded
+honeypot label (architecture tests); the manage page's `booked=1` flag not read as true and the anti-spam
+message not shown after the redirect (web tests); outline buttons and links below 4.5:1 contrast in both themes
+(axe). All fixed; re-run: passed.
