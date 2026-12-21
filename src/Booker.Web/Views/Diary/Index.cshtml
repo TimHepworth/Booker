@@ -22,7 +22,7 @@
         </div>
         <div class="d-flex align-items-center gap-2 flex-wrap">
             <div class="btn-group" role="group" aria-label="@L["Diary.Toolbar.View"]">
-                @foreach (var view in new[] { "Day", "Week", "Month", "Agenda" })
+                @foreach (var view in config.Views)
                 {
                     <button type="button" class="btn btn-outline-secondary btn-sm" data-kb-diary-view="@view" aria-pressed="false">@L["Diary.View." + view]</button>
                 }

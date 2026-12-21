@@ -22,6 +22,10 @@
         </div>
     </div>
 }
+@if (Model.Usage is { } overUsage)
+{
+    <partial name="_PlanLimits" model="overUsage" />
+}
 <div class="row g-3">
     <div class="col-lg-7">
         <div class="card kb-card h-100">
@@ -79,4 +83,23 @@
             </div>
         }
     </div>
+    @if (Model.Usage is { } usage && Model.Entitlements is { } plan)
+    {
+        <div class="col-12">
+            <section class="card kb-card" aria-labelledby="kb-dashboard-usage" data-kb-dashboard-usage>
+                <div class="card-body d-flex flex-column flex-md-row gap-3 align-items-md-center">
+                    <div class="flex-grow-1">
+                        <h2 class="h6 mb-1" id="kb-dashboard-usage">@L["Dashboard.Plan", L["Plan.Name." + plan.PlanCode]]</h2>
+                        @if (usage[Booker.Application.Entitlements.FeatureKeys.MonthlyAppointments] is { } appointments)
+                        {
+                            <p class="small text-body-secondary mb-0" data-kb-appointment-usage>
+                                @(appointments.Limit is { } limit ? L["Dashboard.AppointmentsUsed", appointments.Used, limit] : L["Dashboard.AppointmentsUsedUnlimited", appointments.Used])
+                            </p>
+                        }
+                    </div>
+                    <a class="btn btn-outline-primary btn-sm" href="/app/plan">@L["Plan.Title"]</a>
+                </div>
+            </section>
+        </div>
+    }
 </div>

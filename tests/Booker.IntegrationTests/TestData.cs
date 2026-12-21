@@ -1,3 +1,4 @@
+using Booker.Application.Entitlements;
 using Booker.Application.Tenancy;
 using Booker.Domain.Identity;
 using Microsoft.AspNetCore.Identity;
@@ -13,8 +14,14 @@ internal static class TestData
 
     public static string NewEmail() => $"owner-{Guid.NewGuid():N}@example.test";
 
-    /// <summary>Creates a confirmed user who owns one business, through the same services the web app uses.</summary>
-    public static async Task<TestOwner> CreateOwnerAsync(IServiceProvider services, string businessName, string? email = null)
+    /// <summary>The plan most tests run on, so that every capability and limit they exercise is included.</summary>
+    public const string AllFeaturesPlan = "Professional";
+
+    /// <summary>
+    /// Creates a confirmed user who owns one business, through the same services the web app uses. New businesses
+    /// start on the default plan; tests of other features move them to <paramref name="planCode"/> (null keeps the default).
+    /// </summary>
+    public static async Task<TestOwner> CreateOwnerAsync(IServiceProvider services, string businessName, string? email = null, string? planCode = AllFeaturesPlan)
     {
         using var scope = services.CreateScope();
         var users = scope.ServiceProvider.GetRequiredService<UserManager<BookerUser>>();
@@ -27,6 +34,11 @@ internal static class TestData
 
         var business = await registration.RegisterAsync(
             new RegisterBusinessCommand(businessName, null, "Europe/London", "en-GB", "GBP"), user.Id);
+        if (planCode is not null)
+        {
+            await scope.ServiceProvider.GetRequiredService<SubscriptionService>().ChangePlanAsync(new SubscriptionChange(business.TenantId, planCode));
+        }
+
         return new TestOwner(user.Id, email, Password, business.TenantId, business.Slug);
     }
 }

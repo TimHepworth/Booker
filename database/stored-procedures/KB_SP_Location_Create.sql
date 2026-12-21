@@ -25,6 +25,9 @@ BEGIN
 
     BEGIN TRAN;
 
+    -- Active locations count against the plan's location limit (52001 MaximumLocations).
+    EXEC dbo.KB_SP_SubscriptionLimit_Ensure @TenantId = @TenantId, @FeatureKey = 'MaximumLocations';
+
     DECLARE @AddressId BIGINT = NULL;
     IF @AddressLine1 IS NULL
         SET @AddressId = NULL;

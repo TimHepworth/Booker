@@ -69,6 +69,9 @@ public sealed record BookingCommandContext(int TenantId, BookingOperation Operat
     /// <summary>Set for AfterPersistAsync (and for every operation on an existing appointment).</summary>
     public long? AppointmentId { get; init; }
 
+    /// <summary>The status before the change (ChangeStatus only), so a guard can tell a confirmed reservation from a new one.</summary>
+    public string? FromStatusCode { get; init; }
+
     /// <summary>The attendee removed (RemoveAttendee only).</summary>
     public long? AppointmentAttendeeId { get; init; }
 

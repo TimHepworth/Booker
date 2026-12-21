@@ -1,0 +1,94 @@
+@model PlanPageViewModel
+@{
+    Layout = "_AppLayout";
+    ViewData["Title"] = L["Plan.Title"];
+    var set = Model.Entitlements;
+}
+<div class="kb-page-header">
+    <h1 class="h4 mb-0">@L["Plan.Title"]</h1>
+    <a class="btn btn-outline-primary" href="/pricing" data-kb-compare-plans>@L["Plan.Compare"]</a>
+</div>
+<partial name="_PlanLimits" model="Model.Usage" />
+<div class="row g-3">
+    <div class="col-lg-5">
+        <section class="card kb-card h-100" aria-labelledby="kb-plan-current">
+            <div class="card-body">
+                <h2 class="h6 mb-3" id="kb-plan-current">@L["Plan.Current"]</h2>
+                <p class="h4 mb-2" data-kb-plan="@set.PlanCode">@L["Plan.Name." + set.PlanCode]</p>
+                @if (set.StatusCode is { } status && !set.IsFallback)
+                {
+                    <p class="mb-2"><span class="badge text-bg-secondary" data-kb-plan-status>@L["Plan.Status." + status]</span></p>
+                }
+                @if (set.IsFallback && set.StatusCode is not null)
+                {
+                    <p class="small mb-2" data-kb-plan-fallback>@L["Plan.Fallback", L["Plan.Name." + set.PlanCode]]</p>
+                }
+                @if (set.GraceEndsUtc is { } grace && !set.IsFallback)
+                {
+                    <p class="small mb-2">@L["Plan.GraceEnds", grace.ToString("d", System.Globalization.CultureInfo.CurrentCulture)]</p>
+                }
+                <p class="small text-body-secondary mb-0">@L["Plan.UpgradeSoon"]</p>
+            </div>
+        </section>
+    </div>
+    <div class="col-lg-7">
+        <section class="card kb-card h-100" aria-labelledby="kb-plan-usage">
+            <div class="card-body">
+                <h2 class="h6 mb-3" id="kb-plan-usage">@L["Plan.Usage"]</h2>
+                <ul class="list-unstyled mb-3 kb-plan-usage">
+                    @foreach (var item in Model.Usage.Items)
+                    {
+                        var label = L["Plan.Feature." + item.FeatureKey];
+                        <li class="mb-3" data-kb-usage="@item.FeatureKey">
+                            <div class="d-flex justify-content-between small mb-1">
+                                <span>@label</span>
+                                <span data-kb-usage-value>@(item.Limit is { } limit ? L["Plan.UsageOf", item.Used, limit] : L["Plan.UsageUnlimited", item.Used])</span>
+                            </div>
+                            @if (item.Limit is { } max)
+                            {
+                                var percent = max == 0 ? 100 : Math.Min(100, item.Used * 100 / max);
+                                <div class="progress" role="progressbar" aria-label="@label" aria-valuemin="0" aria-valuemax="@max" aria-valuenow="@Math.Min(item.Used, max)">
+                                    <div class="progress-bar @(item.IsAtLimit ? "bg-warning" : string.Empty) kb-w-@(percent / 5 * 5)"></div>
+                                </div>
+                            }
+                        </li>
+                    }
+                </ul>
+                <p class="small text-body-secondary mb-0">@L["Plan.Period", Model.Usage.PeriodStartLocalDate.ToString("D", System.Globalization.CultureInfo.CurrentCulture)]</p>
+            </div>
+        </section>
+    </div>
+    <div class="col-12">
+        <section class="card kb-card" aria-labelledby="kb-plan-features">
+            <div class="card-body">
+                <h2 class="h6 mb-3" id="kb-plan-features">@L["Plan.Features"]</h2>
+                <ul class="list-unstyled row row-cols-1 row-cols-md-2 g-2 mb-0">
+                    @foreach (var feature in Model.BooleanFeatures)
+                    {
+                        <li class="col" data-kb-feature="@feature.FeatureKey" data-kb-included="@(feature.Enabled ? "true" : "false")">
+                            @if (feature.Enabled)
+                            {
+                                <i class="bi bi-check-circle-fill text-success" aria-hidden="true"></i>
+                                <span>@L["Plan.Feature." + feature.FeatureKey]</span>
+                                <span class="visually-hidden">@L["Plan.Included"]</span>
+                            }
+                            else
+                            {
+                                <i class="bi bi-lock text-body-secondary" aria-hidden="true"></i>
+                                <span>@L["Plan.Feature." + feature.FeatureKey]</span>
+                                @if (Model.PlanWith(feature.FeatureKey) is { } plan)
+                                {
+                                    <span class="small text-body-secondary">@L["Plan.IncludedIn", L["Plan.Name." + plan]]</span>
+                                }
+                                else
+                                {
+                                    <span class="visually-hidden">@L["Plan.NotIncluded"]</span>
+                                }
+                            }
+                        </li>
+                    }
+                </ul>
+            </div>
+        </section>
+    </div>
+</div>

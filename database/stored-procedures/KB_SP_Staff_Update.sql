@@ -14,7 +14,7 @@ CREATE OR ALTER PROCEDURE dbo.KB_SP_Staff_Update
 AS
 /*  Purpose : Change a staff member's details, or switch them off (never deleted: appointments refer to them).
     Tenancy : Tenant-scoped. The actor needs Staff.Manage (50403 otherwise).
-    Errors  : 50403, 50404, 50409, 2601.
+    Errors  : 50403, 50404, 50409, 2601; 52001 MaximumStaff.
     Result  : One row: RowVersion.
 */
 BEGIN
@@ -27,6 +27,11 @@ BEGIN
         THROW 50404, N'User is not a member of this business.', 1;
 
     BEGIN TRAN;
+
+    -- Making a staff member bookable (or active and bookable) again counts against the plan's staff limit.
+    IF @IsBookable = 1 AND @IsActive = 1
+       AND EXISTS (SELECT 1 FROM dbo.KB_Staff WHERE TenantId = @TenantId AND StaffId = @StaffId AND (IsBookable = 0 OR IsActive = 0))
+        EXEC dbo.KB_SP_SubscriptionLimit_Ensure @TenantId = @TenantId, @FeatureKey = 'MaximumStaff';
 
     UPDATE dbo.KB_Staff
        SET UserId = @UserId, DisplayName = @DisplayName, Email = @Email, Phone = @Phone, ColourKey = @ColourKey,

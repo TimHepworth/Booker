@@ -1,0 +1,119 @@
+@model PricingPageViewModel
+@{
+    ViewData["Title"] = L["Pricing.Title"];
+    var annual = Model.Interval == "Year";
+}
+<section class="kb-hero py-5 kb-pricing">
+    <div class="container py-lg-3">
+        <h1 class="display-6 fw-semibold mb-3">@L["Pricing.Headline"]</h1>
+        <p class="lead text-body-secondary mb-4 kb-measure">@L["Pricing.Lead"]</p>
+        <nav class="btn-group" aria-label="@L["Pricing.Interval"]">
+            <a class="btn btn-outline-primary @(annual ? string.Empty : "active")" href="/pricing@(PricingPageViewModel.IntervalQuery("Month"))"
+               aria-current="@(annual ? null : "page")" data-kb-interval="Month">@L["Pricing.Monthly"]</a>
+            <a class="btn btn-outline-primary @(annual ? "active" : string.Empty)" href="/pricing@(PricingPageViewModel.IntervalQuery("Year"))"
+               aria-current="@(annual ? "page" : null)" data-kb-interval="Year">@L["Pricing.Annual"]</a>
+        </nav>
+    </div>
+</section>
+<section class="py-5 kb-pricing">
+    <div class="container">
+        <div class="row row-cols-1 row-cols-md-3 g-4 mb-5">
+            @foreach (var plan in Model.Plans)
+            {
+                var price = Model.Price(plan, Model.Interval);
+                var monthly = Model.Price(plan, "Month");
+                <div class="col">
+                    <article class="card h-100 kb-pricing-card @(plan.IsRecommended ? "kb-recommended" : string.Empty)" aria-labelledby="plan-@plan.Code" data-kb-plan-card="@plan.Code">
+                        <div class="card-body d-flex flex-column">
+                            @if (plan.IsRecommended)
+                            {
+                                <p class="mb-2"><span class="badge text-bg-primary" data-kb-recommended>@L["Pricing.Recommended"]</span></p>
+                            }
+                            <h2 class="h4 card-title" id="plan-@plan.Code">@L["Plan.Name." + plan.Code]</h2>
+                            <p class="fs-3 fw-semibold mb-1" data-kb-price>
+                                @if (price is null || price.Amount == 0)
+                                {
+                                    @L["Pricing.Free"]
+                                }
+                                else
+                                {
+                                    @L[annual ? "Pricing.PerYear" : "Pricing.PerMonth", Money.Format(price.Amount, price.CurrencyCode)]
+                                }
+                            </p>
+                            @if (annual && price is { Amount: > 0 } yearly && monthly is { Amount: > 0 } month)
+                            {
+                                var saving = month.Amount * 12 - yearly.Amount;
+                                <p class="small text-body-secondary" data-kb-saving>@L["Pricing.AnnualSaving", Money.Format(Math.Round(yearly.Amount / 12, 2), yearly.CurrencyCode), Money.Format(saving, yearly.CurrencyCode)]</p>
+                            }
+                            <ul class="list-unstyled small my-3 flex-grow-1">
+                                @foreach (var feature in plan.Features.Where(f => f.IsLimit || f.Enabled))
+                                {
+                                    <li class="mb-1">
+                                        <i class="bi bi-check2 text-success" aria-hidden="true"></i>
+                                        @if (feature.IsLimit)
+                                        {
+                                            @L["Pricing.Limit." + feature.FeatureKey, feature.Limit is { } n ? PricingPageViewModel.Number(n) : L["Pricing.Unlimited"].Value]
+                                        }
+                                        else
+                                        {
+                                            @L["Plan.Feature." + feature.FeatureKey]
+                                        }
+                                    </li>
+                                }
+                            </ul>
+                            <a class="btn @(plan.IsRecommended ? "btn-primary" : "btn-outline-primary")" href="/register" data-kb-start>@L["Pricing.Start"]</a>
+                        </div>
+                    </article>
+                </div>
+            }
+        </div>
+
+        <h2 class="h4 mb-3" id="kb-compare">@L["Pricing.Compare"]</h2>
+        <div class="table-responsive mb-4" tabindex="0" role="region" aria-labelledby="kb-compare">
+            <table class="table kb-pricing-table align-middle" aria-labelledby="kb-compare" data-kb-comparison>
+                <thead>
+                    <tr>
+                        <th scope="col">@L["Pricing.Feature"]</th>
+                        @foreach (var plan in Model.Plans)
+                        {
+                            <th scope="col" class="text-center">@L["Plan.Name." + plan.Code]</th>
+                        }
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var key in Model.FeatureKeys)
+                    {
+                        <tr data-kb-feature-row="@key">
+                            <th scope="row">@L["Plan.Feature." + key]</th>
+                            @foreach (var plan in Model.Plans)
+                            {
+                                var value = plan.Features.FirstOrDefault(f => f.FeatureKey == key);
+                                <td class="text-center">
+                                    @if (value is null || (!value.IsLimit && !value.Enabled))
+                                    {
+                                        <i class="bi bi-dash text-body-secondary" aria-hidden="true"></i><span class="visually-hidden">@L["Pricing.No"]</span>
+                                    }
+                                    else if (value.IsLimit)
+                                    {
+                                        @(value.Limit is { } limit ? PricingPageViewModel.Number(limit) : L["Pricing.Unlimited"].Value)
+                                    }
+                                    else
+                                    {
+                                        <i class="bi bi-check-lg text-success" aria-hidden="true"></i><span class="visually-hidden">@L["Pricing.Yes"]</span>
+                                    }
+                                </td>
+                            }
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <ul class="small text-body-secondary kb-measure">
+            <li>@L["Pricing.FairUse"]</li>
+            <li>@L["Pricing.NoCommission"]</li>
+            <li>@L["Pricing.Sms"]</li>
+            <li>@L["Pricing.StripeFees"]</li>
+            <li>@L["Pricing.Languages"]</li>
+        </ul>
+    </div>
+</section>

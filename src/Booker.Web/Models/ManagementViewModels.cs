@@ -298,6 +298,11 @@ public sealed class StaffPageModel
 
     public IReadOnlyList<CustomFieldDefinition> FieldDefinitions { get; set; } = [];
 
+    /// <summary>
+    /// The empty time-off form shown beside the staff form. It is posted and checked on its own route, so it is not
+    /// validated when the staff form is saved (it was, which refused every save with "Enter From").
+    /// </summary>
+    [Microsoft.AspNetCore.Mvc.ModelBinding.Validation.ValidateNever]
     public TimeOffForm NewTimeOff { get; set; } = new();
 }
 

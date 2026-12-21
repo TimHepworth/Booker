@@ -9,7 +9,7 @@ import * as L from './layout.js';
 import { createEditor } from './editor.js';
 
 const PX_PER_MINUTE = 1.1;
-const VIEWS = ['Day', 'Week', 'Month', 'Agenda'];
+const ALL_VIEWS = ['Day', 'Week', 'Month', 'Agenda'];
 const DRAG_THRESHOLD = 4;
 const LONG_PRESS_MS = 450;
 
@@ -21,6 +21,8 @@ export function initDiary(root) {
     const live = el('[data-kb-diary-live]');
     const params = new URLSearchParams(window.location.search);
     const mobile = window.matchMedia('(max-width: 767.98px)').matches;
+    // Only the views the business's plan includes (the server also refuses a month of data without it).
+    const VIEWS = ALL_VIEWS.filter((v) => (config.views ?? ALL_VIEWS).includes(v));
 
     const state = {
         view: VIEWS.includes(params.get('view')) ? params.get('view') : (mobile ? config.mobileView : config.defaultView),

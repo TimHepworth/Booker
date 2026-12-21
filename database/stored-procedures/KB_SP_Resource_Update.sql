@@ -14,7 +14,7 @@ CREATE OR ALTER PROCEDURE dbo.KB_SP_Resource_Update
 AS
 /*  Purpose : Change a resource, or switch it off (never deleted: appointments refer to it).
     Tenancy : Tenant-scoped. Needs Resources.Manage.
-    Errors  : 50403, 50404, 50409.
+    Errors  : 50403, 50404, 50409; 52001 MaximumBookableResources.
     Result  : One row: RowVersion.
 */
 BEGIN
@@ -29,6 +29,11 @@ BEGIN
         THROW 50404, N'Location not found.', 1;
 
     BEGIN TRAN;
+
+    -- Making a resource bookable (or active and bookable) again counts against the plan's resource limit.
+    IF @IsBookable = 1 AND @IsActive = 1
+       AND EXISTS (SELECT 1 FROM dbo.KB_Resources WHERE TenantId = @TenantId AND ResourceId = @ResourceId AND (IsBookable = 0 OR IsActive = 0))
+        EXEC dbo.KB_SP_SubscriptionLimit_Ensure @TenantId = @TenantId, @FeatureKey = 'MaximumBookableResources';
 
     UPDATE dbo.KB_Resources
        SET ResourceTypeId = @ResourceTypeId, LocationId = @LocationId, Name = @Name, Capacity = @Capacity,

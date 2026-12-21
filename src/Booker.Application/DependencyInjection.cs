@@ -16,9 +16,9 @@ public static class DependencyInjection
         services.AddScoped<TenantRegistrationService>();
         services.AddScoped<BusinessSwitchService>();
 
-        // Templates and configuration (Phase 2). Subscription entitlements replace the filter in Phase 9.
+        // Templates and configuration (Phase 2). The subscription filter switches off what the plan does not include (Phase 9).
         services.AddSingleton<TemplateValidator>();
-        services.AddSingleton<ICapabilityFilter, AllowAllCapabilitiesFilter>();
+        services.AddScoped<ICapabilityFilter, Entitlements.EntitlementCapabilityFilter>();
         services.AddScoped<TemplateCatalog>();
         services.AddScoped<TemplateImporter>();
         services.AddScoped<ConfigurationResolver>();
@@ -42,6 +42,11 @@ public static class DependencyInjection
         services.AddScoped<BookingMaintenanceService>();
         services.AddScoped<IBookingCommandGuard, PackageReturnGuard>();
         services.AddScoped<IBookingCommandGuard, WaitingListOfferGuard>();
+
+        // Subscription entitlements (Phase 9): limits and the monthly quota, enforced in the booking transaction.
+        services.AddScoped<Entitlements.ISubscriptionEntitlementService, Entitlements.SubscriptionEntitlementService>();
+        services.AddScoped<Entitlements.SubscriptionService>();
+        services.AddScoped<IBookingCommandGuard, Entitlements.MonthlyAppointmentQuotaGuard>();
 
         // Diary (Phase 5): reads the visible range and applies moves through the engine.
         services.AddScoped<Diary.DiaryService>();

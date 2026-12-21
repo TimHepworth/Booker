@@ -818,4 +818,95 @@ Si ce n’est pas vous, ignorez cet e-mail.</value></data>
   <data name="Error.PublicBooking.ChooseStaff" xml:space="preserve"><value>Choisissez avec qui vous souhaitez réserver.</value></data>
   <data name="Error.PublicBooking.ChooseTime" xml:space="preserve"><value>Choisissez un horaire.</value></data>
   <data name="Public.Honeypot" xml:space="preserve"><value>Laissez ce champ vide</value></data>
+  <data name="Nav.Pricing" xml:space="preserve"><value>Tarifs</value></data>
+  <data name="Plan.Title" xml:space="preserve"><value>Abonnement et utilisation</value></data>
+  <data name="Plan.Current" xml:space="preserve"><value>Votre abonnement</value></data>
+  <data name="Plan.Name.Free" xml:space="preserve"><value>Gratuit</value></data>
+  <data name="Plan.Name.Standard" xml:space="preserve"><value>Standard</value></data>
+  <data name="Plan.Name.Professional" xml:space="preserve"><value>Professionnel</value></data>
+  <data name="Plan.Status.Active" xml:space="preserve"><value>Actif</value></data>
+  <data name="Plan.Status.Trialing" xml:space="preserve"><value>Essai</value></data>
+  <data name="Plan.Status.PastDue" xml:space="preserve"><value>Paiement en retard</value></data>
+  <data name="Plan.Status.GracePeriod" xml:space="preserve"><value>Période de grâce</value></data>
+  <data name="Plan.Status.Canceled" xml:space="preserve"><value>Résilié</value></data>
+  <data name="Plan.Status.Incomplete" xml:space="preserve"><value>Incomplet</value></data>
+  <data name="Plan.Fallback" xml:space="preserve"><value>Votre abonnement payant a pris fin : votre entreprise est donc sur l'offre {0}. Rien n'a été supprimé.</value></data>
+  <data name="Plan.GraceEnds" xml:space="preserve"><value>Un paiement a échoué. Tout continue de fonctionner jusqu'au {0}.</value></data>
+  <data name="Plan.UpgradeSoon" xml:space="preserve"><value>Le changement d'offre en ligne arrive bientôt. Quelle que soit l'offre choisie, vos données restent telles quelles.</value></data>
+  <data name="Plan.Compare" xml:space="preserve"><value>Comparer les offres</value></data>
+  <data name="Plan.Usage" xml:space="preserve"><value>Utilisation</value></data>
+  <data name="Plan.UsageOf" xml:space="preserve"><value>{0} sur {1}</value></data>
+  <data name="Plan.UsageUnlimited" xml:space="preserve"><value>{0} (illimité)</value></data>
+  <data name="Plan.Period" xml:space="preserve"><value>Ce mois a commencé le {0}. Chaque rendez-vous créé ce mois-ci compte, quelle que soit sa date ; l'annuler ne le rend pas.</value></data>
+  <data name="Plan.Features" xml:space="preserve"><value>Ce que comprend votre offre</value></data>
+  <data name="Plan.Included" xml:space="preserve"><value>Inclus</value></data>
+  <data name="Plan.NotIncluded" xml:space="preserve"><value>Non inclus dans votre offre</value></data>
+  <data name="Plan.IncludedIn" xml:space="preserve"><value>(inclus dans l'offre {0})</value></data>
+  <data name="Plan.OverLimit.MaximumStaff" xml:space="preserve"><value>Votre offre comprend {0} membre(s) du personnel réservable(s) et {1} le sont. Choisissez qui reste réservable sur la page du personnel, ou changez d'offre.</value></data>
+  <data name="Plan.OverLimit.MaximumLocations" xml:space="preserve"><value>Votre offre comprend {0} établissement(s) et vous en avez {1}. Ils continuent tous de fonctionner, mais aucun autre ne peut être ajouté ou réactivé.</value></data>
+  <data name="Plan.OverLimit.MaximumBookableResources" xml:space="preserve"><value>Votre offre comprend {0} ressource(s) réservable(s) et {1} le sont. Choisissez lesquelles restent réservables sur la page des ressources, ou changez d'offre.</value></data>
+  <data name="Plan.OverLimit.MonthlyAppointments" xml:space="preserve"><value>Votre offre comprend {0} nouveaux rendez-vous par mois et {1} ont été créés ce mois-ci.</value></data>
+  <data name="Plan.AtLimit.MaximumStaff" xml:space="preserve"><value>{0} membre(s) du personnel réservable(s) sur {1} inclus dans votre offre sont utilisés. Le personnel non réservable garde son historique.</value></data>
+  <data name="Plan.AtLimit.MaximumLocations" xml:space="preserve"><value>{0} établissement(s) sur {1} inclus dans votre offre sont utilisés.</value></data>
+  <data name="Plan.AtLimit.MaximumBookableResources" xml:space="preserve"><value>{0} ressource(s) réservable(s) sur {1} incluses dans votre offre sont utilisées. Les ressources non réservables gardent leur historique.</value></data>
+  <data name="Plan.AtLimit.MonthlyAppointments" xml:space="preserve"><value>{0} rendez-vous sur {1} ont été utilisés ce mois-ci.</value></data>
+  <data name="Dashboard.Plan" xml:space="preserve"><value>Votre offre : {0}</value></data>
+  <data name="Dashboard.AppointmentsUsed" xml:space="preserve"><value>{0} rendez-vous créés ce mois-ci sur {1}</value></data>
+  <data name="Dashboard.AppointmentsUsedUnlimited" xml:space="preserve"><value>{0} rendez-vous créés ce mois-ci</value></data>
+  <data name="Error.Subscription.LimitReached.MaximumStaff" xml:space="preserve"><value>La limite de personnel réservable de votre offre est atteinte. Rendez d'abord quelqu'un d'autre non réservable, ou comparez les offres.</value></data>
+  <data name="Error.Subscription.LimitReached.MaximumLocations" xml:space="preserve"><value>La limite d'établissements de votre offre est atteinte. Comparez les offres pour en ajouter.</value></data>
+  <data name="Error.Subscription.LimitReached.MaximumBookableResources" xml:space="preserve"><value>La limite de ressources réservables de votre offre est atteinte. Rendez d'abord une autre ressource non réservable, ou comparez les offres.</value></data>
+  <data name="Error.Subscription.LimitReached.MonthlyAppointments" xml:space="preserve"><value>La limite mensuelle de rendez-vous de votre offre est atteinte. De nouveaux rendez-vous pourront être ajoutés le mois prochain, ou après un changement d'offre.</value></data>
+  <data name="Error.Subscription.LimitReached.Unknown" xml:space="preserve"><value>La limite de votre offre est atteinte.</value></data>
+  <data name="Error.Subscription.FeatureNotIncluded" xml:space="preserve"><value>Cette fonctionnalité n'est pas incluse dans votre offre.</value></data>
+  <data name="Error.Subscription.UnknownFeature" xml:space="preserve"><value>Cette fonctionnalité est inconnue.</value></data>
+  <data name="Pricing.Title" xml:space="preserve"><value>Tarifs</value></data>
+  <data name="Pricing.Headline" xml:space="preserve"><value>Des prix simples, sans commission sur les réservations</value></data>
+  <data name="Pricing.Lead" xml:space="preserve"><value>Commencez gratuitement avec tous les modèles de secteur, puis passez à l'offre supérieure lorsque votre entreprise a besoin de plus de personnel, de paiements ou de réservations avancées.</value></data>
+  <data name="Pricing.Interval" xml:space="preserve"><value>Période de facturation</value></data>
+  <data name="Pricing.Monthly" xml:space="preserve"><value>Mensuel</value></data>
+  <data name="Pricing.Annual" xml:space="preserve"><value>Annuel</value></data>
+  <data name="Pricing.PerMonth" xml:space="preserve"><value>{0} par mois</value></data>
+  <data name="Pricing.PerYear" xml:space="preserve"><value>{0} par an</value></data>
+  <data name="Pricing.AnnualSaving" xml:space="preserve"><value>Soit {0} par mois, une économie de {1} par an.</value></data>
+  <data name="Pricing.Recommended" xml:space="preserve"><value>Recommandé</value></data>
+  <data name="Pricing.Start" xml:space="preserve"><value>Commencer gratuitement</value></data>
+  <data name="Pricing.Compare" xml:space="preserve"><value>Comparer les fonctionnalités</value></data>
+  <data name="Pricing.Feature" xml:space="preserve"><value>Fonctionnalité</value></data>
+  <data name="Pricing.Unlimited" xml:space="preserve"><value>Illimité*</value></data>
+  <data name="Pricing.Yes" xml:space="preserve"><value>Inclus</value></data>
+  <data name="Pricing.No" xml:space="preserve"><value>Non inclus</value></data>
+  <data name="Pricing.FairUse" xml:space="preserve"><value>* Illimité s'entend dans le cadre d'un usage raisonnable.</value></data>
+  <data name="Pricing.NoCommission" xml:space="preserve"><value>Aucune commission n'est prélevée sur vos réservations, quelle que soit l'offre.</value></data>
+  <data name="Pricing.Sms" xml:space="preserve"><value>Les crédits de rappels SMS s'achètent séparément avec toutes les offres, sans changer d'offre.</value></data>
+  <data name="Pricing.StripeFees" xml:space="preserve"><value>Les frais de traitement de Stripe s'appliquent aux paiements de vos clients.</value></data>
+  <data name="Pricing.Languages" xml:space="preserve"><value>L'anglais et le français, ainsi que les thèmes clair et sombre, sont inclus dans toutes les offres.</value></data>
+  <data name="Plan.Feature.MaximumStaff" xml:space="preserve"><value>Personnel réservable</value></data>
+  <data name="Pricing.Limit.MaximumStaff" xml:space="preserve"><value>{0} membres du personnel réservables</value></data>
+  <data name="Plan.Feature.MonthlyAppointments" xml:space="preserve"><value>Rendez-vous créés ce mois-ci</value></data>
+  <data name="Pricing.Limit.MonthlyAppointments" xml:space="preserve"><value>{0} rendez-vous par mois</value></data>
+  <data name="Plan.Feature.MaximumLocations" xml:space="preserve"><value>Établissements</value></data>
+  <data name="Pricing.Limit.MaximumLocations" xml:space="preserve"><value>{0} établissements</value></data>
+  <data name="Plan.Feature.MaximumBookableResources" xml:space="preserve"><value>Ressources réservables</value></data>
+  <data name="Pricing.Limit.MaximumBookableResources" xml:space="preserve"><value>{0} ressources réservables (salles, équipements, etc.)</value></data>
+  <data name="Plan.Feature.PublicOnlineBooking" xml:space="preserve"><value>Réservation en ligne</value></data>
+  <data name="Plan.Feature.AllIndustryTemplates" xml:space="preserve"><value>Tous les modèles de secteur</value></data>
+  <data name="Plan.Feature.PrepaidSmsReminders" xml:space="preserve"><value>Rappels SMS prépayés</value></data>
+  <data name="Plan.Feature.AllDiaryViews" xml:space="preserve"><value>Vues mois et liste de l'agenda</value></data>
+  <data name="Plan.Feature.RecurringAppointments" xml:space="preserve"><value>Rendez-vous récurrents</value></data>
+  <data name="Plan.Feature.GroupBookings" xml:space="preserve"><value>Réservations de groupe et cours</value></data>
+  <data name="Plan.Feature.ResourceScheduling" xml:space="preserve"><value>Planification des ressources (plusieurs salles ou équipements, avec le personnel)</value></data>
+  <data name="Plan.Feature.EmailReminders" xml:space="preserve"><value>Rappels automatiques par e-mail</value></data>
+  <data name="Plan.Feature.StripeCustomerPayments" xml:space="preserve"><value>Paiements en ligne des clients (Stripe)</value></data>
+  <data name="Plan.Feature.Deposits" xml:space="preserve"><value>Acomptes</value></data>
+  <data name="Plan.Feature.WaitingLists" xml:space="preserve"><value>Listes d'attente</value></data>
+  <data name="Plan.Feature.SessionPackages" xml:space="preserve"><value>Forfaits de séances</value></data>
+  <data name="Plan.Feature.StandardReports" xml:space="preserve"><value>Rapports standard</value></data>
+  <data name="Plan.Feature.MultipleLocations" xml:space="preserve"><value>Plusieurs établissements</value></data>
+  <data name="Plan.Feature.AdvancedReports" xml:space="preserve"><value>Rapports avancés</value></data>
+  <data name="Plan.Feature.AdvancedPermissions" xml:space="preserve"><value>Autorisations avancées</value></data>
+  <data name="Plan.Feature.CustomBranding" xml:space="preserve"><value>Personnalisation de la marque</value></data>
+  <data name="Plan.Feature.AdvancedResourceManagement" xml:space="preserve"><value>Gestion avancée des ressources</value></data>
+  <data name="Plan.Feature.ApiAccess" xml:space="preserve"><value>Accès à l'API</value></data>
+  <data name="Plan.Feature.PrioritySupport" xml:space="preserve"><value>Assistance prioritaire</value></data>
 </root>

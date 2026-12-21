@@ -1,6 +1,7 @@
 using System.Globalization;
 using Booker.Application.Abstractions;
 using Booker.Application.Configuration;
+using Booker.Application.Entitlements;
 using Booker.Application.Management;
 using Booker.Application.Templates;
 using Booker.Domain.Configuration;
@@ -32,7 +33,8 @@ public sealed class OnboardingController(
     ILocationRepository locations,
     IStaffRepository staff,
     IServiceRepository services,
-    IResourceRepository resources) : ManagementControllerBase(tenant, configuration, customFields, localizer)
+    IResourceRepository resources,
+    ISubscriptionEntitlementService entitlements) : ManagementControllerBase(tenant, configuration, customFields, localizer)
 {
     public const int FirstStep = 3;
     public const int LastStep = 9;
@@ -160,7 +162,16 @@ public sealed class OnboardingController(
             return Redirect("/app/onboarding/6");
         }
 
-        await AddStaffAsync(newName, newEmail, null, cancellationToken).ConfigureAwait(false);
+        try
+        {
+            await AddStaffAsync(newName, newEmail, null, cancellationToken).ConfigureAwait(false);
+        }
+        catch (DomainValidationException exception) when (exception.ReasonCode.StartsWith("Subscription.", StringComparison.Ordinal))
+        {
+            Toast("Error." + exception.ReasonCode);
+            return Redirect("/app/onboarding/6");
+        }
+
         Toast("Staff.Saved");
         return Redirect("/app/onboarding/6");
     }
@@ -216,16 +227,20 @@ public sealed class OnboardingController(
             var types = await resources.ListTypesAsync(Tenant.TenantId, cancellationToken).ConfigureAwait(false);
             var typeIds = types.ToDictionary(t => t.TypeKey, t => t.ResourceTypeId, StringComparer.Ordinal);
 
-            // Only the resources the template needs, created as simple numbered items the owner can rename later.
+            // Only the resources the template needs, created as simple numbered items the owner can rename later. Those
+            // beyond the plan's resource limit are created but not bookable, ready for an upgrade.
             if (features.UsesResources && state.ResourceCount == 0)
             {
+                var bookableLeft = (await entitlements.CheckLimitAsync(Tenant.TenantId, FeatureKeys.MaximumBookableResources, 1, cancellationToken)
+                    .ConfigureAwait(false)).Remaining ?? int.MaxValue;
                 foreach (var type in types.Where(t => t.IsActive))
                 {
                     var count = Math.Clamp(resourceCounts?.GetValueOrDefault(type.TypeKey) ?? 1, 0, 50);
                     var name = type.Name ?? await _configuration.TermAsync("Term.ResourceType." + type.TypeKey, cancellationToken: cancellationToken).ConfigureAwait(false);
                     for (var i = 1; i <= count; i++)
                     {
-                        await resources.CreateAsync(Actor, new ResourceInput(type.ResourceTypeId, null, $"{name} {i}", type.DefaultCapacity, "teal", true, i), cancellationToken).ConfigureAwait(false);
+                        var bookable = bookableLeft-- > 0;
+                        await resources.CreateAsync(Actor, new ResourceInput(type.ResourceTypeId, null, $"{name} {i}", type.DefaultCapacity, "teal", bookable, i), cancellationToken).ConfigureAwait(false);
                     }
                 }
             }

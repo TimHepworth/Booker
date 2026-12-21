@@ -730,3 +730,90 @@ Tim's confirmation), **Superseded**.
   refused with a neutral message. All forms carry antiforgery tokens. The pages are `noindex`.
 * **Reason:** Spec §18 and §33 without a third-party CAPTCHA (privacy and accessibility); a CAPTCHA can be added
   later behind the same check if abuse is seen.
+
+### ADR-067: Entitlements are data, resolved in SQL, and the staff, location and resource limits are enforced in the procedures
+
+* **Status:** Accepted (Phase 9)
+* **Decision:** Plans, prices, features and plan values are seed data (`007_SubscriptionPlans.sql`); a
+  business's current plan and its effective values come from two inline functions
+  (`KB_FN_TenantCurrentPlan`, `KB_FN_TenantEntitlements`), where an unexpired override wins over the plan.
+  `KB_SP_SubscriptionLimit_Ensure` locks the tenant row (`UPDLOCK, HOLDLOCK`), counts active bookable staff,
+  active locations or active bookable resources (`KB_FN_TenantLimitUsage`) and raises 52001 with the feature key
+  when one more would pass the limit. It is called inside `KB_SP_Staff_Create/Update`,
+  `KB_SP_Location_Create/Update` and `KB_SP_Resource_Create/Update` whenever a record would start to count.
+  52001 is translated to `DomainValidationException("Subscription.LimitReached.<FeatureKey>")`, so every screen
+  shows a localised reason through the existing `TryHandle` path. New businesses get the default plan
+  (`IsDefaultForNewTenants`, Free) in `KB_SP_Tenant_Create`; a business with no current row falls back to it.
+* **Reason:** Spec §22 asks for server-side enforcement that no client or new caller can skip. Putting the check
+  in the procedures covers the management screens, onboarding and any later API with one rule, and the tenant
+  lock makes parallel additions safe (tested: five staff added at once against a limit of one, exactly one
+  succeeds). `ISubscriptionEntitlementService` takes the tenant id explicitly (unlike the ARCHITECTURE §9.2
+  sketch) because it is also used outside a request (guards, jobs).
+
+### ADR-068: The monthly appointment allowance counts new appointment records once, inside the booking transaction
+
+* **Status:** Accepted (Phase 9)
+* **Decision:** `MonthlyAppointmentQuotaGuard` (an `IBookingCommandGuard`) calls
+  `KB_SP_SubscriptionUsage_Consume` in the engine's unit of work before the appointment is written. It counts a
+  created appointment that is not a payment reservation, and a reservation when it is confirmed. Reschedules,
+  edits, cancellations, attendees joining a group session and released reservations never count, and nothing is
+  given back on cancellation. The month is the calendar month in the business's time zone
+  (`PeriodStartLocalDate`). A reservation can be held when the month is full, but its confirmation is refused.
+* **Reason:** PRICING §4 ("appointments created per month"). Consuming in the same transaction makes the limit
+  atomic and a refused booking consumes nothing (tested: 60 simultaneous bookings against 50, exactly 50 succeed
+  and the counter reads 50).
+
+### ADR-069: `BookingCommandContext.FromStatusCode` (engine change)
+
+* **Status:** Accepted (Phase 9)
+* **Decision:** `AppointmentBookingService.SetStatusAsync` passes the appointment's status before the change in
+  a new optional `FromStatusCode` on `BookingCommandContext`. Nothing else in the engine changes.
+* **Reason:** A guard has to tell a confirmed reservation (Reserved → Confirmed) from any other status change.
+  The property is generic (any guard may use it), says nothing about plans, and is null for every other
+  operation. Recorded in ENGINE_FREEZE_REVIEW.
+
+### ADR-070: Capability filtering by entitlement, with one resource exception
+
+* **Status:** Accepted (Phase 9)
+* **Decision:** `EntitlementCapabilityFilter` replaces `AllowAllCapabilitiesFilter` in the configuration
+  resolver. A capability stays on only when every feature `KB_CapabilityFeatureRequirements` lists for it is
+  enabled. One exception (PRICING §3, ADR-029): `ResourceAllocation` stays on without `ResourceScheduling` when
+  staff are not required for every booking, so a business whose diary column is a room or a court can still use
+  the free plan; the number of bookable resources is then limited separately. Changing a plan or override evicts
+  both the entitlement and resolver caches.
+* **Reason:** The engine sees "recurrence off", never "Free plan"; templates stay industry configuration, plans
+  stay commercial configuration, and the two meet only in this filter.
+
+### ADR-071: Downgrades keep all data; the first staff and resources in sort order stay bookable
+
+* **Status:** Accepted (Phase 9, chosen by the product owner)
+* **Decision:** After a plan change or override, `KB_SP_SubscriptionLimit_Remediate` keeps the first N active
+  bookable staff and resources (by sort order, then id) and makes the rest not bookable, writing an audit entry
+  for each (`Staff.MadeUnbookableByPlan`, `Resource.MadeUnbookableByPlan`) and a `LimitsApplied` event. Nothing is
+  deleted or archived; existing appointments stay. Extra locations are left open but no new one can be added. The
+  owner can swap who is bookable: making someone not bookable frees a place for another. The dashboard, plan page
+  and affected lists show what is over the limit.
+* **Reason:** Spec §22 and PRICING §5: data is never lost, and the business keeps working on the lower plan
+  without being blocked. Blocking all new bookings until fixed was rejected as too harsh for a self-serve
+  downgrade.
+
+### ADR-072: Grace periods and cancellations change the plan without a write
+
+* **Status:** Accepted (Phase 9)
+* **Decision:** A current subscription counts while it is `Active`, `Trialing`, `PastDue`, or `GracePeriod` with
+  `GraceEndsUtc` in the future; otherwise the business falls back to the default plan. The entitlement cache
+  expires no later than the end of a grace period.
+* **Reason:** Losing paid features at the end of a grace period must not depend on a job running. Known
+  limitation: remediation (ADR-071) runs on the next plan change; Phase 10's webhook handling and jobs will also
+  run it when a grace period ends.
+
+### ADR-073: Plan-dependent screens
+
+* **Status:** Accepted (Phase 9)
+* **Decision:** A public `/pricing` page (monthly or annual, GBP by default, from `KB_SP_SubscriptionPlan_ListPublic`)
+  and an owner-only `/app/plan` page (current plan, status, usage bars, included features) are added. Without
+  `AllDiaryViews` the diary offers only day and week views and the feed refuses ranges over seven days (403).
+  Without `PublicOnlineBooking` the business's public booking page is a 404. Upgrade prompts link to the pricing
+  page; online checkout arrives with Stripe in Phase 10, and the plan page says so.
+* **Reason:** Spec §21–§22: prices and limits visible before sign-up, and usage visible to the owner, all driven by
+  data so plans can change without code.

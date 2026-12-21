@@ -1,0 +1,20 @@
+@model string
+@using Booker.Application.Entitlements
+@inject ISubscriptionEntitlementService Entitlements
+@inject Booker.Application.Abstractions.ITenantContext Tenant
+@* An upgrade prompt on the pages that add staff, locations or resources: shown when the plan's limit is reached. *@
+@{
+    var usage = await Entitlements.GetUsageAsync(Tenant.TenantId);
+    var item = usage[Model];
+}
+@if (item is { IsOver: true })
+{
+    <partial name="_PlanLimits" model="new UsageSummary(usage.PeriodStartLocalDate, [item])" />
+}
+else if (item is { IsAtLimit: true, Limit: { } limit })
+{
+    <div class="alert alert-info d-flex gap-2 py-2" role="status" data-kb-limit-hint="@Model">
+        <i class="bi bi-info-circle" aria-hidden="true"></i>
+        <div class="small">@L["Plan.AtLimit." + Model, item.Used, limit] <a class="alert-link" href="/app/plan">@L["Plan.Title"]</a></div>
+    </div>
+}

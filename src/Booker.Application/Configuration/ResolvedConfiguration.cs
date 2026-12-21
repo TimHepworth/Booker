@@ -57,8 +57,7 @@ public sealed class ResolvedConfiguration(
 }
 
 /// <summary>
-/// Removes capabilities the business's subscription does not include. Subscription entitlements arrive in
-/// Phase 9; until then every capability is allowed.
+/// Removes capabilities the business's subscription does not include (<c>Entitlements.EntitlementCapabilityFilter</c>).
 /// </summary>
 public interface ICapabilityFilter
 {
@@ -66,6 +65,7 @@ public interface ICapabilityFilter
         int tenantId, IReadOnlyDictionary<string, ResolvedCapability> capabilities, CancellationToken cancellationToken = default);
 }
 
+/// <summary>Allows every capability: for tools and tests that run without subscriptions.</summary>
 public sealed class AllowAllCapabilitiesFilter : ICapabilityFilter
 {
     public ValueTask<IReadOnlyDictionary<string, ResolvedCapability>> FilterAsync(

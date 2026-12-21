@@ -90,3 +90,13 @@
     --bs-primary: var(--kb-accent);
     --bs-focus-ring-color: var(--kb-focus-ring);
 }
+
+/* Body links in the light theme use the darker primary so they pass 4.5:1 on the page background (#f6f7f9),
+   where Bootstrap's #0d6efd gives 4.19:1. The dark theme's links already pass. */
+:root:not([data-bs-theme="dark"]),
+[data-bs-theme="light"] {
+    --bs-link-color: #0a58ca;
+    --bs-link-color-rgb: 10, 88, 202;
+    --bs-link-hover-color: #084298;
+    --bs-link-hover-color-rgb: 8, 66, 152;
+}

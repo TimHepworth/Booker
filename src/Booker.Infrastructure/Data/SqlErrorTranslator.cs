@@ -29,9 +29,17 @@ public static partial class SqlErrorTranslator
         51002 => new CapacityExceededException(Part(message, 0), Number(message), original),
         51003 => new InvalidStatusTransitionException(Part(message, 0), Part(message, 1), original),
         51004 => new ReservationExpiredException(original),
+        52001 => new DomainValidationException("Subscription.LimitReached." + FeatureKey(message), original),
         2601 or 2627 => new DuplicateKeyException(ConstraintName(message), original),
         _ => new DataAccessException(procedure.Name, number, original),
     };
+
+    /// <summary>Subscription limit errors carry the feature key as their message.</summary>
+    private static string FeatureKey(string message)
+    {
+        var trimmed = message.Trim();
+        return FeatureKeyPattern().IsMatch(trimmed) ? trimmed : "Unknown";
+    }
 
     private static string ReasonCode(string message)
     {
@@ -69,6 +77,9 @@ public static partial class SqlErrorTranslator
 
     [GeneratedRegex(@"unique index '(?<name>[^']+)'")]
     private static partial Regex IndexPattern();
+
+    [GeneratedRegex("^[A-Z][A-Za-z]{1,49}$")]
+    private static partial Regex FeatureKeyPattern();
 }
 
 /// <summary>An unexpected database failure. The message is safe to log; never show it to users.</summary>

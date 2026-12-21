@@ -20,6 +20,9 @@ public sealed class DiaryClientConfig
 
     public required string MobileView { get; init; }
 
+    /// <summary>The views the business's plan includes (Day and Week always).</summary>
+    public required IReadOnlyList<string> Views { get; init; }
+
     /// <summary>Staff, Resource, Location or None.</summary>
     public required string ColumnType { get; init; }
 
