@@ -1028,4 +1028,62 @@ Si ce n’est pas vous, ignorez cet e-mail.</value></data>
   <data name="Public.PayNow" xml:space="preserve"><value>À payer maintenant</value></data>
   <data name="Public.ConfirmAndPay" xml:space="preserve"><value>Confirmer et payer</value></data>
   <data name="Public.PaymentNote" xml:space="preserve"><value>Vous paierez en toute sécurité sur la page de Stripe. Le créneau vous est réservé pendant le paiement, et votre réservation est confirmée dès que le paiement aboutit.</value></data>
+  <data name="Nav.Sms" xml:space="preserve"><value>Crédits SMS</value></data>
+  <data name="Sms.Title" xml:space="preserve"><value>Crédits SMS</value></data>
+  <data name="Sms.Balance" xml:space="preserve"><value>Votre solde</value></data>
+  <data name="Sms.CreditsAvailable" xml:space="preserve"><value>crédits disponibles</value></data>
+  <data name="Sms.Reserved" xml:space="preserve"><value>Réservés pour les messages en cours d'envoi</value></data>
+  <data name="Sms.LifetimePurchased" xml:space="preserve"><value>Achetés au total</value></data>
+  <data name="Sms.LifetimeUsed" xml:space="preserve"><value>Utilisés au total</value></data>
+  <data name="Sms.NeverExpire" xml:space="preserve"><value>Les crédits n'expirent jamais et restent acquis à votre entreprise si vous changez d'offre.</value></data>
+  <data name="Sms.BuyCredits" xml:space="preserve"><value>Acheter des crédits</value></data>
+  <data name="Sms.OneCreditOneSegment" xml:space="preserve"><value>Un crédit envoie un segment SMS (jusqu'à 160 caractères standard, ou 70 avec des accents comme ê ou ç).</value></data>
+  <data name="Sms.NoPackages" xml:space="preserve"><value>Aucun pack de crédits n'est encore proposé dans votre devise.</value></data>
+  <data name="Sms.PackageCredits" xml:space="preserve"><value>{0} crédits</value></data>
+  <data name="Sms.Recommended" xml:space="preserve"><value>Le plus choisi</value></data>
+  <data name="Sms.PerCredit" xml:space="preserve"><value>{0} par crédit</value></data>
+  <data name="Sms.Saving" xml:space="preserve"><value>{0} % d’économie</value></data>
+  <data name="Sms.Buy" xml:space="preserve"><value>Acheter</value></data>
+  <data name="Sms.Waiting" xml:space="preserve"><value>Merci. Nous attendons la confirmation de votre paiement par Stripe ; vos crédits apparaîtront dès sa confirmation.</value></data>
+  <data name="Sms.Done" xml:space="preserve"><value>Paiement confirmé : {0} crédits ont été ajoutés.</value></data>
+  <data name="Sms.Cancelled" xml:space="preserve"><value>L'achat n'a pas abouti. Rien n'a été débité et votre solde n'a pas changé.</value></data>
+  <data name="Sms.Purchases" xml:space="preserve"><value>Achats</value></data>
+  <data name="Sms.NoPurchases" xml:space="preserve"><value>Aucun achat pour le moment.</value></data>
+  <data name="Sms.History" xml:space="preserve"><value>Historique des crédits</value></data>
+  <data name="Sms.NoHistory" xml:space="preserve"><value>Aucun mouvement de crédits pour le moment.</value></data>
+  <data name="Sms.Col.Date" xml:space="preserve"><value>Date</value></data>
+  <data name="Sms.Col.Credits" xml:space="preserve"><value>Crédits</value></data>
+  <data name="Sms.Col.Amount" xml:space="preserve"><value>Montant</value></data>
+  <data name="Sms.Col.Status" xml:space="preserve"><value>Statut</value></data>
+  <data name="Sms.Col.Kind" xml:space="preserve"><value>Mouvement</value></data>
+  <data name="Sms.Col.Change" xml:space="preserve"><value>Variation</value></data>
+  <data name="Sms.Col.Balance" xml:space="preserve"><value>Disponible après</value></data>
+  <data name="Sms.Status.Pending" xml:space="preserve"><value>En attente de paiement</value></data>
+  <data name="Sms.Status.Paid" xml:space="preserve"><value>Payé</value></data>
+  <data name="Sms.Status.Expired" xml:space="preserve"><value>Non finalisé</value></data>
+  <data name="Sms.Status.PartiallyRefunded" xml:space="preserve"><value>Partiellement remboursé</value></data>
+  <data name="Sms.Status.Refunded" xml:space="preserve"><value>Remboursé</value></data>
+  <data name="Sms.Kind.Purchase" xml:space="preserve"><value>Achat</value></data>
+  <data name="Sms.Kind.AutoTopUp" xml:space="preserve"><value>Recharge automatique</value></data>
+  <data name="Sms.Kind.Reserve" xml:space="preserve"><value>Réservé pour un message</value></data>
+  <data name="Sms.Kind.Consume" xml:space="preserve"><value>Message envoyé</value></data>
+  <data name="Sms.Kind.Release" xml:space="preserve"><value>Restitué (message non envoyé)</value></data>
+  <data name="Sms.Kind.UsageCorrection" xml:space="preserve"><value>Correction des segments facturés</value></data>
+  <data name="Sms.Kind.RefundAdjustment" xml:space="preserve"><value>Remboursement</value></data>
+  <data name="Sms.Kind.AdminAdjustment" xml:space="preserve"><value>Ajustement par KeyBooker</value></data>
+  <data name="Sms.Kind.ProviderVarianceAbsorbed" xml:space="preserve"><value>Segments supplémentaires pris en charge par KeyBooker</value></data>
+  <data name="Error.Sms.PackageUnavailable" xml:space="preserve"><value>Ce pack de crédits n'est pas disponible pour le moment. Choisissez-en un autre.</value></data>
+  <data name="Error.Sms.InsufficientCredits" xml:space="preserve"><value>Il n'y a pas assez de crédits SMS pour ce message. Achetez des crédits pour l'envoyer.</value></data>
+  <data name="Error.Sms.IdempotencyConflict" xml:space="preserve"><value>Cette demande a déjà été faite avec d'autres détails ; elle n'a pas été répétée.</value></data>
+  <data name="Error.Sms.CreditsInvalid" xml:space="preserve"><value>Saisissez un nombre entier de crédits.</value></data>
+  <data name="Error.Sms.ReferenceInvalid" xml:space="preserve"><value>La référence est absente ou trop longue.</value></data>
+  <data name="Error.Sms.AdjustInvalid" xml:space="preserve"><value>Saisissez un nombre de crédits à ajouter ou à retirer.</value></data>
+  <data name="Error.Sms.ReasonRequired" xml:space="preserve"><value>Indiquez le motif de l'ajustement.</value></data>
+  <data name="Error.Sms.AdjustTooLarge" xml:space="preserve"><value>Le solde deviendrait négatif.</value></data>
+  <data name="Error.Sms.AmountMismatch" xml:space="preserve"><value>Le montant payé ne correspond pas au prix du pack.</value></data>
+  <data name="Error.Sms.ReservationReleased" xml:space="preserve"><value>Ces crédits ont déjà été restitués.</value></data>
+  <data name="Error.Sms.ReservationConsumed" xml:space="preserve"><value>Ces crédits ont déjà été utilisés.</value></data>
+  <data name="Error.Sms.ReservationNotConsumed" xml:space="preserve"><value>Le message n'a pas encore été envoyé.</value></data>
+  <data name="Error.Sms.ReserveInvalid" xml:space="preserve"><value>Le nombre de crédits à réserver est invalide.</value></data>
+  <data name="Error.Sms.UsageInvalid" xml:space="preserve"><value>Le nombre de segments facturés est invalide.</value></data>
 </root>

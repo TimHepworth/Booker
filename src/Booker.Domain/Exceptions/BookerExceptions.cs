@@ -57,3 +57,9 @@ public sealed class InvalidStatusTransitionException(string from, string to, Exc
 
 /// <summary>A temporary reservation expired and its time was taken (SQL error 51004).</summary>
 public sealed class ReservationExpiredException(Exception? inner = null) : BookerException("Booking.ReservationExpired", inner);
+
+/// <summary>The SMS wallet has too few available credits (SQL error 53001).</summary>
+public sealed class InsufficientSmsCreditException(Exception? inner = null) : BookerException("Sms.InsufficientCredits", inner);
+
+/// <summary>An idempotency key was reused with a different payload (SQL error 53002).</summary>
+public sealed class IdempotencyConflictException(Exception? inner = null) : BookerException("Sms.IdempotencyConflict", inner);

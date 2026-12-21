@@ -446,3 +446,49 @@ The first runs found: the review page still refused every booking with a deposit
 the light theme (the emphasis colour now applies to all page-header outline buttons); the return URL in the
 browser test pointing at the configured public base URL (the test now follows the path). All fixed; re-run:
 passed.
+
+## Phase 11: SMS credit wallet
+
+| | |
+|---|---|
+| Execution date | 21 Dec 2026 |
+| Environment | Cloud workspace, Ubuntu 24.04; .NET SDK 10.0.116; SQL Server 2022 in Docker; Chromium (Playwright, pre-installed); Node.js 22; Stripe.net 53.3.0 |
+| Build command | `dotnet build Booker.sln --no-incremental` |
+| Build result | Succeeded, 0 warnings, 0 errors (two xUnit2029 analyser warnings in a Phase 10 test fixed) |
+| Test command | `dotnet test --project tests/<project> --no-build` for each project, with `BOOKER_TEST_SQL_ADMIN` and `BOOKER_E2E_CHROMIUM` set; `node --test "tests/js/*.test.mjs"` (17 passed) |
+| Result | **577 passed, 0 failed, 0 skipped** |
+| Stripe test mode (live API) | **Not run** (no test key in this workspace yet). Steps in [STRIPE_TESTING.md](STRIPE_TESTING.md) §6 |
+
+| Project | Tests | Result |
+|---|---|---|
+| Booker.UnitTests | 301 | Passed |
+| Booker.ArchitectureTests | 45 | Passed |
+| Booker.IntegrationTests | 204 | Passed |
+| Booker.EndToEndTests | 27 | Passed |
+
+New in Phase 11:
+
+* `SmsWalletTests` (10 integration, SQL Server): a new business has an empty wallet that reconciles;
+  **50 concurrent 3-credit reservations against 100 credits: exactly 33 succeed**, 1 available and 99 reserved, 33
+  ledger entries; **20 concurrent reservations of the same message hold it once**, a different amount for it is
+  53002; **10 concurrent consumes racing 10 releases of one reservation settle it once**; release, consume after
+  release refused, usage settled lower (difference returned), higher (extra taken) and beyond the balance (zero
+  floor, `ProviderVarianceAbsorbed`), settling again idempotent or 53002; adjustments idempotent, audited, reason
+  required, never below zero; the ledger refuses UPDATE and DELETE (50410) and reconciliation catches a wallet
+  changed outside the procedures; another business cannot consume or release a reservation and the same reference
+  is separate per business; expired reservations released once; input checks. Every test ends with
+  `Reconcile` returning no rows.
+* `SmsCreditPurchaseTests` (7 integration, over HTTP and the real webhook endpoint): the page lists the packages
+  with savings and the recommended one, and does not sell a package without a Stripe price; Checkout uses the
+  package's price and the business's Stripe customer; **the redirect back alone adds nothing** and the page waits;
+  a forged event for an unpaid session adds nothing; the paid session adds 250 credits once despite retries and
+  extra events; **the same paid session applied 20 times at once adds credits once**; **an amount or currency that
+  does not match adds nothing** (event Failed); expiry and failed asynchronous payments close the purchase, a
+  delayed payment counts once; **refunds**: half refunded removes 50 of 100, the rest after 40 were used removes
+  10 and records a shortfall of 40, repeats change nothing; a refund on a charge that is not an SMS purchase is
+  ignored; another business's purchase is a 404.
+* `SmsCreditUnitTests` (4 unit): the spec's packages give 0, 8, 16, 25, 33 and 41% savings; savings never
+  negative and unpriced packages dropped; 53001/53002 mapping; per-credit prices to three decimals in English and
+  French.
+* `Phase11SmsCreditsTests` (2 end-to-end, English/light and French/dark): buy credits, wait, the page polls and
+  shows them, history; axe finds nothing serious; no sideways scroll at phone width.

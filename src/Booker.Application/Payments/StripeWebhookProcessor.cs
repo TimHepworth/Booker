@@ -15,6 +15,7 @@ public sealed partial class StripeWebhookProcessor(
     IPaymentRepository repository,
     IStripeBillingGateway billing,
     CustomerPaymentService customerPayments,
+    Sms.SmsCreditService smsCredits,
     SubscriptionService subscriptions,
     ISubscriptionEntitlementService entitlements,
     IOptions<StripeCommerceOptions> options,
@@ -79,15 +80,25 @@ public sealed partial class StripeWebhookProcessor(
 
         switch (item.EventType)
         {
-            case "checkout.session.completed":
+            case "checkout.session.completed" or "checkout.session.async_payment_succeeded" or "checkout.session.expired":
                 var session = await billing.GetCheckoutSessionAsync(objectId, cancellationToken).ConfigureAwait(false);
-                if (session.Mode != "subscription" || session.SubscriptionId is not { } subscriptionId)
+                if (session.Mode == "payment")
+                {
+                    // SMS credits (spec §25): added only from the session as Stripe reports it now.
+                    return await smsCredits.ApplyCheckoutAsync(session, cancellationToken).ConfigureAwait(false);
+                }
+
+                if (item.EventType != "checkout.session.completed" || session.Mode != "subscription" || session.SubscriptionId is not { } subscriptionId)
                 {
                     return false;
                 }
 
                 await ApplySubscriptionAsync(subscriptionId, item.StripeEventId, cancellationToken).ConfigureAwait(false);
                 return true;
+            case "checkout.session.async_payment_failed":
+                return await smsCredits.FailCheckoutAsync(objectId, cancellationToken).ConfigureAwait(false);
+            case "charge.refunded":
+                return await smsCredits.ApplyChargeRefundAsync(objectId, cancellationToken).ConfigureAwait(false);
             case "customer.subscription.created" or "customer.subscription.updated" or "customer.subscription.deleted"
                 or "customer.subscription.paused" or "customer.subscription.resumed":
                 await ApplySubscriptionAsync(objectId, item.StripeEventId, cancellationToken).ConfigureAwait(false);

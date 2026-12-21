@@ -4,14 +4,45 @@ _Last updated: 21 Dec 2026_
 
 ## Current phase
 
-**Phase 10: Stripe commerce**, implemented and tested against an in-memory Stripe, **awaiting Tim's review**.
-Phases 0–9 are merged (PR #1–#11). Phase 10 makes no change to the booking engine. Live Stripe test mode has not
-been run yet: it needs test keys and network access to `api.stripe.com` (see the known limitations).
+**Phase 11: SMS credit wallet**, implemented and tested, **awaiting Tim's review**. Phases 0–10 are merged
+(PR #1–#12). Phase 11 makes no change to the booking engine. Live Stripe test mode has still not been run: it
+needs a test key saved as an environment secret (`api.stripe.com` is now allowed).
 
 ## Build status
 
-`dotnet build Booker.sln`: succeeded, 0 warnings, 0 errors (21 Dec 2026). All 554 tests pass.
+`dotnet build Booker.sln`: succeeded, 0 warnings, 0 errors (21 Dec 2026). All 577 tests pass.
 See [TEST_RESULTS.md](TEST_RESULTS.md).
+
+## Phase 11 completion report (spec §45)
+
+| | |
+|---|---|
+| **PHASE** | 11: SMS credit wallet |
+| **STATUS** | Complete, pending review; live test-mode run pending a Stripe test key |
+| **IMPLEMENTED** | One wallet per business with an append-only ledger. Reserve, consume, release, usage settlement (fewer or more segments billed, extra beyond the balance absorbed), audited admin adjustments, history, reconciliation, expiry of unused holds. Every change is one procedure that locks the wallet, checks an idempotency key and writes the ledger and balances together (53001 insufficient, 53002 same key with another payload). Packages and prices from the database (seeded with the spec's six GBP packages, Sms250 recommended), price per credit and saving shown. **Purchases** (`/app/sms`, permission `Sms.Purchase`, every plan): Stripe Checkout on the platform account with the package's own Stripe price and the business's existing Stripe customer; credits added only from a verified webhook whose re-fetched session is paid with exactly the right amount and currency, once; expiry and failed asynchronous payments close the purchase; refunds remove credits as far as the balance allows and record the shortfall. A waiting page polls until the credits arrive. Balance, purchases and credit history. `SmsWalletWorker` returns expired holds every minute and reconciles every six hours. English and French (58 new strings), light, dark and system themes |
+| **DATABASE OBJECTS CREATED** | Migration `0010_Sms_Credit_Wallet.sql` (6 tables: `KB_SmsCreditPackages`, `KB_SmsCreditPackagePrices`, `KB_SmsWallets` with backfill, `KB_SmsCreditTransactions` with trigger `KB_TR_SmsCreditTransactions_AppendOnly`, `KB_SmsCreditPurchases`, `KB_SmsCreditReservations`); seed `008_SmsCreditPackages.sql`; 18 procedures (`KB_SP_SmsWallet_*` 9, `KB_SP_SmsCreditPackage_ListAvailable`, `KB_SP_SmsCreditPackagePrice_SetStripeIds`, `KB_SP_SmsCreditPurchase_*` 7); `KB_SP_Tenant_Create` now creates the wallet |
+| **FILES CREATED OR MODIFIED** | Domain: `InsufficientSmsCreditException`, `IdempotencyConflictException`. Application: `Sms/` (models, `ISmsWalletRepository`, `SmsWalletService`, `SmsCreditService`, `SmsOptions`), `ICreditPurchaseGateway` and checkout amount on `StripeCheckoutSnapshot`, `BillingService.EnsureCustomerAsync`, webhook routing, DI. Infrastructure: `SmsWalletRepository`, `KbProcedures`, `SqlErrorTranslator`, `StripeGateway` (credit Checkout, charges, session amount), DI. Web: `SmsCreditsController`, `Views/SmsCredits/Index`, navigation, `SmsWalletWorker`, `StripePriceSync` (`Sms:Prices`), `Money.Format` decimals, resources. Tests: `SmsWalletTests`, `SmsCreditPurchaseTests`, `SmsCreditUnitTests`, `Phase11SmsCreditsTests`, `FakeStripe`, `BookerWebFactory`. Docs: DECISIONS ADR-080 to 084, SMS §3.2, DATABASE §4.11 and §7, ARCHITECTURE §11, PRICING §7, STRIPE_TESTING §6, TEST_RESULTS, PROGRESS |
+| **TESTS EXECUTED** | 577: unit 301 (including 17 Node tests run as one), architecture 45, integration 204, end-to-end 27. All passed. Stripe CLI test-mode run: not executed (no key yet) |
+| **BUILD RESULT** | Succeeded, 0 warnings |
+| **ARCHITECTURAL COMPLIANCE** | Pass: Stripe stays behind ports; no plan names in code; the engine is unchanged and never mentions SMS or payments (architecture tests); SMS credits do not depend on the plan |
+| **STORED PROCEDURE COMPLIANCE** | Pass: 18 new `KB_SP_` procedures, no inline SQL in application code; catalogue and files agree (`DatabaseConventionTests`) |
+| **TENANT ISOLATION** | Pass: the tenant is on every key; purchases resolve the business from the Checkout session or payment intent Booker stored, never from the payload; another business's reservation is not found and its purchase is a 404 (`SmsWalletTests`, `SmsCreditPurchaseTests`) |
+| **THEME / LOCALISATION COMPLIANCE** | Pass: every string in English and French; the SMS credits page tested in English/light and French/dark, desktop and phone, with axe |
+| **INDUSTRY INDEPENDENCE** | Pass: nothing in the wallet or packages refers to an industry |
+| **KNOWN ISSUES** | See below |
+| **NEXT PHASE** | Phase 12: SMS reminders, after review |
+
+### Phase 11 notes and known limitations
+
+* **Live Stripe test mode has not been run** (Phases 10 and 11). It needs a `sk_test_…` key saved as an
+  environment secret; [STRIPE_TESTING.md](STRIPE_TESTING.md) §6 lists the SMS steps.
+* Packages, prices and adjustments have no admin screen yet (Phase 13). Prices are rows in
+  `KB_SmsCreditPackagePrices`; adjustments go through `SmsWalletService.AdjustAsync`.
+* Only GBP prices are seeded; EUR businesses see no packages until EUR prices and Stripe prices exist (P1).
+* Nothing reserves credits yet: Phase 12 sends messages and uses `Reserve`/`Consume`/`Release`/`SettleUsage`.
+* The `SmsBalanceChanged` outbox event and low-balance alerts come with Phase 12, as does automatic top-up (the
+  `AutoTopUp` ledger kind and `IsAutomatic` purchases are ready for it).
+* Wallet mismatches found by the worker are logged as critical; there is no admin view until Phase 13.
 
 ## Phase 10 completion report (spec §45)
 
@@ -453,4 +484,4 @@ Tim's Phase 0 focus points:
 
 ## Next action
 
-Tim reviews the Phase 8 and Phase 9 pull requests. After approval, Phase 10 (Stripe commerce) starts.
+Tim reviews the Phase 11 pull request. After approval, Phase 12 (SMS reminders) starts.

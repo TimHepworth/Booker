@@ -53,6 +53,9 @@ BEGIN
             INSERT dbo.KB_SubscriptionEvents (TenantId, EventType, ToPlanId, ActorUserId) VALUES (@TenantId, 'Created', @DefaultPlanId, @ActorUserId);
         END
 
+        -- Every business has an SMS wallet from the start, on every plan (spec §25–§26).
+        INSERT dbo.KB_SmsWallets (TenantId) VALUES (@TenantId);
+
         COMMIT;
     END TRY
     BEGIN CATCH

@@ -60,28 +60,37 @@ the app, and a guard trigger). Each entry records deltas and the resulting balan
 `AvailableAfter` of the latest entry always equals the wallet's `AvailableCredits`.
 `KB_SP_SmsWallet_Reconcile` verifies `SUM(deltas) = balances` and is run nightly and in tests.
 
-### 3.2 Operations
+### 3.2 Operations (as built, Phase 11)
 
 | Procedure | Effect on Available / Reserved | Idempotency key |
 |---|---|---|
-| `KB_SP_SmsWallet_AddCredits` (purchase, auto top-up) | +n / 0 | `purchase:{StripeCheckoutSessionId or PaymentIntentId}` |
-| `KB_SP_SmsWallet_ReserveCredits` | −n / +n | `reserve:{SmsMessageId}` |
-| `KB_SP_SmsWallet_ConsumeCredits` | 0 / −n (plus any extra, see §4.3) | `consume:{SmsMessageId}` |
-| `KB_SP_SmsWallet_ReleaseCredits` | +n / −n | `release:{SmsMessageId}` |
-| `KB_SP_SmsWallet_Adjust` (admin or refund) | ±n / 0, never below 0, reason and actor required, audited | `adjust:{guid}` |
+| `KB_SP_SmsCreditPurchase_Complete` (purchase, auto top-up) | +n / 0 | `purchase:{StripeCheckoutSessionId}` |
+| `KB_SP_SmsWallet_Reserve` | −n / +n | `reserve:{Reference}` |
+| `KB_SP_SmsWallet_Consume` | 0 / −n | `consume:{Reference}` |
+| `KB_SP_SmsWallet_Release` | +n / −n | `release:{Reference}` |
+| `KB_SP_SmsWallet_SettleUsage` (billed count, §4.3) | ±d / 0, extra beyond the balance recorded as `ProviderVarianceAbsorbed` | `usage:{Reference}` |
+| `KB_SP_SmsWallet_Adjust` (platform administrators) | ±n / 0, never below 0, reason and actor required, audited | `adjust:{key}` |
+| `KB_SP_SmsCreditPurchase_ApplyRefund` | −up to n / 0, shortfall recorded | `refund:{PaymentIntentId}:{total}` |
+| `KB_SP_SmsWallet_ReleaseExpired` (worker) | +n / −n per expired reservation | `release:{Reference}` |
+
+`Reference` identifies the message (Phase 12 uses the SMS message id). Reservations expire after
+`Sms:ReservationMinutes` (default 60); the SMS wallet worker returns expired holds every minute and reconciles all
+wallets every six hours, logging any mismatch.
 
 Every procedure:
 
-1. Locks the wallet row (`UPDLOCK, ROWLOCK`).
+1. Locks the wallet row (`UPDLOCK, ROWLOCK, HOLDLOCK`).
 2. Checks the idempotency key. Same key and same payload → returns the original result with no
    change. Same key, different payload → error 53002.
 3. Checks the invariant (for reserve: `AvailableCredits >= n`, else error 53001).
 4. Inserts the ledger entry and updates the wallet in the same transaction.
-5. Writes an outbox event (`SmsBalanceChanged`) for low-balance evaluation.
 
 This prevents negative balances, duplicate credits, duplicate debits, cross-tenant transactions
-(tenant on every key and composite FKs) and races (row lock). Integration tests hammer reserve
-and consume concurrently.
+(tenant on every key) and races (row lock). Integration tests race 50 reservations against a limited balance,
+20 identical reservations, and consumes against releases of one reservation (`SmsWalletTests`), and apply one
+paid Checkout session 20 times at once (`SmsCreditPurchaseTests`).
+
+The `SmsBalanceChanged` outbox event for low-balance alerts is added with the alerts in Phase 12.
 
 ### 3.3 Refunds
 

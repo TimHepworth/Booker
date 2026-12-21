@@ -24,7 +24,7 @@ public sealed class StripeKeys
 /// charges on the business's connected account (the Stripe-Account header); the platform's own calls (subscriptions)
 /// have none. Every create call sends an idempotency key, so a retried request never charges or creates twice.
 /// </summary>
-public sealed class StripeGateway(IOptions<StripeKeys> keys) : IStripeBillingGateway, IConnectedAccountGateway, ICustomerPaymentGateway
+public sealed class StripeGateway(IOptions<StripeKeys> keys) : IStripeBillingGateway, IConnectedAccountGateway, ICustomerPaymentGateway, ICreditPurchaseGateway
 {
     private readonly Lazy<StripeClient> client = new(() => new StripeClient(
         keys.Value.SecretKey ?? throw new InvalidOperationException("Stripe:SecretKey is not configured.")));
@@ -89,6 +89,42 @@ public sealed class StripeGateway(IOptions<StripeKeys> keys) : IStripeBillingGat
                 invoice.Id, invoice.CustomerId, invoice.Number, invoice.Status, StripeMoney.FromMinor(invoice.AmountDue, currency),
                 StripeMoney.FromMinor(invoice.AmountPaid, currency), currency, invoice.HostedInvoiceUrl, invoice.InvoicePdf, Utc(invoice.PeriodStart),
                 Utc(invoice.PeriodEnd), Utc(invoice.Created) ?? DateTime.UtcNow);
+        });
+
+    // ------------------------------------------------------------------ Platform: SMS credits
+
+    public Task<StripeRedirect> CreateCreditCheckoutAsync(CreditCheckoutRequest request, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        var metadata = new Dictionary<string, string>
+        {
+            ["kb_tenant_id"] = request.TenantId.ToString(CultureInfo.InvariantCulture),
+            ["kb_sms_purchase_id"] = request.PurchaseId.ToString(CultureInfo.InvariantCulture),
+        };
+        return CallAsync(async () =>
+        {
+            var session = await new SessionService(client.Value).CreateAsync(new SessionCreateOptions
+            {
+                Mode = "payment",
+                Customer = request.CustomerId,
+                ClientReferenceId = request.PurchaseId.ToString(CultureInfo.InvariantCulture),
+                LineItems = [new SessionLineItemOptions { Price = request.PriceId, Quantity = 1 }],
+                PaymentIntentData = new SessionPaymentIntentDataOptions { Metadata = metadata },
+                Metadata = metadata,
+                SuccessUrl = request.SuccessUrl.ToString(),
+                CancelUrl = request.CancelUrl.ToString(),
+            }, new RequestOptions { IdempotencyKey = request.IdempotencyKey }, cancellationToken).ConfigureAwait(false);
+            return new StripeRedirect(session.Id, new Uri(session.Url));
+        });
+    }
+
+    public Task<StripeChargeSnapshot> GetChargeAsync(string chargeId, CancellationToken cancellationToken = default) =>
+        CallAsync(async () =>
+        {
+            var charge = await new ChargeService(client.Value).GetAsync(chargeId, cancellationToken: cancellationToken).ConfigureAwait(false);
+            var currency = charge.Currency.ToUpperInvariant();
+            return new StripeChargeSnapshot(
+                charge.Id, charge.PaymentIntentId, StripeMoney.FromMinor(charge.Amount, currency), StripeMoney.FromMinor(charge.AmountRefunded, currency), currency);
         });
 
     // ------------------------------------------------------------------ Connect: the business's account
@@ -188,8 +224,13 @@ public sealed class StripeGateway(IOptions<StripeKeys> keys) : IStripeBillingGat
         CallAsync(async () => Snapshot(await new RefundService(client.Value).GetAsync(
             refundId, requestOptions: new RequestOptions { StripeAccount = accountId }, cancellationToken: cancellationToken).ConfigureAwait(false)));
 
-    private static StripeCheckoutSnapshot Snapshot(Session session) =>
-        new(session.Id, session.Mode, session.Status, session.PaymentStatus, session.PaymentIntentId, session.SubscriptionId, session.CustomerId);
+    private static StripeCheckoutSnapshot Snapshot(Session session)
+    {
+        var currency = session.Currency?.ToUpperInvariant();
+        return new(
+            session.Id, session.Mode, session.Status, session.PaymentStatus, session.PaymentIntentId, session.SubscriptionId, session.CustomerId,
+            session.AmountTotal is { } total && currency is not null ? StripeMoney.FromMinor(total, currency) : null, currency);
+    }
 
     private static StripeRefundSnapshot Snapshot(Refund refund)
     {

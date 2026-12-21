@@ -159,6 +159,11 @@ Defined in [SMS.md](SMS.md) §2. Proposed GBP prices: 50 for £3.00, 100 for £5
 £12.50, 500 for £22.50, 1000 for £40.00, 2500 for £87.50. They must be validated against actual
 provider costs before launch.
 
+Since Phase 11 they are seeded into `KB_SmsCreditPackagePrices` (GBP only) and sold through Stripe Checkout with
+one Stripe price per package, linked from `Sms:Prices` configuration. The page shows the price per credit and the
+saving against the smallest package (8% to 41% with these prices). EUR prices are added as rows with their own
+Stripe prices (P1).
+
 ---
 
 ## 8. Open pricing questions

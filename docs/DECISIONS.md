@@ -890,3 +890,62 @@ Tim's confirmation), **Superseded**.
   refunds count towards `RefundedAmount`.
 * **Reason:** Spec §24 payment and refund history, with concurrent requests unable to over-refund.
 
+### ADR-080: One wallet per business, created with it; every change is one locking procedure
+
+* **Status:** Accepted (Phase 11)
+* **Decision:** `KB_SP_Tenant_Create` creates the business's `KB_SmsWallets` row (migration 0010 backfills
+  existing businesses). Each wallet operation (`Reserve`, `Consume`, `Release`, `SettleUsage`, `Adjust`, purchase
+  `Complete`, `ApplyRefund`, `ReleaseExpired`) is one procedure that takes `UPDLOCK, ROWLOCK, HOLDLOCK` on the
+  wallet row, checks its idempotency key in `KB_SmsCreditTransactions` (`UNIQUE (TenantId, IdempotencyKey)`),
+  writes one append-only ledger entry with the balances after it and updates the wallet in the same transaction.
+  Same key and payload returns the first result; same key with a different payload is error 53002. Too few
+  credits is error 53001. Reservations are keyed by a generic `Reference` (the SMS message in Phase 12) and expire;
+  a worker returns expired holds. `KB_SP_SmsWallet_Reconcile` lists wallets whose balances differ from the sum of
+  their ledger, the last entry's balances or their active reservations.
+* **Reason:** Spec §26 and SMS.md §3: no negative balances, no duplicate credits or debits, no races, no
+  cross-tenant transactions.
+* **Consequences:** Serialising per wallet is cheap at SMS volumes. The ledger cannot be edited (a trigger raises
+  50410); corrections are new entries.
+
+### ADR-081: Consumption takes the estimate; the provider's billed count is settled separately
+
+* **Status:** Accepted (Phase 11)
+* **Decision:** `Consume` spends the whole reservation when the provider accepts a message. `SettleUsage` later
+  applies the billed segment count: fewer returns the difference (`UsageCorrection`), more takes the extra from the
+  available balance, and anything beyond it is recorded as a zero-change `ProviderVarianceAbsorbed` entry. A
+  different count for the same message is 53002.
+* **Reason:** SMS.md §4.3; the balance never goes negative and the business is never charged beyond what it holds.
+
+### ADR-082: SMS purchases are platform Checkout payments, credited only from the re-fetched paid session
+
+* **Status:** Accepted (Phase 11)
+* **Decision:** A purchase row (`Pending`) is created from the package's active price in the business's currency,
+  then Stripe Checkout runs in payment mode on the platform account, for the business's existing Stripe customer
+  (shared with its subscription), with the package's own Stripe price (from `Sms:Prices` configuration, like plan
+  prices) and idempotency key `kb-sms-{tenant}-{purchase}`. Only a verified `checkout.session.completed` or
+  `async_payment_succeeded` event, whose session re-fetched from Stripe is `complete` and `paid` with exactly the
+  purchase's amount and currency, adds the credits (`purchase:{session}` key). `expired` and
+  `async_payment_failed` close the purchase; a payment Stripe confirms later still counts, once. The browser's
+  return only shows a waiting page that polls.
+* **Reason:** Spec §25 ("all purchases through Stripe Checkout, separate one-time prices per package") and the
+  Phase 11 acceptance criterion.
+
+### ADR-083: Refunds of credit purchases remove credits only as far as the balance allows
+
+* **Status:** Accepted (Phase 11)
+* **Decision:** `charge.refunded` (platform) fetches the charge and passes its cumulative refunded amount to
+  `KB_SP_SmsCreditPurchase_ApplyRefund`. The purchase's share of credits (rounded up) minus what was already
+  removed is taken from the available balance; whatever was already used is recorded as `RefundShortfall` for
+  review. A total already applied changes nothing. Charges that are not SMS purchases are ignored.
+* **Reason:** SMS.md §3.3; the balance never goes negative.
+
+### ADR-084: Quantity discounts are shown from stored prices, not coded
+
+* **Status:** Accepted (Phase 11)
+* **Decision:** Packages and prices live in `KB_SmsCreditPackages` and `KB_SmsCreditPackagePrices` (seeded with
+  the spec §25 GBP launch prices; visibility, availability, recommendation and order are columns). The page shows
+  each package's price per credit and its saving against the dearest per-credit price on offer, rounded down.
+  A package without a linked Stripe price is listed but cannot be bought. Editing packages and adjusting wallets
+  from a screen arrive with the Phase 13 admin area; until then adjustments are a service method (audited,
+  reason required, idempotent).
+* **Reason:** Spec §25: "prices are not hard-coded".

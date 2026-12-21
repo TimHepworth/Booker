@@ -1,0 +1,174 @@
+@model SmsCreditsPageViewModel
+@{
+    Layout = "_AppLayout";
+    ViewData["Title"] = L["Sms.Title"];
+    var culture = System.Globalization.CultureInfo.CurrentCulture;
+    var balance = Model.Balance;
+}
+<div class="kb-page-header">
+    <h1 class="h4 mb-0">@L["Sms.Title"]</h1>
+</div>
+@if (!Model.Enabled)
+{
+    <div class="alert alert-info" role="status" data-kb-sms-unavailable>@L["Billing.Unavailable"]</div>
+}
+@if (Model.Waiting)
+{
+    <div class="alert alert-info d-flex align-items-center gap-3" data-kb-sms-waiting data-kb-poll="@Model.StatusUrl" data-kb-poll-while="Waiting">
+        <div class="spinner-border spinner-border-sm" aria-hidden="true"></div>
+        <div>
+            <p class="mb-0" role="status">@L["Sms.Waiting"]</p>
+            <p class="small mb-0" data-kb-poll-timeout hidden>@L["Billing.WaitingLong"]</p>
+        </div>
+    </div>
+}
+else if (Model.CheckoutResult == "success" && Model.Purchase is { Status: "Paid" } paid)
+{
+    <div class="alert alert-success" role="status" data-kb-sms-done>@L["Sms.Done", paid.Credits.ToString("N0", culture)]</div>
+}
+else if (Model.CheckoutResult == "cancelled" || Model.Purchase is { Status: "Expired" })
+{
+    <div class="alert alert-secondary" role="status" data-kb-sms-cancelled>@L["Sms.Cancelled"]</div>
+}
+<div class="row g-3">
+    <div class="col-lg-4">
+        <section class="card kb-card h-100" aria-labelledby="kb-sms-balance">
+            <div class="card-body">
+                <h2 class="h6 mb-3" id="kb-sms-balance">@L["Sms.Balance"]</h2>
+                <p class="display-6 mb-1" data-kb-sms-available="@balance.AvailableCredits">@balance.AvailableCredits.ToString("N0", culture)</p>
+                <p class="text-body-secondary mb-3">@L["Sms.CreditsAvailable"]</p>
+                <dl class="row small mb-0">
+                    <dt class="col-7 fw-normal text-body-secondary">@L["Sms.Reserved"]</dt>
+                    <dd class="col-5 text-end mb-1" data-kb-sms-reserved="@balance.ReservedCredits">@balance.ReservedCredits.ToString("N0", culture)</dd>
+                    <dt class="col-7 fw-normal text-body-secondary">@L["Sms.LifetimePurchased"]</dt>
+                    <dd class="col-5 text-end mb-1">@balance.LifetimePurchased.ToString("N0", culture)</dd>
+                    <dt class="col-7 fw-normal text-body-secondary">@L["Sms.LifetimeUsed"]</dt>
+                    <dd class="col-5 text-end mb-0">@balance.LifetimeConsumed.ToString("N0", culture)</dd>
+                </dl>
+                <p class="small text-body-secondary mt-3 mb-0">@L["Sms.NeverExpire"]</p>
+            </div>
+        </section>
+    </div>
+    <div class="col-lg-8">
+        <section class="card kb-card h-100" aria-labelledby="kb-sms-packages">
+            <div class="card-body">
+                <h2 class="h6 mb-1" id="kb-sms-packages">@L["Sms.BuyCredits"]</h2>
+                <p class="small text-body-secondary">@L["Sms.OneCreditOneSegment"]</p>
+                @if (Model.Offers.Count == 0)
+                {
+                    <p class="text-body-secondary mb-0" data-kb-sms-no-packages>@L["Sms.NoPackages"]</p>
+                }
+                else
+                {
+                    <ul class="row g-2 list-unstyled mb-0">
+                        @foreach (var offer in Model.Offers)
+                        {
+                            <li class="col-sm-6 col-xl-4" data-kb-sms-package="@offer.Code">
+                                <div class="border rounded p-3 h-100 d-flex flex-column @(offer.IsRecommended ? "border-primary" : "")">
+                                    <div class="d-flex justify-content-between align-items-start gap-2">
+                                        <p class="fw-semibold mb-0">@L["Sms.PackageCredits", offer.Credits.ToString("N0", culture)]</p>
+                                        @if (offer.IsRecommended)
+                                        {
+                                            <span class="badge text-bg-primary" data-kb-sms-recommended>@L["Sms.Recommended"]</span>
+                                        }
+                                    </div>
+                                    <p class="h5 mb-0 mt-1">@Money.Format(offer.Amount, offer.CurrencyCode)</p>
+                                    <p class="small text-body-secondary mb-2">
+                                        <span data-kb-sms-per-credit>@L["Sms.PerCredit", Money.Format(offer.PricePerCredit, offer.CurrencyCode, SmsCreditsPageViewModel.PerCreditDecimals)]</span>
+                                        @if (offer.SavingPercent > 0)
+                                        {
+                                            <span class="text-success-emphasis" data-kb-sms-saving="@offer.SavingPercent"> · @L["Sms.Saving", offer.SavingPercent]</span>
+                                        }
+                                    </p>
+                                    @if (Model.Enabled && offer.CanBuy)
+                                    {
+                                        <form method="post" asp-antiforgery="true" action="/app/sms/buy" class="mt-auto">
+                                            <input type="hidden" name="package" value="@offer.Code" />
+                                            <button type="submit" class="btn btn-sm @(offer.IsRecommended ? "btn-primary" : "btn-outline-primary") w-100" data-kb-sms-buy="@offer.Code">
+                                                @L["Sms.Buy"]<span class="visually-hidden"> @L["Sms.PackageCredits", offer.Credits.ToString("N0", culture)]</span>
+                                            </button>
+                                        </form>
+                                    }
+                                </div>
+                            </li>
+                        }
+                    </ul>
+                }
+            </div>
+        </section>
+    </div>
+    <div class="col-xl-6">
+        <section class="card kb-card h-100" aria-labelledby="kb-sms-purchases">
+            <div class="card-body">
+                <h2 class="h6 mb-3" id="kb-sms-purchases">@L["Sms.Purchases"]</h2>
+                @if (Model.Purchases.Count == 0)
+                {
+                    <p class="text-body-secondary mb-0" data-kb-sms-purchases-empty>@L["Sms.NoPurchases"]</p>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table align-middle mb-0" data-kb-sms-purchase-list>
+                            <thead>
+                                <tr>
+                                    <th scope="col">@L["Sms.Col.Date"]</th>
+                                    <th scope="col" class="text-end">@L["Sms.Col.Credits"]</th>
+                                    <th scope="col" class="text-end">@L["Sms.Col.Amount"]</th>
+                                    <th scope="col">@L["Sms.Col.Status"]</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model.Purchases)
+                                {
+                                    <tr data-kb-sms-purchase="@item.Id" data-kb-sms-purchase-status="@item.Status">
+                                        <td>@((item.CreditedUtc ?? item.CreatedUtc).ToString("d", culture))</td>
+                                        <td class="text-end">@item.Credits.ToString("N0", culture)</td>
+                                        <td class="text-end">@Money.Format(item.Amount, item.CurrencyCode)</td>
+                                        <td><span class="badge text-bg-secondary">@L["Sms.Status." + item.Status]</span></td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </section>
+    </div>
+    <div class="col-xl-6">
+        <section class="card kb-card h-100" aria-labelledby="kb-sms-history">
+            <div class="card-body">
+                <h2 class="h6 mb-3" id="kb-sms-history">@L["Sms.History"]</h2>
+                @if (Model.Transactions.Count == 0)
+                {
+                    <p class="text-body-secondary mb-0" data-kb-sms-history-empty>@L["Sms.NoHistory"]</p>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table align-middle mb-0" data-kb-sms-history>
+                            <thead>
+                                <tr>
+                                    <th scope="col">@L["Sms.Col.Date"]</th>
+                                    <th scope="col">@L["Sms.Col.Kind"]</th>
+                                    <th scope="col" class="text-end">@L["Sms.Col.Change"]</th>
+                                    <th scope="col" class="text-end">@L["Sms.Col.Balance"]</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var entry in Model.Transactions)
+                                {
+                                    <tr data-kb-sms-entry="@entry.Kind">
+                                        <td>@entry.CreatedUtc.ToString("g", culture)</td>
+                                        <td>@L["Sms.Kind." + entry.Kind]</td>
+                                        <td class="text-end">@(entry.AvailableDelta > 0 ? "+" : string.Empty)@entry.AvailableDelta.ToString("N0", culture)</td>
+                                        <td class="text-end">@entry.AvailableAfter.ToString("N0", culture)</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </section>
+    </div>
+</div>

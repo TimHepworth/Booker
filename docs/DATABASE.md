@@ -469,16 +469,18 @@ overrides (ADR-077), and the platform fee is installation configuration (`Stripe
 
 ### 4.11 SMS and notifications
 
-See [SMS.md](SMS.md) for semantics.
+See [SMS.md](SMS.md) for semantics. The wallet, ledger, packages, prices, purchases and reservations were built in
+Phase 11 (migration `0010_Sms_Credit_Wallet.sql`, seed `008_SmsCreditPackages.sql`); the remaining tables arrive
+with Phase 12.
 
 | Table | Key columns | Notes |
 |---|---|---|
 | `KB_SmsWallets` | TenantId (PK), AvailableCredits, ReservedCredits, LifetimePurchased, LifetimeConsumed, RowVersion | `CHECK (AvailableCredits >= 0 AND ReservedCredits >= 0)` |
-| `KB_SmsCreditTransactions` | TenantId, SmsCreditTransactionId, Kind (Purchase/Reserve/Consume/Release/RefundAdjustment/AdminAdjustment/AutoTopUp/ProviderVarianceAbsorbed), AvailableDelta, ReservedDelta, AvailableAfter, ReservedAfter, IdempotencyKey, Reference (purchase id/reservation id/message id), ActorUserId, Note, CreatedUtc | **Append-only ledger**, `UNIQUE (TenantId, IdempotencyKey)`, guard trigger rejects UPDATE/DELETE |
+| `KB_SmsCreditTransactions` | TenantId, SmsCreditTransactionId, Kind (Purchase/Reserve/Consume/Release/UsageCorrection/RefundAdjustment/AdminAdjustment/AutoTopUp/ProviderVarianceAbsorbed), AvailableDelta, ReservedDelta, AvailableAfter, ReservedAfter, IdempotencyKey, Reference (purchase id/reservation id/message id), ActorUserId, Note, CreatedUtc | **Append-only ledger**, `UNIQUE (TenantId, IdempotencyKey)`, guard trigger rejects UPDATE/DELETE |
 | `KB_SmsCreditPackages` | SmsCreditPackageId, Code, Credits, IsVisible, IsRecommended, IsAvailable, SortOrder | Platform configuration |
 | `KB_SmsCreditPackagePrices` | SmsCreditPackagePriceId, SmsCreditPackageId, CurrencyCode, Amount, StripePriceId (unique), IsActive | Per currency |
-| `KB_SmsCreditPurchases` | TenantId, SmsCreditPurchaseId, SmsCreditPackagePriceId, Credits, Amount, CurrencyCode, StripeCheckoutSessionId / StripePaymentIntentId (unique), Status, IsAutomatic, CreditedUtc | Credited only after verified payment |
-| `KB_SmsCreditReservations` | TenantId, SmsCreditReservationId, SmsMessageId, CreditsReserved, CreditsConsumed, Status (Active/Consumed/Released/Expired), ExpiresUtc | |
+| `KB_SmsCreditPurchases` | TenantId, SmsCreditPurchaseId, SmsCreditPackageId, SmsCreditPackagePriceId, Credits, Amount, CurrencyCode, StripePriceId, StripeCheckoutSessionId / StripePaymentIntentId (unique), StatusCode (Pending/Paid/Expired/PartiallyRefunded/Refunded), IsAutomatic, RequestedByUserId, RefundedAmount, CreditsRemoved, RefundShortfall, CreditedUtc | Credited only after verified payment |
+| `KB_SmsCreditReservations` | TenantId, SmsCreditReservationId, Reference (unique per tenant; the message), CreditsReserved, CreditsConsumed, BilledCredits, StatusCode (Active/Consumed/Released), ExpiresUtc, SettledUtc | Expired holds are released by the worker |
 | `KB_SmsSettings` | TenantId, RemindersEnabled, SenderId, LowBalanceThresholdsCsv, AutoTopUpEnabled, AutoTopUpThreshold, AutoTopUpPackageId, AutoTopUpMonthlyLimitAmount, AutoTopUpMaxPerMonth, StripePaymentMethodId, AutoTopUpConsentUtc, AutoTopUpConsentByUserId | |
 | `KB_SmsReminderRules` | TenantId, SmsReminderRuleId, LeadMinutes, Channel (Sms/Email), IsActive | e.g. 1440 and 120 |
 | `KB_SmsMessages` | TenantId, SmsMessageId, NotificationQueueId, ToNumberHash, ToNumberEncrypted, Body, Encoding, SegmentsEstimated, SegmentsBilled, ProviderMessageId (unique), Status (Pending/Submitted/Sent/Delivered/Failed/Undelivered), CreatedUtc, SubmittedUtc | |
@@ -621,10 +623,10 @@ Customer payments: `KB_SP_PaymentCheckout_Create` (T), `_SetSession` (T), `_Get`
 `_ListForPayment` (T).
 
 **SMS (Phases 11–12)**
-`KB_SP_SmsWallet_GetBalance`, `KB_SP_SmsWallet_AddCredits`, `KB_SP_SmsWallet_ReserveCredits`,
-`KB_SP_SmsWallet_ConsumeCredits`, `KB_SP_SmsWallet_ReleaseCredits`, `KB_SP_SmsWallet_Adjust`,
-`KB_SP_SmsWallet_ListTransactions`, `KB_SP_SmsWallet_Reconcile`, `KB_SP_SmsCreditPackage_ListAvailable`,
-`KB_SP_SmsCreditPurchase_Create`, `KB_SP_SmsCreditPurchase_MarkPaid`, `KB_SP_SmsMessage_*`,
+As built in Phase 11: `KB_SP_SmsWallet_Get`, `_Reserve`, `_Consume`, `_Release`, `_SettleUsage`, `_Adjust`,
+`_ListTransactions`, `_Reconcile`, `_ReleaseExpired`; `KB_SP_SmsCreditPackage_ListAvailable`,
+`KB_SP_SmsCreditPackagePrice_SetStripeIds`; `KB_SP_SmsCreditPurchase_Create`, `_SetSession`, `_Get`,
+`_ListForTenant`, `_Complete`, `_Expire`, `_ApplyRefund`. Phase 12: `KB_SP_SmsMessage_*`,
 `KB_SP_SmsBalanceNotification_Evaluate`.
 
 **Infrastructure**

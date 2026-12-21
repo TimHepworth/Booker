@@ -6,7 +6,10 @@ namespace Booker.Web.Infrastructure;
 /// <summary>Formats amounts in the business's currency with the reader's number conventions.</summary>
 public static class Money
 {
-    public static string Format(decimal amount, string currencyCode)
+    public static string Format(decimal amount, string currencyCode) => Format(amount, currencyCode, null);
+
+    /// <summary>An amount with a set number of decimals, such as a price per SMS credit (£0.035).</summary>
+    public static string Format(decimal amount, string currencyCode, int? decimals)
     {
         var format = (NumberFormatInfo)CultureInfo.CurrentCulture.NumberFormat.Clone();
         format.CurrencySymbol = currencyCode switch
@@ -15,6 +18,11 @@ public static class Money
             "EUR" => "€",
             _ => currencyCode + " ",
         };
+        if (decimals is { } places)
+        {
+            format.CurrencyDecimalDigits = places;
+        }
+
         return amount.ToString("C", format);
     }
 

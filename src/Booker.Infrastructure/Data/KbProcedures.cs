@@ -455,4 +455,38 @@ public static class KbProcedures
         public static readonly StoredProcedure ApplyStripe = new("dbo.KB_SP_PaymentRefund_ApplyStripe");
         public static readonly StoredProcedure ListForPayment = new("dbo.KB_SP_PaymentRefund_ListForPayment");
     }
+
+    public static class SmsWallet
+    {
+        public static readonly StoredProcedure Get = new("dbo.KB_SP_SmsWallet_Get");
+        public static readonly StoredProcedure Reserve = new("dbo.KB_SP_SmsWallet_Reserve");
+        public static readonly StoredProcedure Consume = new("dbo.KB_SP_SmsWallet_Consume");
+        public static readonly StoredProcedure Release = new("dbo.KB_SP_SmsWallet_Release");
+        public static readonly StoredProcedure SettleUsage = new("dbo.KB_SP_SmsWallet_SettleUsage");
+        public static readonly StoredProcedure Adjust = new("dbo.KB_SP_SmsWallet_Adjust");
+        public static readonly StoredProcedure ListTransactions = new("dbo.KB_SP_SmsWallet_ListTransactions");
+        public static readonly StoredProcedure Reconcile = new("dbo.KB_SP_SmsWallet_Reconcile");
+        public static readonly StoredProcedure ReleaseExpired = new("dbo.KB_SP_SmsWallet_ReleaseExpired");
+    }
+
+    public static class SmsCreditPackage
+    {
+        public static readonly StoredProcedure ListAvailable = new("dbo.KB_SP_SmsCreditPackage_ListAvailable");
+    }
+
+    public static class SmsCreditPackagePrice
+    {
+        public static readonly StoredProcedure SetStripeIds = new("dbo.KB_SP_SmsCreditPackagePrice_SetStripeIds");
+    }
+
+    public static class SmsCreditPurchase
+    {
+        public static readonly StoredProcedure Create = new("dbo.KB_SP_SmsCreditPurchase_Create");
+        public static readonly StoredProcedure SetSession = new("dbo.KB_SP_SmsCreditPurchase_SetSession");
+        public static readonly StoredProcedure Get = new("dbo.KB_SP_SmsCreditPurchase_Get");
+        public static readonly StoredProcedure ListForTenant = new("dbo.KB_SP_SmsCreditPurchase_ListForTenant");
+        public static readonly StoredProcedure Complete = new("dbo.KB_SP_SmsCreditPurchase_Complete");
+        public static readonly StoredProcedure Expire = new("dbo.KB_SP_SmsCreditPurchase_Expire");
+        public static readonly StoredProcedure ApplyRefund = new("dbo.KB_SP_SmsCreditPurchase_ApplyRefund");
+    }
 }

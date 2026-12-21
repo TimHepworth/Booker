@@ -31,6 +31,7 @@ builder.Services.AddHostedService<Booker.Web.Infrastructure.BookingMaintenanceWo
 builder.Services.AddSingleton<Booker.Web.Infrastructure.StripeWorkSignal>();
 builder.Services.AddHostedService<Booker.Web.Infrastructure.StripeWorker>();
 builder.Services.AddHostedService<Booker.Web.Infrastructure.StripePriceSync>();
+builder.Services.AddHostedService<Booker.Web.Infrastructure.SmsWalletWorker>();
 
 // Render French (and other non-ASCII) text directly instead of as numeric HTML entities.
 builder.Services.Configure<WebEncoderOptions>(o => o.TextEncoderSettings = new TextEncoderSettings(UnicodeRanges.All));

@@ -61,7 +61,15 @@ public sealed record StripeInvoiceSnapshot(
 
 /// <summary>A Checkout session: Status open, complete or expired; PaymentStatus paid, unpaid or no_payment_required.</summary>
 public sealed record StripeCheckoutSnapshot(
-    string Id, string Mode, string Status, string PaymentStatus, string? PaymentIntentId, string? SubscriptionId, string? CustomerId);
+    string Id, string Mode, string Status, string PaymentStatus, string? PaymentIntentId, string? SubscriptionId, string? CustomerId,
+    decimal? AmountTotal = null, string? CurrencyCode = null);
+
+/// <summary>A Checkout for an SMS credit package on the platform account, with the package's own Stripe price.</summary>
+public sealed record CreditCheckoutRequest(
+    int TenantId, long PurchaseId, string CustomerId, string PriceId, Uri SuccessUrl, Uri CancelUrl, string IdempotencyKey);
+
+/// <summary>A charge on the platform account: how much of it has been refunded so far, in total.</summary>
+public sealed record StripeChargeSnapshot(string Id, string? PaymentIntentId, decimal Amount, decimal AmountRefunded, string CurrencyCode);
 
 public sealed record ConnectedAccountSnapshot(
     string Id, bool ChargesEnabled, bool PayoutsEnabled, bool DetailsSubmitted, string? CardPaymentsStatus, string? DefaultCurrency, string? Country);
@@ -83,6 +91,14 @@ public interface IStripeBillingGateway
     Task<StripeSubscriptionSnapshot> GetSubscriptionAsync(string subscriptionId, CancellationToken cancellationToken = default);
 
     Task<StripeInvoiceSnapshot> GetInvoiceAsync(string invoiceId, CancellationToken cancellationToken = default);
+}
+
+/// <summary>SMS credit purchases on the platform account (spec §25): one-time payments with a Stripe price per package.</summary>
+public interface ICreditPurchaseGateway
+{
+    Task<StripeRedirect> CreateCreditCheckoutAsync(CreditCheckoutRequest request, CancellationToken cancellationToken = default);
+
+    Task<StripeChargeSnapshot> GetChargeAsync(string chargeId, CancellationToken cancellationToken = default);
 }
 
 /// <summary>The business's own Stripe account (Stripe Connect).</summary>

@@ -795,6 +795,12 @@ Details in [SMS.md](SMS.md).
   `CHECK (AvailableCredits >= 0)` constraint and unique idempotency keys.
 * Lifecycle: purchase → available; reserve (before submission) → reserved; consume (on
   provider acceptance and reconciliation) or release.
+* **As built (Phase 11):** `SmsWalletService` (reserve, consume, release, settle usage, adjust, history,
+  reconcile, release expired) and `SmsCreditService` (packages with price per credit and saving, purchase through
+  platform Stripe Checkout via the `ICreditPurchaseGateway` port, applying paid, expired and refunded sessions
+  from the webhook processor) over `ISmsWalletRepository`. `/app/sms` (permission `Sms.Purchase`) shows the
+  balance, packages, purchases and history. `SmsWalletWorker` releases expired holds and reconciles wallets
+  (ADR-080 to ADR-084).
 * The SMS subsystem consumes booking **events** from the transactional outbox
   (`AppointmentCreated`, `AppointmentRescheduled`, `AppointmentCancelled`,
   `AppointmentStatusChanged`). It never calls booking internals and the booking engine never
