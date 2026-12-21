@@ -1,0 +1,73 @@
+@model PaymentDetailViewModel
+@{
+    Layout = "_AppLayout";
+    var payment = Model.Payment;
+    ViewData["Title"] = L["Payments.Detail", payment.BookingReference];
+    var culture = System.Globalization.CultureInfo.CurrentCulture;
+}
+<div class="kb-page-header">
+    <h1 class="h4 mb-0">@L["Payments.Detail", payment.BookingReference]</h1>
+    <a class="btn btn-outline-primary" href="/app/payments">@L["Payments.Back"]</a>
+</div>
+<div class="row g-3">
+    <div class="col-lg-6">
+        <section class="card kb-card h-100" aria-labelledby="kb-payment-summary">
+            <div class="card-body">
+                <h2 class="h6 mb-3" id="kb-payment-summary">@L["Payments.Summary"]</h2>
+                <dl class="row mb-0">
+                    <dt class="col-5">@L["Payments.Customer"]</dt>
+                    <dd class="col-7">@(payment.CustomerName ?? "—")</dd>
+                    <dt class="col-5">@L["Payments.Appointment"]</dt>
+                    <dd class="col-7">@Booker.Domain.Booking.BookingClock.ToLocal(payment.StartUtc, payment.TimeZoneId).ToString("g", culture)</dd>
+                    <dt class="col-5">@L["Payments.Amount"]</dt>
+                    <dd class="col-7" data-kb-payment-amount>@Money.Format(payment.Amount, payment.CurrencyCode) <span class="small text-body-secondary">@L["Payments.Kind." + payment.Kind]</span></dd>
+                    <dt class="col-5">@L["Payments.RefundedAmount"]</dt>
+                    <dd class="col-7" data-kb-payment-refunded>@Money.Format(payment.RefundedAmount, payment.CurrencyCode)</dd>
+                    <dt class="col-5">@L["Payments.Status"]</dt>
+                    <dd class="col-7"><span class="badge text-bg-secondary" data-kb-payment-status="@payment.StatusCode">@L["Payments.State." + payment.StatusCode]</span></dd>
+                </dl>
+            </div>
+        </section>
+    </div>
+    <div class="col-lg-6">
+        <section class="card kb-card h-100" aria-labelledby="kb-payment-refund">
+            <div class="card-body">
+                <h2 class="h6 mb-3" id="kb-payment-refund">@L["Payments.Refund"]</h2>
+                @if (Model.Enabled && payment.Refundable > 0)
+                {
+                    <form method="post" asp-antiforgery="true" action="/app/payments/@payment.AppointmentPaymentId/refund" data-kb-refund-form>
+                        <div class="mb-3">
+                            <label class="form-label" for="kb-refund-amount">@L["Payments.RefundAmount"]</label>
+                            <input class="form-control" id="kb-refund-amount" name="Amount" type="number" min="0.01" step="0.01" inputmode="decimal" required
+                                   max="@payment.Refundable.ToString(System.Globalization.CultureInfo.InvariantCulture)"
+                                   value="@payment.Refundable.ToString(System.Globalization.CultureInfo.InvariantCulture)" aria-describedby="kb-refund-help" />
+                            <p class="form-text" id="kb-refund-help">@L["Payments.RefundHelp", Money.Format(payment.Refundable, payment.CurrencyCode)]</p>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label" for="kb-refund-reason">@L["Payments.RefundReason"]</label>
+                            <input class="form-control" id="kb-refund-reason" name="Reason" maxlength="200" />
+                        </div>
+                        <button type="submit" class="btn btn-danger">@L["Payments.RefundSubmit"]</button>
+                    </form>
+                }
+                else
+                {
+                    <p class="text-body-secondary mb-0">@L["Payments.NothingToRefund"]</p>
+                }
+                @if (Model.Refunds.Count > 0)
+                {
+                    <h3 class="h6 mt-4">@L["Payments.Refunds"]</h3>
+                    <ul class="list-unstyled mb-0" data-kb-refunds>
+                        @foreach (var refund in Model.Refunds)
+                        {
+                            <li class="d-flex justify-content-between border-bottom py-2" data-kb-refund="@refund.StatusCode">
+                                <span>@refund.CreatedUtc.ToString("g", culture) @(refund.Reason is { } r && !r.StartsWith("Payment.", StringComparison.Ordinal) ? "· " + r : string.Empty)</span>
+                                <span>@Money.Format(refund.Amount, payment.CurrencyCode) <span class="badge text-bg-secondary">@L["Payments.RefundState." + refund.StatusCode]</span></span>
+                            </li>
+                        }
+                    </ul>
+                }
+            </div>
+        </section>
+    </div>
+</div>

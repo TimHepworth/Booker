@@ -4,14 +4,46 @@ _Last updated: 21 Dec 2026_
 
 ## Current phase
 
-**Phase 9: Subscription entitlements**, implemented and tested, **awaiting Tim's review**.
-Phases 0–7 are merged (PR #1–#3, #5–#9), with the SQL Server 2019 fix (PR #4). Phase 8 (PR #10) is awaiting
-review; Phase 9 is stacked on it. Phase 9 makes one generic engine change under freeze control (ADR-069).
+**Phase 10: Stripe commerce**, implemented and tested against an in-memory Stripe, **awaiting Tim's review**.
+Phases 0–9 are merged (PR #1–#11). Phase 10 makes no change to the booking engine. Live Stripe test mode has not
+been run yet: it needs test keys and network access to `api.stripe.com` (see the known limitations).
 
 ## Build status
 
-`dotnet build Booker.sln`: succeeded, 0 warnings, 0 errors (21 Dec 2026). All 521 tests pass.
+`dotnet build Booker.sln`: succeeded, 0 warnings, 0 errors (21 Dec 2026). All 554 tests pass.
 See [TEST_RESULTS.md](TEST_RESULTS.md).
+
+## Phase 10 completion report (spec §45)
+
+| | |
+|---|---|
+| **PHASE** | 10: Stripe commerce |
+| **STATUS** | Complete, pending review; live test-mode run pending keys and network access |
+| **IMPLEMENTED** | Stripe ports in Application with one Stripe.net gateway (idempotency keys from Booker ids; errors without customer data). Two webhook endpoints with per-endpoint signature and timestamp checks, an inbox of event identities (no payloads), a signalled worker that re-fetches objects and applies them idempotently, retries with backoff and sets events aside as Dead. **Billing** (`/app/billing`): Checkout for a new subscription, the Customer Portal for upgrades, downgrades, interval, card and cancellation, a waiting page that polls until the webhook arrives, grace periods for `past_due`, downgrade remediation on plan change or cancellation, invoice history. Price ids from configuration, legacy prices still mapped. **Customer payments** (`/app/payments`): Stripe Connect (Standard) onboarding with a capability check; the template's deposit policy (none, fixed, percent, full) editable where the template allows; paid public bookings held, charged on the business's own account (direct charge, platform fee default 0), confirmed only by the verified webhook, released on cancel, expiry or the end of the hold, late payments refunded automatically; payment history; partial and full refunds with an over-refund guard, and dashboard refunds reconciled. CSP `form-action` allows Stripe's hosted pages. English and French (about 120 new strings), light, dark and system themes |
+| **DATABASE OBJECTS CREATED** | Migration `0009_Stripe_Commerce.sql` (7 tables: `KB_StripeCustomers`, `KB_ConnectedStripeAccounts`, `KB_StripeWebhookEvents`, `KB_PaymentCheckouts`, `KB_AppointmentPayments`, `KB_PaymentRefunds`, `KB_BillingInvoices`); 27 procedures (`KB_SP_StripeWebhookEvent_*` 4, `KB_SP_StripeCustomer_*` 2, `KB_SP_ConnectedAccount_*` 3, `KB_SP_TenantSubscription_ApplyStripe`, `KB_SP_BillingInvoice_*` 2, `KB_SP_SubscriptionPlanPrice_*` 2, `KB_SP_PaymentCheckout_*` 7, `KB_SP_AppointmentPayment_*` 2, `KB_SP_PaymentRefund_*` 4) |
+| **FILES CREATED OR MODIFIED** | Application: `Payments/` (ports, models, `BillingService`, `CustomerPaymentService`, `StripeWebhookProcessor`), DI, `PublicBookingService` (paid bookings). Infrastructure: `Stripe/StripeGateway`, `Stripe/StripeWebhookVerifier`, `PaymentRepository`, `KbProcedures`, DI, Stripe.net package. Web: `BillingController`, `PaymentsController`, `StripeWebhooksController`, `PublicBookingController` (payment return and status), `StripeWorker`, `StripePriceSync`, `AppUrl`, security headers, views `Billing/Index`, `Payments/Index`, `Payments/Detail`, `PublicBooking/Payment`, review step, navigation, plan page link, `poll.js`, styles, resources. Tests: `FakeStripe`, `StripeTestKit`, `StripeBillingTests`, `StripePaymentTests`, `StripeUnitTests`, `Phase10StripeTests`, `poll.test.mjs`, architecture checks; the web factory runs with Stripe on and test-only placeholder settings. Docs: DECISIONS ADR-074 to 079 (ADR-017 accepted), ARCHITECTURE §10, DATABASE §4.10 and §7, PRICING §5, new STRIPE_TESTING, TEST_RESULTS, PROGRESS |
+| **TESTS EXECUTED** | 554: unit 297 (including 17 Node tests run as one), architecture 45, integration 187, end-to-end 25. All passed. Stripe CLI test-mode run: not executed (no keys, host not allowed) |
+| **BUILD RESULT** | Succeeded, 0 warnings |
+| **ARCHITECTURAL COMPLIANCE** | Pass: Stripe only behind ports (Domain and Application do not reference Stripe.net, architecture test); no plan names in code; the engine is unchanged and still never mentions payments (architecture test); payments drive it only through its existing hold, confirm and release operations |
+| **STORED PROCEDURE COMPLIANCE** | Pass: 27 new `KB_SP_` procedures, no inline SQL in application code; catalogue and files agree (`DatabaseConventionTests`) |
+| **TENANT ISOLATION** | Pass: webhook objects are resolved to a business from Stripe ids stored by Booker (customer, account, payment intent), never from the payload; every screen takes the tenant from the server; another business's payment is a 404 and cannot be refunded (`StripePaymentTests`) |
+| **THEME / LOCALISATION COMPLIANCE** | Pass: every string in English and French; billing, payments, the review step and the payment return page tested in English/light and French/dark, desktop and phone, with axe |
+| **INDUSTRY INDEPENDENCE** | Pass: deposits are the template's `Deposits` capability and its overridable paths; nothing names an industry; tested with a tailoring business (fittings template) |
+| **KNOWN ISSUES** | See below |
+| **NEXT PHASE** | Phase 11: SMS credit wallet, after review |
+
+### Phase 10 notes and known limitations
+
+* **Live Stripe test mode has not been run.** This workspace has no Stripe test keys and cannot reach
+  `api.stripe.com`. Every flow is tested end to end against `FakeStripe`, which signs webhooks as Stripe does;
+  the Stripe CLI steps in [STRIPE_TESTING.md](STRIPE_TESTING.md) should be run once keys are available.
+* The Customer Portal's plan-change and proration rules are set in the Stripe dashboard (test and live).
+* Payments for group sessions are not offered yet: the public page says payment is unavailable.
+* Only the fittings and studio templates let businesses choose their deposit; the salon template keeps none.
+  Letting salons choose needs a new template version (ADR-077).
+* Events set aside as `Dead` are visible only in the database until the Phase 13 admin area.
+* Returning from Stripe's cancel link is a GET that cancels a pending payment; it only acts on the signed payment
+  token Booker issued, and a payment already completed is left for the webhook.
 
 ## Phase 9 completion report (spec §45)
 

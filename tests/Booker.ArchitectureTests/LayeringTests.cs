@@ -21,6 +21,8 @@ public sealed class LayeringTests
         { "Booker.Application", "Microsoft.Data.SqlClient" },
         { "Booker.Application", "Microsoft.AspNetCore" },
         { "Booker.Infrastructure", "Booker.Web" },
+        { "Booker.Domain", "Stripe" },
+        { "Booker.Application", "Stripe" },
     };
 
     [Theory]

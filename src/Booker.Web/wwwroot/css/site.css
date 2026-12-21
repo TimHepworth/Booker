@@ -1036,7 +1036,7 @@ body {
 }
 
 .kb-pricing .btn-outline-primary,
-[data-kb-compare-plans].btn-outline-primary {
+.kb-page-header .btn-outline-primary {
     --bs-btn-color: var(--bs-primary-text-emphasis);
 }
 

@@ -92,7 +92,13 @@ public sealed record PublicQuote(
     IReadOnlyList<string> StaffNames, PublicSession? Session, int Places);
 
 public sealed record PublicConfirmation(
-    long AppointmentId, Guid AppointmentPublicId, string BookingReference, long CustomerId, PublicQuote Quote, string StatusCode);
+    long AppointmentId, Guid AppointmentPublicId, string BookingReference, long CustomerId, PublicQuote Quote, string StatusCode)
+{
+    /// <summary>Set when the booking is held until the customer pays on Stripe.</summary>
+    public long? PaymentCheckoutId { get; init; }
+
+    public Uri? PaymentUrl { get; init; }
+}
 
 /// <summary>A booking as its customer sees it on the manage page.</summary>
 public sealed record PublicBookingView(

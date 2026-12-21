@@ -114,6 +114,13 @@ Rules (spec §22):
 > stay bookable and the rest are made not bookable (audited); the owner can swap them. Extra locations stay open
 > but none can be added. Grace periods and cancellations fall back to Free without a database write; Stripe
 > drives the subscription rows from Phase 10.
+>
+> **As built in Phase 10 (ADR-075, ADR-076):** `/app/billing` starts Checkout for a business with no live Stripe
+> subscription and sends every other change (upgrade, downgrade, monthly or annual, card, cancellation, invoices) to
+> the Stripe Customer Portal, whose plan-change and proration settings are configured in the Stripe dashboard.
+> `past_due` maps straight to `GracePeriod` (14 days, `Stripe:GraceDays`); the plan changes only when the verified
+> webhook is processed, and the remediation above runs then. Price ids are configuration (`Stripe:Prices`), so a new
+> price can be introduced while existing subscribers stay on their legacy price.
 
 * **Upgrade**: Stripe Checkout (new subscription) or Customer Portal (existing). Entitlements
   change only when the verified webhook updates `KB_TenantSubscriptions`.

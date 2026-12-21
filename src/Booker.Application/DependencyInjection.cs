@@ -47,6 +47,9 @@ public static class DependencyInjection
         services.AddScoped<Entitlements.ISubscriptionEntitlementService, Entitlements.SubscriptionEntitlementService>();
         services.AddScoped<Entitlements.SubscriptionService>();
         services.AddScoped<IBookingCommandGuard, Entitlements.MonthlyAppointmentQuotaGuard>();
+        services.AddScoped<Payments.BillingService>();
+        services.AddScoped<Payments.CustomerPaymentService>();
+        services.AddScoped<Payments.StripeWebhookProcessor>();
 
         // Diary (Phase 5): reads the visible range and applies moves through the engine.
         services.AddScoped<Diary.DiaryService>();

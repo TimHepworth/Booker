@@ -71,7 +71,7 @@ public sealed class PublicBookingTests(SqlServerFixture sql)
             details = details with { Address = new PostalAddress("1 High Street", null, "London", null, "SW1A 1AA", "GB") };
         }
 
-        var confirmation = await booking.BookAsync(catalogue, choice, details, Ct);
+        var confirmation = await booking.BookAsync(catalogue, choice, details, cancellationToken: Ct);
 
         var stored = (await scope.ServiceProvider.GetRequiredService<IAppointmentRepository>().GetAsync(found.TenantId, confirmation.AppointmentId, Ct))!;
         Assert.Equal(BookingSource.Public, stored.Appointment.Source);
@@ -103,20 +103,20 @@ public sealed class PublicBookingTests(SqlServerFixture sql)
         Assert.Equal(At(10, 45), quote.EndUtc);
         Assert.Equal(50m, quote.Price);
 
-        var first = await booking.BookAsync(catalogue, choice, Details(catalogue, "alex"), Ct);
+        var first = await booking.BookAsync(catalogue, choice, Details(catalogue, "alex"), cancellationToken: Ct);
         var stored = (await scope.ServiceProvider.GetRequiredService<IAppointmentRepository>().GetAsync(business.TenantId, first.AppointmentId, Ct))!;
         Assert.Equal("Robin", Assert.Single(stored.Staff).OwnerName);
 
         // Robin is no longer free at ten; the other stylist still is.
         var times = await booking.FindTimesAsync(catalogue, choice with { StartUtc = null }, Day, Day, Ct);
         Assert.DoesNotContain(times, t => t.StartUtc == At(10));
-        var taken = await Assert.ThrowsAsync<DomainValidationException>(() => booking.BookAsync(catalogue, choice, Details(catalogue, "blake"), Ct));
+        var taken = await Assert.ThrowsAsync<DomainValidationException>(() => booking.BookAsync(catalogue, choice, Details(catalogue, "blake"), cancellationToken: Ct));
         Assert.Equal("PublicBooking.TimeTaken", taken.ReasonCode);
-        var anyone = await booking.BookAsync(catalogue, choice with { Staff = null }, Details(catalogue, "blake"), Ct);
+        var anyone = await booking.BookAsync(catalogue, choice with { Staff = null }, Details(catalogue, "blake"), cancellationToken: Ct);
         Assert.Equal(["Sam"], anyone.Quote.StaffNames);
 
         // The same email (in any case) is the same customer; their stored details are not changed by a visitor.
-        var again = await booking.BookAsync(catalogue, choice with { StartUtc = At(14) }, Details(catalogue, "alex") with { Email = "ALEX@example.test", Name = "Someone else" }, Ct);
+        var again = await booking.BookAsync(catalogue, choice with { StartUtc = At(14) }, Details(catalogue, "alex") with { Email = "ALEX@example.test", Name = "Someone else" }, cancellationToken: Ct);
         Assert.Equal(first.CustomerId, again.CustomerId);
         var customer = (await scope.ServiceProvider.GetRequiredService<ICustomerRepository>().GetAsync(business.TenantId, first.CustomerId, false, Ct))!;
         Assert.Equal("alex", customer.Customer.DisplayName);
@@ -147,7 +147,7 @@ public sealed class PublicBookingTests(SqlServerFixture sql)
         var staffChoice = new PublicChoice { Service = service.PublicId, Staff = catalogue.Staff[0].PublicId };
         foreach (var start in new[] { DateTime.UtcNow.AddHours(2), At(10, 7) })
         {
-            var refused = await Assert.ThrowsAsync<DomainValidationException>(() => booking.BookAsync(catalogue, staffChoice with { StartUtc = start }, Details(catalogue, "drew"), Ct));
+            var refused = await Assert.ThrowsAsync<DomainValidationException>(() => booking.BookAsync(catalogue, staffChoice with { StartUtc = start }, Details(catalogue, "drew"), cancellationToken: Ct));
             Assert.Equal("PublicBooking.TimeTaken", refused.ReasonCode);
         }
 
@@ -177,7 +177,7 @@ public sealed class PublicBookingTests(SqlServerFixture sql)
         var times = await booking.FindTimesAsync(catalogue, choice with { StartUtc = null }, Day, Day, Ct);
         Assert.Contains(times, t => t.StartUtc == At(9) && t.EndUtc == At(12, 30));
 
-        var confirmation = await booking.BookAsync(catalogue, choice, Details(catalogue, "kit"), Ct);
+        var confirmation = await booking.BookAsync(catalogue, choice, Details(catalogue, "kit"), cancellationToken: Ct);
         // Three and a half hours at 50 an hour, rounded up to whole hours by the template.
         Assert.Equal(200m, confirmation.Quote.Price);
         var stored = (await scope.ServiceProvider.GetRequiredService<IAppointmentRepository>().GetAsync(business.TenantId, confirmation.AppointmentId, Ct))!;
@@ -220,7 +220,7 @@ public sealed class PublicBookingTests(SqlServerFixture sql)
             booking.FindTimesAsync(catalogue, new PublicChoice { Service = beginners.PublicId }, Day, Day, Ct))).ReasonCode);
 
         var choice = new PublicChoice { Service = beginners.PublicId, Session = session.PublicId, Places = 3 };
-        var confirmation = await booking.BookAsync(catalogue, choice, Details(catalogue, "jo"), Ct);
+        var confirmation = await booking.BookAsync(catalogue, choice, Details(catalogue, "jo"), cancellationToken: Ct);
         Assert.Equal(sessionId, confirmation.AppointmentId);
         Assert.Equal(150m, confirmation.Quote.Price);
 
@@ -250,10 +250,10 @@ public sealed class PublicBookingTests(SqlServerFixture sql)
 
         // Times are offered before the address is known; the address is checked on confirmation.
         Assert.Contains(await booking.FindTimesAsync(catalogue, choice with { StartUtc = null }, Day, Day, Ct), t => t.StartUtc == At(11));
-        var none = await Assert.ThrowsAsync<DomainValidationException>(() => booking.BookAsync(catalogue, choice, Details(catalogue, "lee"), Ct));
+        var none = await Assert.ThrowsAsync<DomainValidationException>(() => booking.BookAsync(catalogue, choice, Details(catalogue, "lee"), cancellationToken: Ct));
         Assert.Equal("Booking.AddressRequired", none.ReasonCode);
         var outside = await Assert.ThrowsAnyAsync<BookerException>(() => booking.BookAsync(catalogue, choice,
-            Details(catalogue, "lee") with { Address = new PostalAddress("1 Market Street", null, "Manchester", null, "M1 1AA", "GB") }, Ct));
+            Details(catalogue, "lee") with { Address = new PostalAddress("1 Market Street", null, "Manchester", null, "M1 1AA", "GB") }, cancellationToken: Ct));
         Assert.StartsWith("Booking.", outside.ReasonCode, StringComparison.Ordinal);
 
         var job = catalogue.Fields.Single(f => f.FieldKey == "JobDescription");
@@ -262,7 +262,7 @@ public sealed class PublicBookingTests(SqlServerFixture sql)
             Address = new PostalAddress("10 Downing Street", null, "London", null, "SW1A 2AA", "GB"),
             FieldValues = [new CustomFieldValue(job.CustomFieldDefinitionId, Text: "Dripping tap")],
         };
-        var confirmation = await booking.BookAsync(catalogue, choice, details, Ct);
+        var confirmation = await booking.BookAsync(catalogue, choice, details, cancellationToken: Ct);
         Assert.Equal("Pending", confirmation.StatusCode);
         var stored = (await scope.ServiceProvider.GetRequiredService<IAppointmentRepository>().GetAsync(business.TenantId, confirmation.AppointmentId, Ct))!;
         Assert.NotNull(stored.Appointment.AddressId);
@@ -281,12 +281,12 @@ public sealed class PublicBookingTests(SqlServerFixture sql)
 
         var quote = await booking.QuoteAsync(paid, choice, Ct);
         Assert.Equal(10m, quote.Deposit);
-        var refused = await Assert.ThrowsAsync<DomainValidationException>(() => booking.BookAsync(paid, choice, Details(paid, "pat"), Ct));
+        var refused = await Assert.ThrowsAsync<DomainValidationException>(() => booking.BookAsync(paid, choice, Details(paid, "pat"), cancellationToken: Ct));
         Assert.Equal("PublicBooking.PaymentUnavailable", refused.ReasonCode);
 
         // A free service needs no deposit and can still be booked.
         var free = paid.Services.Single(s => s.Name == "Consultation");
-        Assert.Equal(0m, (await booking.BookAsync(paid, new PublicChoice { Service = free.PublicId, StartUtc = At(10) }, Details(paid, "pat"), Ct)).Quote.Deposit);
+        Assert.Equal(0m, (await booking.BookAsync(paid, new PublicChoice { Service = free.PublicId, StartUtc = At(10) }, Details(paid, "pat"), cancellationToken: Ct)).Quote.Deposit);
     }
 
     [Fact]
@@ -301,8 +301,8 @@ public sealed class PublicBookingTests(SqlServerFixture sql)
             var catalogue = await CatalogueAsync(booking, business);
             found = catalogue.Business;
             var cut = catalogue.Services.Single(s => s.Name == "CutAndFinish");
-            early = await booking.BookAsync(catalogue, new PublicChoice { Service = cut.PublicId, StartUtc = At(9) }, Details(catalogue, "max"), Ct);
-            late = await booking.BookAsync(catalogue, new PublicChoice { Service = cut.PublicId, StartUtc = At(12) }, Details(catalogue, "max"), Ct);
+            early = await booking.BookAsync(catalogue, new PublicChoice { Service = cut.PublicId, StartUtc = At(9) }, Details(catalogue, "max"), cancellationToken: Ct);
+            late = await booking.BookAsync(catalogue, new PublicChoice { Service = cut.PublicId, StartUtc = At(12) }, Details(catalogue, "max"), cancellationToken: Ct);
 
             await booking.CancelAsync(found, early.AppointmentId, early.CustomerId, Ct);
             var cancelled = (await booking.GetBookingAsync(found, early.AppointmentId, early.CustomerId, Ct))!;
@@ -337,7 +337,7 @@ public sealed class PublicBookingTests(SqlServerFixture sql)
         Assert.NotEqual(mine.Business.TenantId, theirs.Business.TenantId);
 
         var cut = mine.Services.Single(s => s.Name == "CutAndFinish");
-        var booked = await booking.BookAsync(mine, new PublicChoice { Service = cut.PublicId, StartUtc = At(9) }, Details(mine, "ray"), Ct);
+        var booked = await booking.BookAsync(mine, new PublicChoice { Service = cut.PublicId, StartUtc = At(9) }, Details(mine, "ray"), cancellationToken: Ct);
 
         // The first business's service id means nothing on the second business's page.
         var refused = await Assert.ThrowsAsync<DomainValidationException>(() => booking.QuoteAsync(theirs, new PublicChoice { Service = cut.PublicId, StartUtc = At(9) }, Ct));

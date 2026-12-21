@@ -185,6 +185,9 @@ public sealed class PublicBookingPage
 
     public PublicQuote? Quote { get; set; }
 
+    /// <summary>The business can take the deposit or prepayment this booking needs online (Stripe Connect ready).</summary>
+    public bool CanPay { get; set; }
+
     public string? Error { get; set; }
 
     public string Url(PublicChoiceForm choice, DateOnly? date = null) => BaseUrl + choice.Query(date);
@@ -209,4 +212,28 @@ public sealed class PublicBookingResultPage
     public bool JustCancelled { get; init; }
 
     public string? Error { get; set; }
+}
+
+public enum PublicPaymentState
+{
+    Waiting,
+    Confirmed,
+    NotPaid,
+    Refunded,
+}
+
+/// <summary>The page Stripe returns the customer to while the payment is confirmed (Phase 10).</summary>
+public sealed class PublicPaymentPage
+{
+    public required PublicBusiness Business { get; init; }
+
+    public required PublicPaymentState State { get; init; }
+
+    public required decimal Amount { get; init; }
+
+    public required string CurrencyCode { get; init; }
+
+    public required string StatusUrl { get; init; }
+
+    public required string BookAgainUrl { get; init; }
 }

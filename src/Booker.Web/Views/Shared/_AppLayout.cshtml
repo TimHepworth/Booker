@@ -73,6 +73,14 @@
                         <li class="nav-item"><a class="nav-link @Active("/app/plan")" href="/app/plan" data-kb-nav="plan"><i class="bi bi-stars" aria-hidden="true"></i>@L["Plan.Title"]</a></li>
                         <li class="nav-item"><a class="nav-link @Active("/app/settings")" href="/app/settings"><i class="bi bi-gear" aria-hidden="true"></i>@L["Nav.Settings"]</a></li>
                     }
+                    @if (Can(Booker.Domain.Tenancy.Permissions.SubscriptionManage))
+                    {
+                        <li class="nav-item"><a class="nav-link @Active("/app/billing")" href="/app/billing" data-kb-nav="billing"><i class="bi bi-credit-card" aria-hidden="true"></i>@L["Nav.Billing"]</a></li>
+                    }
+                    @if (Can(Booker.Domain.Tenancy.Permissions.FinancialManage))
+                    {
+                        <li class="nav-item"><a class="nav-link @Active("/app/payments")" href="/app/payments" data-kb-nav="payments"><i class="bi bi-cash-coin" aria-hidden="true"></i>@L["Nav.Payments"]</a></li>
+                    }
                     <li class="nav-item"><a class="nav-link @Active("/app/businesses")" href="/app/businesses"><i class="bi bi-buildings" aria-hidden="true"></i>@L["Nav.Businesses"]</a></li>
                 </ul>
             </div>

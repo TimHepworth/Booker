@@ -1,0 +1,35 @@
+@model PublicPaymentPage
+@{
+    ViewData["Title"] = L["Payment.Title"];
+}
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        @switch (Model.State)
+        {
+            case PublicPaymentState.Waiting:
+                <div class="card" data-kb-payment-state="Waiting" data-kb-poll="@Model.StatusUrl" data-kb-poll-while="Waiting">
+                    <div class="card-body text-center py-5">
+                        <div class="spinner-border text-primary mb-3" aria-hidden="true"></div>
+                        <h1 class="h4" role="status">@L["Payment.Waiting"]</h1>
+                        <p class="text-body-secondary mb-0">@L["Payment.WaitingLead", Money.Format(Model.Amount, Model.CurrencyCode), Model.Business.DisplayName]</p>
+                        <p class="small text-body-secondary mt-3 mb-0" data-kb-poll-timeout hidden>@L["Payment.WaitingLong"]</p>
+                    </div>
+                </div>
+                break;
+            case PublicPaymentState.Refunded:
+                <div class="alert alert-warning" role="status" data-kb-payment-state="Refunded">
+                    <h1 class="h4">@L["Payment.RefundedTitle"]</h1>
+                    <p class="mb-2">@L["Payment.RefundedLead", Money.Format(Model.Amount, Model.CurrencyCode)]</p>
+                    <a class="alert-link" href="@Model.BookAgainUrl">@L["Payment.BookAgain"]</a>
+                </div>
+                break;
+            default:
+                <div class="alert alert-info" role="status" data-kb-payment-state="NotPaid">
+                    <h1 class="h4">@L["Payment.NotPaidTitle"]</h1>
+                    <p class="mb-2">@L["Payment.NotPaidLead"]</p>
+                    <a class="alert-link" href="@Model.BookAgainUrl">@L["Payment.BookAgain"]</a>
+                </div>
+                break;
+        }
+    </div>
+</div>

@@ -4,3 +4,8 @@ import { showServerToasts } from './modules/toast.js';
 
 initTheme();
 showServerToasts();
+
+const poll = document.querySelector('[data-kb-poll]');
+if (poll) {
+    import('./modules/poll.js').then(({ startPolling }) => startPolling(poll));
+}

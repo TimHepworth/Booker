@@ -1,5 +1,8 @@
+using Booker.Application.Payments;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Booker.IntegrationTests;
 
@@ -19,5 +22,30 @@ public sealed class BookerWebFactory(string appConnectionString) : WebApplicatio
         builder.UseSetting("Booker:Jobs:Enabled", "false");
         builder.UseSetting("Logging:LogLevel:Default", "Warning");
         builder.UseSetting("Logging:LogLevel:Booker", "Warning");
+
+        // Stripe is on, with placeholder test-only values; the API itself is the in-memory FakeStripe.
+        builder.UseSetting("Stripe:SecretKey", "sk_test_placeholder_not_a_real_key");
+        builder.UseSetting("Stripe:PlatformWebhookSecret", FakeStripe.PlatformSecret);
+        builder.UseSetting("Stripe:ConnectWebhookSecret", FakeStripe.ConnectSecret);
+        var prices = new[] { ("Standard", "Month"), ("Standard", "Year"), ("Professional", "Month"), ("Professional", "Year") };
+        for (var i = 0; i < prices.Length; i++)
+        {
+            var (plan, interval) = prices[i];
+            builder.UseSetting($"Stripe:Prices:{i}:Plan", plan);
+            builder.UseSetting($"Stripe:Prices:{i}:Currency", "GBP");
+            builder.UseSetting($"Stripe:Prices:{i}:Interval", interval);
+            builder.UseSetting($"Stripe:Prices:{i}:PriceId", PriceId(plan, interval));
+            builder.UseSetting($"Stripe:Prices:{i}:ProductId", "prod_test_" + plan.ToLowerInvariant());
+        }
+
+        builder.ConfigureTestServices(services =>
+        {
+            services.AddSingleton<FakeStripe>();
+            services.AddSingleton<IStripeBillingGateway>(sp => sp.GetRequiredService<FakeStripe>());
+            services.AddSingleton<IConnectedAccountGateway>(sp => sp.GetRequiredService<FakeStripe>());
+            services.AddSingleton<ICustomerPaymentGateway>(sp => sp.GetRequiredService<FakeStripe>());
+        });
     }
+
+    public static string PriceId(string plan, string interval) => $"price_test_{plan.ToLowerInvariant()}_{interval.ToLowerInvariant()}";
 }

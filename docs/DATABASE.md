@@ -452,17 +452,20 @@ status column is `StatusCode`, with `IsCurrent` and a filtered unique index on `
 `KB_SP_TenantEntitlementOverride_Delete`; `KB_SP_Tenant_Create` starts every business on the default plan, and the
 staff, location and resource create/update procedures call `KB_SP_SubscriptionLimit_Ensure`.
 
-### 4.10 Payments (Stripe)
+### 4.10 Payments (Stripe) — as built in Phase 10 (migration 0009)
 
 | Table | Key columns | Notes |
 |---|---|---|
-| `KB_StripeWebhookEvents` | StripeWebhookEventId, StripeEventId (unique), Endpoint (Platform/Connect), StripeAccountId NULL, EventType, ApiVersion, PayloadJson, ReceivedUtc, ProcessingStatus, Attempts, LastError, ProcessedUtc | Idempotent inbox |
-| `KB_ConnectedStripeAccounts` | TenantId, ConnectedAccountId, StripeAccountId (unique), ChargesEnabled, PayoutsEnabled, DetailsSubmitted, CapabilitiesJson, DefaultCurrency, UpdatedFromStripeUtc | One per tenant |
-| `KB_PaymentSettings` | TenantId, PaymentMode (None/Deposit/Full), ApplicationFeeBasisPoints (default 0), RefundPolicyKey | |
-| `KB_BookingPaymentReservations` | TenantId, ReservationId, AppointmentId, StripeCheckoutSessionId (unique), AmountDue, CurrencyCode, ExpiresUtc, Status (Pending/Paid/Expired/Failed) | Temporary paid-booking holds |
-| `KB_AppointmentPayments` | TenantId, AppointmentPaymentId, AppointmentId, Kind (Deposit/Full/Balance/Package), Amount, CurrencyCode, StripePaymentIntentId (unique), StripeChargeId, Status, PaidUtc, ApplicationFeeAmount | |
-| `KB_PaymentRefunds` | TenantId, PaymentRefundId, AppointmentPaymentId, Amount, StripeRefundId (unique), Status, Reason, CreatedUtc | |
-| `KB_StripeCustomers` | TenantId, StripeCustomerId (unique), Purpose (Platform) | The tenant as a platform customer for subscriptions and SMS |
+| `KB_StripeCustomers` | TenantId (PK), StripeCustomerId (unique), CreatedUtc | The business as a platform customer (subscriptions now, SMS in Phase 11). An existing row wins over a second create |
+| `KB_ConnectedStripeAccounts` | TenantId (PK), StripeAccountId (unique), ChargesEnabled, PayoutsEnabled, DetailsSubmitted, CardPaymentsStatus, DefaultCurrency, Country, UpdatedFromStripeUtc | One Standard account per business; `CanAcceptPayments` = charges enabled and `card_payments` active |
+| `KB_StripeWebhookEvents` | StripeWebhookEventId, StripeEventId (unique), Endpoint (Platform/Connect), StripeAccountId NULL, EventType, ObjectType, ObjectId, EventCreatedUtc, ApiVersion, ProcessingStatus (Pending/Processing/Processed/Ignored/Failed/Dead), Attempts, NextAttemptUtc, LockedUntilUtc, LastError, ReceivedUtc, ProcessedUtc | Idempotent inbox. **No payload** is stored: objects are re-fetched (ADR-074) |
+| `KB_PaymentCheckouts` | TenantId, PaymentCheckoutId, PublicId, AppointmentId, CustomerId, Kind (Deposit/Full), Amount, CurrencyCode, ApplicationFeeAmount, StripeAccountId, StripeCheckoutSessionId (filtered unique), StripePaymentIntentId, StatusCode (Pending/Paid/Expired/Failed/Cancelled/Refunded), ExpiresUtc, CompletedUtc | One per paid-booking attempt; replaces the planned `KB_BookingPaymentReservations` (the hold itself is the engine's) |
+| `KB_AppointmentPayments` | TenantId, AppointmentPaymentId, AppointmentId, PaymentCheckoutId, Kind, Amount, RefundedAmount, CurrencyCode, StripeAccountId, StripePaymentIntentId (unique), StatusCode (Succeeded/PartiallyRefunded/Refunded), PaidUtc | Recorded once per PaymentIntent |
+| `KB_PaymentRefunds` | TenantId, PaymentRefundId, AppointmentPaymentId, Amount, StripeRefundId (filtered unique), StatusCode (Pending/Succeeded/Failed/Canceled/RequiresAction), Reason, RequestedByUserId NULL, CreatedUtc, UpdatedUtc | Created before Stripe is called; RefundedAmount counts only Succeeded |
+| `KB_BillingInvoices` | TenantId, StripeInvoiceId (unique), Number, StatusCode (draft/open/paid/uncollectible/void), AmountDue, AmountPaid, CurrencyCode, HostedInvoiceUrl, InvoicePdfUrl, PeriodStartUtc, PeriodEndUtc, CreatedUtc | Billing history (spec §23) |
+
+`KB_PaymentSettings` was not needed: the deposit policy is the template's `Deposits` capability with the business's
+overrides (ADR-077), and the platform fee is installation configuration (`Stripe:ApplicationFeeBasisPoints`).
 
 ### 4.11 SMS and notifications
 
@@ -606,10 +609,16 @@ context, see ARCHITECTURE §7.7), `KB_SP_Appointment_ConfirmReservation`,
 `KB_SP_SubscriptionUsage_Get` (T), `KB_SP_SubscriptionPlan_ListPublic`,
 `KB_SP_Admin_SubscriptionPlanFeature_Set`.
 
-**Stripe (Phase 10)**
-`KB_SP_StripeWebhookEvent_Insert`, `KB_SP_StripeWebhookEvent_MarkProcessed`,
-`KB_SP_TenantSubscription_ApplyStripeState`, `KB_SP_ConnectedStripeAccount_Upsert`,
-`KB_SP_AppointmentPayment_Record`, `KB_SP_PaymentRefund_Record`.
+**Stripe (Phase 10, as built)**
+Inbox: `KB_SP_StripeWebhookEvent_Receive`, `_Claim` (leased, `UPDLOCK, READPAST`), `_Complete`, `_Fail` (backoff, Dead after 8).
+Billing: `KB_SP_StripeCustomer_Get` (T), `KB_SP_StripeCustomer_Save` (T), `KB_SP_TenantSubscription_ApplyStripe` (tenant from
+the customer), `KB_SP_BillingInvoice_Save`, `KB_SP_BillingInvoice_ListForTenant` (T), `KB_SP_SubscriptionPlanPrice_SetStripeIds`,
+`KB_SP_SubscriptionPlanPrice_GetForCheckout`.
+Connect: `KB_SP_ConnectedAccount_Get` (T), `KB_SP_ConnectedAccount_Save` (T), `KB_SP_ConnectedAccount_UpdateStatus` (by account).
+Customer payments: `KB_SP_PaymentCheckout_Create` (T), `_SetSession` (T), `_Get` (T), `_GetBySession`, `_RecordPayment` (T),
+`_SetStatus` (T, conditional), `_ListStale`; `KB_SP_AppointmentPayment_ListForTenant` (T), `KB_SP_AppointmentPayment_Get` (T);
+`KB_SP_PaymentRefund_Create` (T, locked over-refund guard), `_SetStripe` (T), `_ApplyStripe` (tenant from intent and account),
+`_ListForPayment` (T).
 
 **SMS (Phases 11–12)**
 `KB_SP_SmsWallet_GetBalance`, `KB_SP_SmsWallet_AddCredits`, `KB_SP_SmsWallet_ReserveCredits`,

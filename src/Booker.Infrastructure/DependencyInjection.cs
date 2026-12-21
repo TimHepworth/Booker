@@ -73,6 +73,18 @@ public static class DependencyInjection
         services.AddScoped<IServicePackageRepository, ServicePackageRepository>();
         services.AddScoped<IResourceCombinationRepository, ResourceCombinationRepository>();
         services.AddScoped<Booker.Application.Entitlements.ISubscriptionRepository, SubscriptionRepository>();
+        services.AddScoped<Booker.Application.Payments.IPaymentRepository, PaymentRepository>();
+
+        // Stripe (Phase 10): keys from configuration; billing and payments are on only when a secret key is set.
+        services.Configure<Stripe.StripeKeys>(configuration.GetSection(Booker.Application.Payments.StripeCommerceOptions.Section));
+        services.Configure<Booker.Application.Payments.StripeCommerceOptions>(configuration.GetSection(Booker.Application.Payments.StripeCommerceOptions.Section));
+        services.PostConfigure<Booker.Application.Payments.StripeCommerceOptions>(o =>
+            o.Enabled = !string.IsNullOrWhiteSpace(configuration[Booker.Application.Payments.StripeCommerceOptions.Section + ":SecretKey"]));
+        services.AddSingleton<Stripe.StripeGateway>();
+        services.AddSingleton<Booker.Application.Payments.IStripeBillingGateway>(sp => sp.GetRequiredService<Stripe.StripeGateway>());
+        services.AddSingleton<Booker.Application.Payments.IConnectedAccountGateway>(sp => sp.GetRequiredService<Stripe.StripeGateway>());
+        services.AddSingleton<Booker.Application.Payments.ICustomerPaymentGateway>(sp => sp.GetRequiredService<Stripe.StripeGateway>());
+        services.AddSingleton<Booker.Application.Payments.IStripeWebhookVerifier, Stripe.StripeWebhookVerifier>();
 
         services.AddScoped<IUserStore<BookerUser>, BookerUserStore>();
         services.AddScoped<IRoleStore<BookerRole>, BookerRoleStore>();

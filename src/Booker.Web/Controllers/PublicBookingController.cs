@@ -1,6 +1,7 @@
 using System.Globalization;
 using Booker.Application.Booking;
 using Booker.Application.Configuration;
+using Booker.Application.Payments;
 using Booker.Application.PublicBooking;
 using Booker.Domain.Booking;
 using Booker.Domain.Configuration;
@@ -25,6 +26,7 @@ namespace Booker.Web.Controllers;
 [EnableRateLimiting(RateLimitPolicies.PublicBookingRead)]
 public sealed class PublicBookingController(
     PublicBookingService booking,
+    CustomerPaymentService payments,
     TerminologyService terminology,
     IDataProtectionProvider protection,
     IConfiguration settings,
@@ -34,6 +36,7 @@ public sealed class PublicBookingController(
     private const string AnyChoice = "any";
     private readonly IDataProtector _manage = protection.CreateProtector("Booker.PublicBooking.Manage.v1");
     private readonly IDataProtector _issued = protection.CreateProtector("Booker.PublicBooking.Issued.v1");
+    private readonly IDataProtector _payment = protection.CreateProtector("Booker.PublicBooking.Payment.v1");
 
     private static string Culture => CultureInfo.CurrentUICulture.Name;
 
@@ -86,11 +89,7 @@ public sealed class PublicBookingController(
 
         try
         {
-            page.Quote = await booking.QuoteAsync(catalogue, choice.ToChoice(), cancellationToken).ConfigureAwait(false);
-            if (page.Quote.Deposit > 0)
-            {
-                page.Error = localizer["Error.PublicBooking.PaymentUnavailable"];
-            }
+            await QuoteForReviewAsync(page, catalogue, choice, cancellationToken).ConfigureAwait(false);
         }
         catch (DomainValidationException exception)
         {
@@ -133,7 +132,7 @@ public sealed class PublicBookingController(
             Response.StatusCode = StatusCodes.Status422UnprocessableEntity;
             if (ModelState.ContainsKey("Details.Agree") && ModelState.ErrorCount == 1)
             {
-                page.Quote = await booking.QuoteAsync(catalogue, choice.ToChoice(), cancellationToken).ConfigureAwait(false);
+                await QuoteForReviewAsync(page, catalogue, choice, cancellationToken).ConfigureAwait(false);
                 return View("Index", Reviewing(page, details));
             }
 
@@ -143,7 +142,12 @@ public sealed class PublicBookingController(
         PublicConfirmation confirmation;
         try
         {
-            confirmation = await booking.BookAsync(catalogue, choice.ToChoice(), parsed, cancellationToken).ConfigureAwait(false);
+            var tenantId = catalogue.Business.TenantId;
+            confirmation = await booking.BookAsync(catalogue, choice.ToChoice(), parsed, checkoutId =>
+            {
+                var payment = $"/book/{catalogue.Business.Slug}/payment/{PaymentToken(tenantId, checkoutId)}";
+                return (AbsoluteUrl(payment), AbsoluteUrl(payment + "?cancelled=true"));
+            }, cancellationToken).ConfigureAwait(false);
         }
         catch (DomainValidationException exception) when (exception.ReasonCode is "PublicBooking.PaymentUnavailable" or "Booking.AddressRequired"
                                                               or "Booking.OutsideServiceArea" or "Booking.FieldRequired" or "Booking.FieldInvalid"
@@ -158,8 +162,56 @@ public sealed class PublicBookingController(
             return await TimeTakenAsync(catalogue, choice, exception, cancellationToken).ConfigureAwait(false);
         }
 
+        if (confirmation.PaymentUrl is { } paymentUrl)
+        {
+            // Held until Stripe tells us the payment went through; Stripe's page takes the card (spec §24).
+            return Redirect(paymentUrl.ToString());
+        }
+
         var token = ManageToken(catalogue.Business.TenantId, confirmation.AppointmentId, confirmation.CustomerId);
         return Redirect($"/book/{catalogue.Business.Slug}/booking/{token}?booked=true");
+    }
+
+    /// <summary>
+    /// Where Stripe sends the customer back. The payment is never taken as done from this visit: the page waits for
+    /// the verified webhook to confirm the booking, then moves on to the booking's own page. Coming back without
+    /// paying lets the time go at once.
+    /// </summary>
+    [HttpGet("payment/{token}")]
+    public async Task<IActionResult> Payment(string slug, string token, [FromQuery] bool cancelled, CancellationToken cancellationToken)
+    {
+        var (business, checkoutId) = await ReadPaymentTokenAsync(slug, token, cancellationToken).ConfigureAwait(false);
+        if (cancelled)
+        {
+            await payments.CancelCheckoutAsync(business.TenantId, checkoutId, cancellationToken).ConfigureAwait(false);
+        }
+
+        var checkout = await payments.GetCheckoutAsync(business.TenantId, checkoutId, cancellationToken).ConfigureAwait(false) ?? throw new NotFoundException();
+        var state = PaymentState(checkout);
+        if (state == PublicPaymentState.Confirmed)
+        {
+            return Redirect($"/book/{business.Slug}/booking/{ManageToken(business.TenantId, checkout.AppointmentId, checkout.CustomerId)}?booked=true");
+        }
+
+        return View("Payment", new PublicPaymentPage
+        {
+            Business = business,
+            State = state,
+            Amount = checkout.Amount,
+            CurrencyCode = checkout.CurrencyCode,
+            StatusUrl = $"/book/{business.Slug}/payment/{token}/status",
+            BookAgainUrl = $"/book/{business.Slug}",
+        });
+    }
+
+    /// <summary>Polled by the waiting page: the payment's state as the server knows it.</summary>
+    [HttpGet("payment/{token}/status")]
+    public async Task<IActionResult> PaymentStatus(string slug, string token, CancellationToken cancellationToken)
+    {
+        var (business, checkoutId) = await ReadPaymentTokenAsync(slug, token, cancellationToken).ConfigureAwait(false);
+        var checkout = await payments.GetCheckoutAsync(business.TenantId, checkoutId, cancellationToken).ConfigureAwait(false) ?? throw new NotFoundException();
+        Response.Headers.CacheControl = "no-store";
+        return Json(new { state = PaymentState(checkout).ToString() });
     }
 
     [HttpGet("booking/{token}")]
@@ -586,6 +638,43 @@ public sealed class PublicBookingController(
 
     private string Issue() => _issued.Protect(clock.GetUtcNow().UtcDateTime.Ticks.ToString(CultureInfo.InvariantCulture));
 
+    private static PublicPaymentState PaymentState(Application.Payments.PaymentCheckout checkout) => checkout.StatusCode switch
+    {
+        CheckoutStatus.Pending => PublicPaymentState.Waiting,
+        CheckoutStatus.Paid when checkout.AppointmentStatusCode == AppointmentStatusCatalogue.Reserved => PublicPaymentState.Waiting,
+        CheckoutStatus.Paid when checkout.AppointmentStatusCode != AppointmentStatusCatalogue.Cancelled => PublicPaymentState.Confirmed,
+        CheckoutStatus.Refunded or CheckoutStatus.Paid => PublicPaymentState.Refunded,
+        _ => PublicPaymentState.NotPaid,
+    };
+
+    private Uri AbsoluteUrl(string path) => AppUrl.Absolute(Request, settings, path);
+
+    private string PaymentToken(int tenantId, long checkoutId) =>
+        _payment.Protect(tenantId.ToString(CultureInfo.InvariantCulture) + "." + checkoutId.ToString(CultureInfo.InvariantCulture));
+
+    private async Task<(PublicBusiness Business, long CheckoutId)> ReadPaymentTokenAsync(string slug, string token, CancellationToken cancellationToken)
+    {
+        var business = await booking.FindBusinessAsync(slug, cancellationToken).ConfigureAwait(false);
+        string payload;
+        try
+        {
+            payload = _payment.Unprotect(token);
+        }
+        catch (System.Security.Cryptography.CryptographicException)
+        {
+            throw new NotFoundException();
+        }
+
+        var parts = payload.Split('.');
+        if (parts.Length != 2 || !int.TryParse(parts[0], CultureInfo.InvariantCulture, out var tenantId) || tenantId != business.TenantId
+            || !long.TryParse(parts[1], CultureInfo.InvariantCulture, out var checkoutId))
+        {
+            throw new NotFoundException();
+        }
+
+        return (business, checkoutId);
+    }
+
     private string ManageToken(int tenantId, long appointmentId, long customerId) =>
         _manage.Protect(string.Join('.', tenantId.ToString(CultureInfo.InvariantCulture), appointmentId.ToString(CultureInfo.InvariantCulture),
             customerId.ToString(CultureInfo.InvariantCulture)));
@@ -653,6 +742,20 @@ public sealed class PublicBookingController(
         return View("Index", page);
     }
 
+    /// <summary>The price, and whether the deposit or prepayment it needs can be taken online now.</summary>
+    private async Task QuoteForReviewAsync(PublicBookingPage page, PublicCatalogue catalogue, PublicChoiceForm choice, CancellationToken cancellationToken)
+    {
+        page.Quote = await booking.QuoteAsync(catalogue, choice.ToChoice(), cancellationToken).ConfigureAwait(false);
+        if (page.Quote.Deposit > 0)
+        {
+            page.CanPay = await payments.CanAcceptPaymentsAsync(catalogue.Business.TenantId, cancellationToken).ConfigureAwait(false);
+            if (!page.CanPay)
+            {
+                page.Error = localizer["Error.PublicBooking.PaymentUnavailable"];
+            }
+        }
+    }
+
     private static PublicBookingPage Reviewing(PublicBookingPage page, PublicDetailsForm details)
     {
         var reviewing = new PublicBookingPage
@@ -667,6 +770,7 @@ public sealed class PublicBookingController(
             AsksAddress = page.AsksAddress,
             AddressRequired = page.AddressRequired,
             Quote = page.Quote,
+            CanPay = page.CanPay,
             Error = page.Error,
         };
         return reviewing;
