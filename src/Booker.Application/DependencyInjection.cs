@@ -1,4 +1,5 @@
 using Booker.Application.Abstractions;
+using Booker.Application.Booking;
 using Booker.Application.Configuration;
 using Booker.Application.Templates;
 using Booker.Application.Tenancy;
@@ -23,6 +24,13 @@ public static class DependencyInjection
         services.AddScoped<ConfigurationResolver>();
         services.AddScoped<TenantConfigurationService>();
         services.AddScoped<TerminologyService>();
+
+        // Booking engine (Phase 4). IBookingCommandGuard implementations are added by other modules (Phase 9).
+        services.AddSingleton(TimeProvider.System);
+        services.AddScoped<IBookingConfigurationProvider, BookingConfigurationProvider>();
+        services.AddScoped<BookingPlanner>();
+        services.AddScoped<AppointmentBookingService>();
+        services.AddScoped<AvailabilityService>();
         return services;
     }
 }

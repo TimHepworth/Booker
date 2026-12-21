@@ -43,7 +43,7 @@ BEGIN
       JOIN dbo.KB_ResourceTypes AS t ON t.TenantId = r.TenantId AND t.ResourceTypeId = r.ResourceTypeId
      WHERE r.TenantId = @TenantId;
 
-    SELECT a.ResourceId, a.DayOfWeek, a.StartLocal, a.EndLocal
+    SELECT a.ResourceId, a.DayOfWeek, a.StartLocal, a.EndLocal, 'Working' AS Kind
       FROM dbo.KB_ResourceAvailability AS a JOIN @ResourceIds AS i ON i.Id = a.ResourceId
      WHERE a.TenantId = @TenantId;
 
@@ -53,7 +53,7 @@ BEGIN
 
     SELECT LocationId, TimeZoneId, IsActive FROM dbo.KB_Locations WHERE TenantId = @TenantId;
 
-    SELECT LocationId, DayOfWeek, OpensLocal AS StartLocal, ClosesLocal AS EndLocal
+    SELECT LocationId, DayOfWeek, OpensLocal AS StartLocal, ClosesLocal AS EndLocal, 'Working' AS Kind
       FROM dbo.KB_LocationWorkingHours WHERE TenantId = @TenantId;
 
     SELECT LocationId, StartDate, EndDate

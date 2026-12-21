@@ -199,17 +199,14 @@ public static class ResourceAllocationService
             .Where(r => context.Resources.ContainsKey(r.ResourceId))
             .ToList();
 
-        // Named resources first, then the rest in the business's order.
+        // Resources named for this type are the only ones used for it; otherwise any suitable one, in the business's order.
         var named = input.RequestedResourceIds.ToHashSet();
-        if (named.Count > 0 && !input.Configuration.AllowAnyResource)
+        if (candidates.Any(r => named.Contains(r.ResourceId)))
         {
             candidates = [.. candidates.Where(r => named.Contains(r.ResourceId))];
         }
 
-        var ordered = candidates
-            .OrderByDescending(r => named.Contains(r.ResourceId))
-            .ThenBy(r => r.SortOrder)
-            .ThenBy(r => r.ResourceId);
+        var ordered = candidates.OrderBy(r => r.SortOrder).ThenBy(r => r.ResourceId);
 
         var chosen = new List<PlannedAllocation>();
         var needed = requirement.Quantity;
