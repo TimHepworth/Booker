@@ -1,0 +1,200 @@
+@model AdminBusinessViewModel
+@{
+    var b = Model.Business;
+    ViewData["Title"] = b.DisplayName;
+    var n = System.Globalization.CultureInfo.CurrentCulture;
+}
+<div class="kb-page-header">
+    <div>
+        <p class="small mb-1"><a href="/admin/businesses">@L["Admin.Nav.Businesses"]</a></p>
+        <h1 class="h4 mb-1" data-kb-admin-business-name>@b.DisplayName</h1>
+        <p class="text-body-secondary mb-0 small">/book/@b.Slug · @L["Admin.TenantStatus." + b.StatusCode]</p>
+    </div>
+</div>
+<div class="row g-3">
+    <div class="col-lg-6">
+        <section class="card kb-card h-100" aria-labelledby="kb-admin-profile">
+            <div class="card-body">
+                <h2 class="h6 mb-3" id="kb-admin-profile">@L["Admin.Business.Profile"]</h2>
+                <dl class="row mb-0 kb-details small">
+                    <dt class="col-sm-5">@L["Admin.Field.Industry"]</dt>
+                    <dd class="col-sm-7">@(b.IndustryCode ?? "–")@if (b.TemplateCode is { } tc) { <span class="text-body-secondary"> (@tc v@b.TemplateVersion)</span> }</dd>
+                    <dt class="col-sm-5">@L["Field.TimeZone"]</dt>
+                    <dd class="col-sm-7">@b.TimeZoneId</dd>
+                    <dt class="col-sm-5">@L["Field.Currency"]</dt>
+                    <dd class="col-sm-7">@b.CurrencyCode</dd>
+                    <dt class="col-sm-5">@L["Admin.Field.Created"]</dt>
+                    <dd class="col-sm-7">@b.CreatedUtc.ToString("g", n)</dd>
+                    <dt class="col-sm-5">@L["Admin.Business.Members"]</dt>
+                    <dd class="col-sm-7">
+                        <ul class="list-unstyled mb-0">
+                            @foreach (var m in b.Members)
+                            {
+                                <li>@(m.DisplayName ?? m.Email) <span class="text-body-secondary">· @L["Role." + m.RoleCode]@(m.StatusCode == "Active" ? "" : " · " + m.StatusCode)</span></li>
+                            }
+                        </ul>
+                    </dd>
+                </dl>
+            </div>
+        </section>
+    </div>
+    <div class="col-lg-6">
+        <section class="card kb-card h-100" aria-labelledby="kb-admin-subscription" data-kb-admin-subscription>
+            <div class="card-body">
+                <h2 class="h6 mb-3" id="kb-admin-subscription">@L["Admin.Business.Subscription"]</h2>
+                <dl class="row mb-3 kb-details small">
+                    <dt class="col-sm-5">@L["Admin.Field.Plan"]</dt>
+                    <dd class="col-sm-7" data-kb-admin-plan="@b.PlanCode">@L["Plan.Name." + b.PlanCode]@(b.IsFallbackPlan ? " · " + L["Admin.Business.Fallback"].Value : "")</dd>
+                    <dt class="col-sm-5">@L["Admin.Field.Status"]</dt>
+                    <dd class="col-sm-7">@(b.SubscriptionStatus is { } s ? L["Admin.SubscriptionStatus." + s].Value : "–")@(b.CancelAtPeriodEnd == true ? " · " + L["Admin.Business.CancelsAtEnd"].Value : "")</dd>
+                    <dt class="col-sm-5">@L["Admin.Business.PeriodEnd"]</dt>
+                    <dd class="col-sm-7">@(b.CurrentPeriodEndUtc?.ToString("d", n) ?? "–")</dd>
+                    <dt class="col-sm-5">@L["Admin.Actor.Webhook"]</dt>
+                    <dd class="col-sm-7"><code class="small">@(b.StripeSubscriptionId ?? b.StripeCustomerId ?? "–")</code></dd>
+                </dl>
+                <p class="small text-body-secondary mb-0">@L["Admin.Business.SubscriptionHelp"]</p>
+            </div>
+        </section>
+    </div>
+    <div class="col-lg-6">
+        <section class="card kb-card h-100" aria-labelledby="kb-admin-usage">
+            <div class="card-body">
+                <h2 class="h6 mb-3" id="kb-admin-usage">@L["Admin.Business.Usage"]</h2>
+                <table class="table table-sm kb-admin-table mb-0">
+                    <tbody>
+                        @foreach (var u in Model.Usage.Items)
+                        {
+                            <tr data-kb-admin-usage="@u.FeatureKey"><th scope="row" class="fw-normal">@L["Plan.Feature." + u.FeatureKey]</th>
+                                <td class="kb-num">@u.Used.ToString("N0", n) / @(u.Limit?.ToString("N0", n) ?? L["Plan.Unlimited"].Value)</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+    <div class="col-lg-6">
+        <section class="card kb-card h-100" aria-labelledby="kb-admin-sms" data-kb-admin-sms>
+            <div class="card-body">
+                <h2 class="h6 mb-3" id="kb-admin-sms">@L["Admin.Business.Sms"]</h2>
+                <dl class="row mb-3 kb-details small">
+                    <dt class="col-sm-6">@L["Admin.Business.SmsAvailable"]</dt><dd class="col-sm-6" data-kb-admin-sms-available>@b.SmsAvailable.ToString("N0", n)</dd>
+                    <dt class="col-sm-6">@L["Admin.Business.SmsReserved"]</dt><dd class="col-sm-6">@b.SmsReserved.ToString("N0", n)</dd>
+                    <dt class="col-sm-6">@L["Admin.Business.SmsPurchased"]</dt><dd class="col-sm-6">@b.SmsPurchased.ToString("N0", n)</dd>
+                    <dt class="col-sm-6">@L["Admin.Business.SmsConsumed"]</dt><dd class="col-sm-6">@b.SmsConsumed.ToString("N0", n)</dd>
+                </dl>
+                <form method="post" action="/admin/businesses/@b.TenantId/sms-adjust" asp-antiforgery="true" class="row g-2 align-items-end" data-kb-admin-adjust>
+                    <input type="hidden" name="requestKey" value="@Model.RequestKey" />
+                    <div class="col-4">
+                        <label class="form-label small" for="kb-adjust-credits">@L["Admin.Business.AdjustCredits"]</label>
+                        <input class="form-control form-control-sm" id="kb-adjust-credits" name="credits" type="number" min="-1000000" max="1000000" step="1" required />
+                    </div>
+                    <div class="col-8">
+                        <label class="form-label small" for="kb-adjust-reason">@L["Admin.Field.Reason"]</label>
+                        <input class="form-control form-control-sm" id="kb-adjust-reason" name="reason" maxlength="400" required />
+                    </div>
+                    <div class="col-12">
+                        <button class="btn btn-primary btn-sm" type="submit">@L["Admin.Business.Adjust"]</button>
+                        <span class="small text-body-secondary ms-2">@L["Admin.Business.AdjustHelp"]</span>
+                    </div>
+                </form>
+            </div>
+        </section>
+    </div>
+    <div class="col-12">
+        <section class="card kb-card" aria-labelledby="kb-admin-overrides" data-kb-admin-overrides>
+            <div class="card-body">
+                <h2 class="h6 mb-1" id="kb-admin-overrides">@L["Admin.Business.Overrides"]</h2>
+                <p class="small text-body-secondary">@L["Admin.Business.OverridesHelp"]</p>
+                @if (b.Overrides.Count > 0)
+                {
+                    <table class="table table-sm kb-admin-table">
+                        <thead><tr><th scope="col">@L["Admin.Field.Feature"]</th><th scope="col">@L["Admin.Field.Value"]</th><th scope="col">@L["Admin.Field.Reason"]</th><th scope="col">@L["Admin.Field.Expires"]</th><th scope="col"><span class="visually-hidden">@L["Admin.Field.Actions"]</span></th></tr></thead>
+                        <tbody>
+                            @foreach (var o in b.Overrides)
+                            {
+                                <tr data-kb-admin-override="@o.FeatureKey">
+                                    <td>@L["Plan.Feature." + o.FeatureKey]</td>
+                                    <td>@(o.ValueType == "Boolean" ? (o.BoolValue == true ? L["Common.Yes"].Value : L["Common.No"].Value) : o.LimitValue?.ToString("N0", n) ?? L["Plan.Unlimited"].Value)</td>
+                                    <td class="small">@o.Reason</td>
+                                    <td class="small">@(o.ExpiresUtc?.ToString("d", n) ?? "–")</td>
+                                    <td class="text-end">
+                                        <form method="post" action="/admin/businesses/@b.TenantId/overrides/remove" asp-antiforgery="true">
+                                            <input type="hidden" name="featureKey" value="@o.FeatureKey" />
+                                            <button class="btn btn-outline-danger btn-sm" type="submit">@L["Admin.Remove"]</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+                <form method="post" action="/admin/businesses/@b.TenantId/overrides" asp-antiforgery="true" class="row g-2 align-items-end" data-kb-admin-override-form>
+                    <div class="col-md-3">
+                        <label class="form-label small" for="kb-override-feature">@L["Admin.Field.Feature"]</label>
+                        <select class="form-select form-select-sm" id="kb-override-feature" name="featureKey">
+                            @foreach (var f in Model.Plans.Features.Where(f => f.IsLimit))
+                            {
+                                <option value="@f.FeatureKey">@L["Plan.Feature." + f.FeatureKey]</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label small" for="kb-override-limit">@L["Admin.Field.Limit"]</label>
+                        <input class="form-control form-control-sm" id="kb-override-limit" name="limit" type="number" min="0" step="1" />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small" for="kb-override-reason">@L["Admin.Field.Reason"]</label>
+                        <input class="form-control form-control-sm" id="kb-override-reason" name="reason" maxlength="400" required />
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label small" for="kb-override-expires">@L["Admin.Field.Expires"]</label>
+                        <input class="form-control form-control-sm" id="kb-override-expires" name="expires" type="date" />
+                    </div>
+                    <div class="col-md-1">
+                        <button class="btn btn-primary btn-sm w-100" type="submit">@L["Admin.Save"]</button>
+                    </div>
+                </form>
+                <form method="post" action="/admin/businesses/@b.TenantId/overrides" asp-antiforgery="true" class="row g-2 align-items-end mt-1" data-kb-admin-override-bool-form>
+                    <div class="col-md-3">
+                        <label class="form-label small" for="kb-override-bool-feature">@L["Admin.Field.Feature"]</label>
+                        <select class="form-select form-select-sm" id="kb-override-bool-feature" name="featureKey">
+                            @foreach (var f in Model.Plans.Features.Where(f => !f.IsLimit))
+                            {
+                                <option value="@f.FeatureKey">@L["Plan.Feature." + f.FeatureKey]</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label small" for="kb-override-enabled">@L["Admin.Field.Value"]</label>
+                        <select class="form-select form-select-sm" id="kb-override-enabled" name="enabled">
+                            <option value="true">@L["Common.Yes"]</option>
+                            <option value="false">@L["Common.No"]</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small" for="kb-override-bool-reason">@L["Admin.Field.Reason"]</label>
+                        <input class="form-control form-control-sm" id="kb-override-bool-reason" name="reason" maxlength="400" required />
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label small" for="kb-override-bool-expires">@L["Admin.Field.Expires"]</label>
+                        <input class="form-control form-control-sm" id="kb-override-bool-expires" name="expires" type="date" />
+                    </div>
+                    <div class="col-md-1">
+                        <button class="btn btn-primary btn-sm w-100" type="submit">@L["Admin.Save"]</button>
+                    </div>
+                </form>
+            </div>
+        </section>
+    </div>
+    <div class="col-12">
+        <section class="card kb-card" aria-labelledby="kb-admin-history">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h2 class="h6 mb-0" id="kb-admin-history">@L["Admin.Business.History"]</h2>
+                    <a class="small" href="/admin/logs?business=@b.TenantId">@L["Admin.Business.AllHistory"]</a>
+                </div>
+                <partial name="_AdminAuditTable" model="Model.Audit" />
+            </div>
+        </section>
+    </div>
+</div>

@@ -19,6 +19,12 @@ public interface ISubscriptionEntitlementService
 
     /// <summary>Forgets the cached entitlements and configuration, after the plan or an override changes.</summary>
     void Evict(int tenantId);
+
+    /// <summary>
+    /// Forgets every business's cached entitlements on this server, after a platform administrator changes what a
+    /// plan includes. Other servers pick the change up when their entries expire (<see cref="SubscriptionEntitlementService.CacheLifetime"/>).
+    /// </summary>
+    void EvictAll();
 }
 
 /// <summary>
@@ -33,6 +39,8 @@ public sealed class SubscriptionEntitlementService(
 
     public static string CacheKey(int tenantId) => "kb:entitlements:" + tenantId;
 
+    private const string ResetKey = "kb:entitlements:reset";
+
     public async Task<EntitlementSet> GetAsync(int tenantId, CancellationToken cancellationToken = default)
     {
         var key = CacheKey(tenantId);
@@ -46,7 +54,9 @@ public sealed class SubscriptionEntitlementService(
         var lifetime = set.GraceEndsUtc is { } ends && ends > clock.GetUtcNow().UtcDateTime && ends - clock.GetUtcNow().UtcDateTime < CacheLifetime
             ? ends - clock.GetUtcNow().UtcDateTime
             : CacheLifetime;
-        cache.Set(key, set, lifetime);
+        var options = new MemoryCacheEntryOptions { AbsoluteExpirationRelativeToNow = lifetime };
+        options.AddExpirationToken(new Microsoft.Extensions.Primitives.CancellationChangeToken(ResetSource().Token));
+        cache.Set(key, set, options);
         return set;
     }
 
@@ -74,6 +84,22 @@ public sealed class SubscriptionEntitlementService(
         cache.Remove(CacheKey(tenantId));
         cache.Remove(ConfigurationResolver.CacheKey(tenantId));
     }
+
+    public void EvictAll()
+    {
+        // Not disposed: a request may still be reading its token. Cancelled sources hold nothing else.
+        var previous = ResetSource();
+        cache.Remove(ResetKey);
+        previous.Cancel();
+    }
+
+    /// <summary>One token shared by every cached entry; cancelling it expires them all.</summary>
+    private CancellationTokenSource ResetSource() =>
+        cache.GetOrCreate(ResetKey, entry =>
+        {
+            entry.Priority = CacheItemPriority.NeverRemove;
+            return new CancellationTokenSource();
+        })!;
 
     /// <summary>The first day of the current month in the business's time zone (PRICING §4).</summary>
     public static async Task<DateOnly> PeriodStartAsync(ITenantRepository tenants, TimeProvider clock, int tenantId, CancellationToken cancellationToken)

@@ -1,0 +1,93 @@
+@model AdminSmsPricingViewModel
+@{
+    ViewData["Title"] = L["Admin.Nav.SmsPricing"];
+    var n = System.Globalization.CultureInfo.CurrentCulture;
+}
+<div class="kb-page-header">
+    <div>
+        <h1 class="h4 mb-1">@L["Admin.Nav.SmsPricing"]</h1>
+        <p class="text-body-secondary small mb-0">@L["Admin.Sms.Help"]</p>
+    </div>
+</div>
+<section class="card kb-card mb-3" aria-labelledby="kb-admin-packages" data-kb-admin-packages>
+    <div class="card-body">
+        <h2 class="h6 mb-3" id="kb-admin-packages">@L["Admin.Sms.Packages"]</h2>
+        <div class="table-responsive">
+            <table class="table table-sm kb-admin-table">
+                <thead><tr><th scope="col">@L["Admin.Field.Package"]</th><th scope="col">@L["Admin.Sms.Credits"]</th><th scope="col">@L["Admin.Field.Order"]</th><th scope="col">@L["Admin.Sms.Visible"]</th><th scope="col">@L["Admin.Sms.Available"]</th><th scope="col">@L["Admin.Plans.Recommended"]</th><th scope="col">@L["Admin.Sms.Prices"]</th><th scope="col" class="kb-num">@L["Admin.Sms.Sold"]</th><th scope="col"><span class="visually-hidden">@L["Admin.Field.Actions"]</span></th></tr></thead>
+                <tbody>
+                    @foreach (var p in Model.Catalog.Packages)
+                    {
+                        var form = "kb-package-" + p.Code;
+                        <tr data-kb-admin-package="@p.Code">
+                            <th scope="row"><code>@p.Code</code><input type="hidden" form="@form" name="code" value="@p.Code" /></th>
+                            <td><label class="visually-hidden" for="@form-credits">@L["Admin.Sms.Credits"]</label><input class="form-control form-control-sm" id="@form-credits" form="@form" name="credits" type="number" min="1" value="@p.Credits" /></td>
+                            <td><label class="visually-hidden" for="@form-order">@L["Admin.Field.Order"]</label><input class="form-control form-control-sm" id="@form-order" form="@form" name="sortOrder" type="number" min="0" max="999" value="@p.SortOrder" /></td>
+                            <td><input class="form-check-input" type="checkbox" form="@form" name="isVisible" value="true" checked="@p.IsVisible" aria-label="@L["Admin.Sms.Visible"]" /></td>
+                            <td><input class="form-check-input" type="checkbox" form="@form" name="isAvailable" value="true" checked="@p.IsAvailable" aria-label="@L["Admin.Sms.Available"]" /></td>
+                            <td><input class="form-check-input" type="checkbox" form="@form" name="isRecommended" value="true" checked="@p.IsRecommended" aria-label="@L["Admin.Plans.Recommended"]" /></td>
+                            <td class="small">
+                                @foreach (var x in Model.Catalog.Prices.Where(x => x.PackageId == p.PackageId && x.IsActive))
+                                {
+                                    <div data-kb-package-price="@p.Code:@x.CurrencyCode">@x.Amount.ToString("N2", n) @x.CurrencyCode <code>@(x.StripePriceId ?? "–")</code></div>
+                                }
+                            </td>
+                            <td class="kb-num">@p.Sold</td>
+                            <td class="text-end"><form id="@form" method="post" action="/admin/sms-pricing/packages" asp-antiforgery="true"><button class="btn btn-primary btn-sm" type="submit">@L["Admin.Save"]</button></form></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="row g-4">
+            <div class="col-lg-6">
+                <h3 class="h6">@L["Admin.Sms.AddPackage"]</h3>
+                <form method="post" action="/admin/sms-pricing/packages" asp-antiforgery="true" class="row g-2 align-items-end" data-kb-admin-add-package>
+                    <div class="col-4"><label class="form-label small" for="kb-new-package-code">@L["Admin.Field.Code"]</label><input class="form-control form-control-sm" id="kb-new-package-code" name="code" pattern="[a-z0-9][a-z0-9\-]{0,29}" maxlength="30" required /></div>
+                    <div class="col-3"><label class="form-label small" for="kb-new-package-credits">@L["Admin.Sms.Credits"]</label><input class="form-control form-control-sm" id="kb-new-package-credits" name="credits" type="number" min="1" required /></div>
+                    <div class="col-3"><label class="form-label small" for="kb-new-package-order">@L["Admin.Field.Order"]</label><input class="form-control form-control-sm" id="kb-new-package-order" name="sortOrder" type="number" min="0" max="999" value="100" /></div>
+                    <input type="hidden" name="isVisible" value="false" /><input type="hidden" name="isAvailable" value="false" /><input type="hidden" name="isRecommended" value="false" />
+                    <div class="col-2"><button class="btn btn-primary btn-sm w-100" type="submit">@L["Admin.Add"]</button></div>
+                    <p class="small text-body-secondary mb-0">@L["Admin.Sms.AddPackageHelp"]</p>
+                </form>
+            </div>
+            <div class="col-lg-6">
+                <h3 class="h6">@L["Admin.Sms.AddPrice"]</h3>
+                <form method="post" action="/admin/sms-pricing/prices" asp-antiforgery="true" class="row g-2 align-items-end" data-kb-admin-add-sms-price>
+                    <div class="col-4"><label class="form-label small" for="kb-sms-price-package">@L["Admin.Field.Package"]</label>
+                        <select class="form-select form-select-sm" id="kb-sms-price-package" name="Package">@foreach (var p in Model.Catalog.Packages) { <option>@p.Code</option> }</select></div>
+                    <div class="col-3"><label class="form-label small" for="kb-sms-price-currency">@L["Field.Currency"]</label>
+                        <select class="form-select form-select-sm" id="kb-sms-price-currency" name="Currency">@foreach (var c in Booker.Application.Administration.AdministrationService.Currencies) { <option>@c</option> }</select></div>
+                    <div class="col-5"><label class="form-label small" for="kb-sms-price-amount">@L["Admin.Field.Amount"]</label><input class="form-control form-control-sm" id="kb-sms-price-amount" name="Amount" type="number" min="0.01" step="0.01" required /></div>
+                    <div class="col-5"><label class="form-label small" for="kb-sms-price-stripe">@L["Admin.Field.StripePrice"]</label><input class="form-control form-control-sm" id="kb-sms-price-stripe" name="StripePriceId" pattern="price_[A-Za-z0-9_]+" required /></div>
+                    <div class="col-5"><label class="form-label small" for="kb-sms-price-product">@L["Admin.Field.StripeProduct"]</label><input class="form-control form-control-sm" id="kb-sms-price-product" name="StripeProductId" pattern="prod_[A-Za-z0-9_]+" /></div>
+                    <div class="col-2"><button class="btn btn-primary btn-sm w-100" type="submit">@L["Admin.Add"]</button></div>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+<section class="card kb-card" aria-labelledby="kb-admin-sms-usage" data-kb-admin-sms-usage>
+    <div class="card-body">
+        <h2 class="h6 mb-1" id="kb-admin-sms-usage">@L["Admin.Sms.Usage"]</h2>
+        <p class="small text-body-secondary">@L["Admin.Sms.UsageSince", Model.UsageSinceUtc.ToString("d", n)]</p>
+        @if (Model.Usage.Count == 0)
+        {
+            <p class="text-body-secondary small mb-0">@L["Admin.Sms.UsageNone"]</p>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-sm kb-admin-table mb-0">
+                    <thead><tr><th scope="col">@L["Admin.Field.Business"]</th><th scope="col" class="kb-num">@L["Admin.Business.SmsAvailable"]</th><th scope="col" class="kb-num">@L["Admin.Business.SmsReserved"]</th><th scope="col" class="kb-num">@L["Admin.Business.SmsPurchased"]</th><th scope="col" class="kb-num">@L["Admin.Business.SmsConsumed"]</th><th scope="col" class="kb-num">@L["Admin.Sms.Messages"]</th><th scope="col" class="kb-num">@L["Admin.Sms.Segments"]</th></tr></thead>
+                    <tbody>
+                        @foreach (var u in Model.Usage)
+                        {
+                            <tr><td><a href="/admin/businesses/@u.TenantId">@u.BusinessName</a></td><td class="kb-num">@u.AvailableCredits.ToString("N0", n)</td><td class="kb-num">@u.ReservedCredits.ToString("N0", n)</td><td class="kb-num">@u.LifetimePurchased.ToString("N0", n)</td><td class="kb-num">@u.LifetimeConsumed.ToString("N0", n)</td><td class="kb-num">@u.MessagesSince.ToString("N0", n)</td><td class="kb-num">@u.SegmentsSince.ToString("N0", n)</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</section>

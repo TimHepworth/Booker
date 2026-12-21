@@ -108,6 +108,10 @@
                         </button>
                         <ul class="dropdown-menu dropdown-menu-end">
                             <li><a class="dropdown-item" href="/account/security">@L["Nav.AccountSecurity"]</a></li>
+                            @if (User.IsInRole(Booker.Domain.Identity.BookerRole.PlatformAdministrator))
+                            {
+                                <li><a class="dropdown-item" href="/admin" data-kb-admin-link>@L["Admin.Title"]</a></li>
+                            }
                             <li><hr class="dropdown-divider" /></li>
                             <li>
                                 <form method="post" asp-antiforgery="true" action="/logout"><button type="submit" class="dropdown-item">@L["Nav.Logout"]</button></form>

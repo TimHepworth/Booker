@@ -58,6 +58,10 @@ public static class DependencyInjection
 
         // Diary (Phase 5): reads the visible range and applies moves through the engine.
         services.AddScoped<Diary.DiaryService>();
+
+        // Dashboard and platform administration (Phase 13).
+        services.AddScoped<Dashboard.DashboardService>();
+        services.AddScoped<Administration.AdministrationService>();
         return services;
     }
 }

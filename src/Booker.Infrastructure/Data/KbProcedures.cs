@@ -71,6 +71,8 @@ public static class KbProcedures
         public static readonly StoredProcedure Update = new("dbo.KB_SP_Tenant_Update");
         public static readonly StoredProcedure IsSlugAvailable = new("dbo.KB_SP_Tenant_IsSlugAvailable");
         public static readonly StoredProcedure GetPublicProfileBySlug = new("dbo.KB_SP_Tenant_GetPublicProfileBySlug");
+        public static readonly StoredProcedure ListForAdmin = new("dbo.KB_SP_Tenant_ListForAdmin");
+        public static readonly StoredProcedure GetForAdmin = new("dbo.KB_SP_Tenant_GetForAdmin");
     }
 
     public static class TenantUser
@@ -95,6 +97,7 @@ public static class KbProcedures
     public static class AuditLog
     {
         public static readonly StoredProcedure Write = new("dbo.KB_SP_AuditLog_Write");
+        public static readonly StoredProcedure List = new("dbo.KB_SP_AuditLog_List");
     }
 
     public static class TemplateVersion
@@ -372,6 +375,8 @@ public static class KbProcedures
     public static class SubscriptionPlan
     {
         public static readonly StoredProcedure ListPublic = new("dbo.KB_SP_SubscriptionPlan_ListPublic");
+        public static readonly StoredProcedure ListForAdmin = new("dbo.KB_SP_SubscriptionPlan_ListForAdmin");
+        public static readonly StoredProcedure Update = new("dbo.KB_SP_SubscriptionPlan_Update");
     }
 
     public static class SubscriptionUsage
@@ -418,6 +423,8 @@ public static class KbProcedures
         public static readonly StoredProcedure Claim = new("dbo.KB_SP_StripeWebhookEvent_Claim");
         public static readonly StoredProcedure Complete = new("dbo.KB_SP_StripeWebhookEvent_Complete");
         public static readonly StoredProcedure Fail = new("dbo.KB_SP_StripeWebhookEvent_Fail");
+        public static readonly StoredProcedure ListForAdmin = new("dbo.KB_SP_StripeWebhookEvent_ListForAdmin");
+        public static readonly StoredProcedure Requeue = new("dbo.KB_SP_StripeWebhookEvent_Requeue");
     }
 
     public static class BillingInvoice
@@ -430,6 +437,7 @@ public static class KbProcedures
     {
         public static readonly StoredProcedure SetStripeIds = new("dbo.KB_SP_SubscriptionPlanPrice_SetStripeIds");
         public static readonly StoredProcedure GetForCheckout = new("dbo.KB_SP_SubscriptionPlanPrice_GetForCheckout");
+        public static readonly StoredProcedure Add = new("dbo.KB_SP_SubscriptionPlanPrice_Add");
     }
 
     public static class PaymentCheckout
@@ -468,16 +476,20 @@ public static class KbProcedures
         public static readonly StoredProcedure ListTransactions = new("dbo.KB_SP_SmsWallet_ListTransactions");
         public static readonly StoredProcedure Reconcile = new("dbo.KB_SP_SmsWallet_Reconcile");
         public static readonly StoredProcedure ReleaseExpired = new("dbo.KB_SP_SmsWallet_ReleaseExpired");
+        public static readonly StoredProcedure ListForAdmin = new("dbo.KB_SP_SmsWallet_ListForAdmin");
     }
 
     public static class SmsCreditPackage
     {
         public static readonly StoredProcedure ListAvailable = new("dbo.KB_SP_SmsCreditPackage_ListAvailable");
+        public static readonly StoredProcedure ListForAdmin = new("dbo.KB_SP_SmsCreditPackage_ListForAdmin");
+        public static readonly StoredProcedure Save = new("dbo.KB_SP_SmsCreditPackage_Save");
     }
 
     public static class SmsCreditPackagePrice
     {
         public static readonly StoredProcedure SetStripeIds = new("dbo.KB_SP_SmsCreditPackagePrice_SetStripeIds");
+        public static readonly StoredProcedure Add = new("dbo.KB_SP_SmsCreditPackagePrice_Add");
     }
 
     public static class SmsCreditPurchase
@@ -510,6 +522,7 @@ public static class KbProcedures
         public static readonly StoredProcedure Complete = new("dbo.KB_SP_NotificationQueue_Complete");
         public static readonly StoredProcedure Retry = new("dbo.KB_SP_NotificationQueue_Retry");
         public static readonly StoredProcedure ListForTenant = new("dbo.KB_SP_NotificationQueue_ListForTenant");
+        public static readonly StoredProcedure ListFailures = new("dbo.KB_SP_NotificationQueue_ListFailures");
     }
 
     public static class NotificationTemplate
@@ -550,5 +563,45 @@ public static class KbProcedures
         public static readonly StoredProcedure Configure = new("dbo.KB_SP_SmsAutoTopUp_Configure");
         public static readonly StoredProcedure SetPaymentMethod = new("dbo.KB_SP_SmsAutoTopUp_SetPaymentMethod");
         public static readonly StoredProcedure Begin = new("dbo.KB_SP_SmsAutoTopUp_Begin");
+    }
+
+    public static class Dashboard
+    {
+        public static readonly StoredProcedure GetSummary = new("dbo.KB_SP_Dashboard_GetSummary");
+    }
+
+    public static class PlatformAdministrator
+    {
+        public static readonly StoredProcedure Grant = new("dbo.KB_SP_PlatformAdministrator_Grant");
+    }
+
+    public static class PlatformStatistics
+    {
+        public static readonly StoredProcedure Get = new("dbo.KB_SP_PlatformStatistics_Get");
+    }
+
+    public static class PlatformTransaction
+    {
+        public static readonly StoredProcedure List = new("dbo.KB_SP_PlatformTransaction_List");
+    }
+
+    public static class SubscriptionPlanFeature
+    {
+        public static readonly StoredProcedure Save = new("dbo.KB_SP_SubscriptionPlanFeature_Save");
+    }
+
+    public static class TemplateCatalog
+    {
+        public static readonly StoredProcedure ListForAdmin = new("dbo.KB_SP_TemplateCatalog_ListForAdmin");
+    }
+
+    public static class Industry
+    {
+        public static readonly StoredProcedure SetActive = new("dbo.KB_SP_Industry_SetActive");
+    }
+
+    public static class BusinessCategory
+    {
+        public static readonly StoredProcedure SetActive = new("dbo.KB_SP_BusinessCategory_SetActive");
     }
 }

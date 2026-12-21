@@ -1,0 +1,95 @@
+@model AdminTransactionsViewModel
+@{
+    ViewData["Title"] = L["Admin.Nav.Transactions"];
+    var n = System.Globalization.CultureInfo.CurrentCulture;
+}
+<div class="kb-page-header">
+    <div>
+        <h1 class="h4 mb-1">@L["Admin.Nav.Transactions"]</h1>
+        <p class="text-body-secondary small mb-0">@L["Admin.Transactions.Help"]</p>
+    </div>
+</div>
+<section class="card kb-card mb-3" aria-labelledby="kb-admin-transactions" data-kb-admin-transactions>
+    <div class="card-body">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <h2 class="h6 mb-0" id="kb-admin-transactions">@L["Admin.Transactions.Title"]</h2>
+            <form method="get" action="/admin/transactions" class="d-flex gap-2">
+                <label class="visually-hidden" for="kb-transaction-kind">@L["Admin.Field.Kind"]</label>
+                <select class="form-select form-select-sm" id="kb-transaction-kind" name="kind">
+                    <option value="">@L["Admin.Transactions.All"]</option>
+                    @foreach (var k in Booker.Application.Administration.AdministrationService.TransactionKinds)
+                    {
+                        <option value="@k" selected="@(Model.Kind == k)">@L["Admin.TransactionKind." + k]</option>
+                    }
+                </select>
+                <button class="btn btn-outline-primary btn-sm" type="submit">@L["Admin.Filter"]</button>
+            </form>
+        </div>
+        @if (Model.Transactions.Count == 0)
+        {
+            <p class="text-body-secondary small mb-0" data-kb-empty="transactions">@L["Admin.Transactions.None"]</p>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-sm kb-admin-table mb-0">
+                    <thead><tr><th scope="col">@L["Admin.Field.When"]</th><th scope="col">@L["Admin.Field.Kind"]</th><th scope="col">@L["Admin.Field.Business"]</th><th scope="col" class="kb-num">@L["Admin.Field.Amount"]</th><th scope="col">@L["Admin.Field.Status"]</th><th scope="col">@L["Admin.Field.Reference"]</th></tr></thead>
+                    <tbody>
+                        @foreach (var t in Model.Transactions)
+                        {
+                            <tr data-kb-transaction="@t.Kind">
+                                <td class="small text-nowrap">@t.CreatedUtc.ToString("g", n)</td>
+                                <td>@L["Admin.TransactionKind." + t.Kind]</td>
+                                <td><a href="/admin/businesses/@t.TenantId">@t.BusinessName</a></td>
+                                <td class="kb-num">@t.Amount.ToString("N2", n) @t.CurrencyCode@if (t.RefundedAmount > 0) { <div class="small text-body-secondary">@L["Admin.Transactions.Refunded", t.RefundedAmount.ToString("N2", n)]</div> }</td>
+                                <td>@t.StatusCode</td>
+                                <td><code class="small">@t.Reference</code></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</section>
+<section class="card kb-card" id="kb-webhooks" aria-labelledby="kb-admin-webhooks" data-kb-admin-webhooks>
+    <div class="card-body">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1">
+            <h2 class="h6 mb-0" id="kb-admin-webhooks">@(Model.AllEvents ? L["Admin.Webhooks.All"] : L["Admin.Webhooks.Failures"])</h2>
+            <a class="small" href="/admin/transactions?allEvents=@(Model.AllEvents ? "false" : "true")#kb-webhooks">@(Model.AllEvents ? L["Admin.Webhooks.ShowFailures"] : L["Admin.Webhooks.ShowAll"])</a>
+        </div>
+        <p class="small text-body-secondary">@L["Admin.Webhooks.Help"]</p>
+        @if (Model.WebhookEvents.Count == 0)
+        {
+            <p class="text-body-secondary small mb-0" data-kb-empty="webhooks">@L["Admin.Webhooks.None"]</p>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-sm kb-admin-table mb-0">
+                    <thead><tr><th scope="col">@L["Admin.Field.When"]</th><th scope="col">@L["Admin.Field.Event"]</th><th scope="col">@L["Admin.Field.Status"]</th><th scope="col" class="kb-num">@L["Admin.Webhooks.Attempts"]</th><th scope="col">@L["Admin.Webhooks.Error"]</th><th scope="col"><span class="visually-hidden">@L["Admin.Field.Actions"]</span></th></tr></thead>
+                    <tbody>
+                        @foreach (var e in Model.WebhookEvents)
+                        {
+                            <tr data-kb-webhook="@e.StripeEventId">
+                                <td class="small text-nowrap">@e.ReceivedUtc.ToString("g", n)</td>
+                                <td class="small"><code>@e.EventType</code><div class="text-body-secondary">@e.StripeEventId · @e.Endpoint</div></td>
+                                <td data-kb-webhook-status>@e.ProcessingStatus</td>
+                                <td class="kb-num">@e.Attempts</td>
+                                <td class="small">@e.LastError</td>
+                                <td class="text-end">
+                                    @if (e.ProcessingStatus is "Failed" or "Dead")
+                                    {
+                                        <form method="post" action="/admin/webhooks/@e.Id/requeue" asp-antiforgery="true">
+                                            <button class="btn btn-primary btn-sm" type="submit" data-kb-requeue="@e.StripeEventId">@L["Admin.Webhooks.Requeue"]</button>
+                                        </form>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</section>

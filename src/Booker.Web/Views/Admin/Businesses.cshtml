@@ -1,0 +1,53 @@
+@model IReadOnlyList<Booker.Application.Administration.AdminBusinessRow>
+@{
+    ViewData["Title"] = L["Admin.Nav.Businesses"];
+    var n = System.Globalization.CultureInfo.CurrentCulture;
+}
+<div class="kb-page-header">
+    <h1 class="h4 mb-0">@L["Admin.Nav.Businesses"]</h1>
+</div>
+<form method="get" action="/admin/businesses" class="d-flex gap-2 mb-3" role="search">
+    <label class="visually-hidden" for="kb-admin-search">@L["Admin.Businesses.Search"]</label>
+    <input class="form-control" id="kb-admin-search" name="q" type="search" value="@ViewData["Search"]" placeholder="@L["Admin.Businesses.Search"]" maxlength="200" />
+    <button class="btn btn-primary" type="submit">@L["Admin.Search"]</button>
+</form>
+<div class="card kb-card">
+    <div class="card-body">
+        @if (Model.Count == 0)
+        {
+            <p class="text-body-secondary mb-0" data-kb-empty="businesses">@L["Admin.Businesses.None"]</p>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-sm kb-admin-table mb-0" data-kb-admin-businesses>
+                    <thead>
+                        <tr>
+                            <th scope="col">@L["Admin.Field.Business"]</th>
+                            <th scope="col">@L["Admin.Field.Owner"]</th>
+                            <th scope="col">@L["Admin.Field.Plan"]</th>
+                            <th scope="col">@L["Admin.Field.Status"]</th>
+                            <th scope="col" class="kb-num">@L["Admin.Field.Appointments"]</th>
+                            <th scope="col" class="kb-num">@L["Admin.Field.SmsCredits"]</th>
+                            <th scope="col">@L["Admin.Field.Created"]</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var b in Model)
+                        {
+                            <tr data-kb-admin-business="@b.Slug">
+                                <td><a href="/admin/businesses/@b.TenantId">@b.DisplayName</a><div class="small text-body-secondary">/book/@b.Slug</div></td>
+                                <td class="small">@b.OwnerEmail</td>
+                                <td>@L["Plan.Name." + b.PlanCode]@if (b.SubscriptionStatus is { } st) { <span class="small text-body-secondary"> · @L["Admin.SubscriptionStatus." + st]</span> }</td>
+                                <td>@L["Admin.TenantStatus." + b.StatusCode]</td>
+                                <td class="kb-num">@b.AppointmentCount.ToString("N0", n)</td>
+                                <td class="kb-num">@b.SmsCredits.ToString("N0", n)</td>
+                                <td class="small">@b.CreatedUtc.ToString("d", n)</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>

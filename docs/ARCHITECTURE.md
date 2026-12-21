@@ -830,6 +830,14 @@ Details in [SMS.md](SMS.md).
 * No third-party job library (Hangfire and Quartz bring their own SQL). The queue is
   SQL-backed through `KB_SP_` procedures (ADR-019).
 
+### 11.2 Platform administration and dashboard (Phase 13)
+
+* `/admin` (role `PlatformAdministrator`, `_AdminLayout`) covers spec §32 through `AdministrationService`, which
+  reuses the subscription, wallet and template services and adds audited procedures for plans, prices, SMS
+  packages, industries and webhook requeues. Details and rules: [ADMINISTRATION.md](ADMINISTRATION.md).
+* The business dashboard (`/app`) reads `KB_SP_Dashboard_GetSummary` through `DashboardService`; staff utilisation
+  is computed in C# from local availability (ADR-096).
+
 ---
 
 ## 12. Localisation

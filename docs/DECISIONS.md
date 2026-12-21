@@ -1014,3 +1014,49 @@ Tim's confirmation), **Superseded**.
   optional `@OnlyTenantId`. The worker passes none; tests and support pass one.
 * **Reason:** Integration tests run side by side on one database; a pass for one test's business must not take
   another test's outbox events or messages.
+
+### ADR-092: Platform administration is a role-protected area whose changes are audited by the procedures
+
+* **Status:** Accepted (Phase 13)
+* **Decision:** `/admin` controllers require the Identity role `PlatformAdministrator`; the business context is not
+  used. The role is granted by the migrator (`--grant-platform-admin`), never from a screen. Every administrative
+  change is one stored procedure that writes `KB_AuditLogs` in the same transaction with the new actor kind
+  `PlatformAdmin` (migration 0012) and before/after values as JSON.
+* **Reason:** Spec §32: only platform administrators; sensitive changes must be logged; administrators must not
+  silently bypass financial audit. Auditing inside the procedure means no code path can skip it.
+
+### ADR-093: Plan entitlement changes evict every cached entitlement on the server
+
+* **Status:** Accepted (Phase 13)
+* **Decision:** Cached entitlement sets share one cancellation token in the memory cache;
+  `ISubscriptionEntitlementService.EvictAll()` cancels it after a plan feature is saved. Other servers see the
+  change within the five-minute cache lifetime.
+* **Reason:** Spec Phase 13 acceptance (administrators change entitlements without code changes) without a
+  distributed cache; a five-minute lag across servers is acceptable for configuration.
+
+### ADR-094: Prices are added as new versions, never edited
+
+* **Status:** Accepted (Phase 13)
+* **Decision:** `KB_SP_SubscriptionPlanPrice_Add` and `KB_SP_SmsCreditPackagePrice_Add` require a new Stripe price
+  id, deactivate the current price (plans mark it legacy) and insert the new one. Stripe price ids are unique.
+* **Reason:** Stripe prices are immutable; existing subscribers keep their price; webhooks still map an old price
+  back to its plan; the history of what was charged stays exact.
+
+### ADR-095: Start-up configuration only fills missing Stripe price ids
+
+* **Status:** Accepted (Phase 13)
+* **Decision:** Both `SetStripeIds` procedures return `Applied = 0` and change nothing when the active price
+  already has a different Stripe price id.
+* **Reason:** Once administrators manage prices in the database, a restart must not put back the price from
+  `Stripe:Prices` or `Sms:Prices`; configuration remains the way to seed a new environment.
+
+### ADR-096: The dashboard is one procedure; utilisation is computed in C#
+
+* **Status:** Accepted (Phase 13)
+* **Decision:** `KB_SP_Dashboard_GetSummary` returns counters, lists and the raw availability, time-off and booking
+  rows for the business's local day (bounds computed in C# from its IANA time zone). `DashboardService` turns
+  weekly local availability into UTC intervals, subtracts breaks and time off and compares booked minutes.
+  Utilisation is null, not 0 %, when nobody is scheduled.
+* **Reason:** Spec §33 (real data only, proper empty states); SQL Server's `AT TIME ZONE` uses Windows zone names,
+  while the business stores IANA ids (ARCHITECTURE §7.8: time-zone conversion stays in C#).
+

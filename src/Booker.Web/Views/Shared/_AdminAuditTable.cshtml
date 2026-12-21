@@ -1,0 +1,38 @@
+@model IReadOnlyList<Booker.Application.Administration.AdminAuditEntry>
+@{
+    var n = System.Globalization.CultureInfo.CurrentCulture;
+}
+@if (Model.Count == 0)
+{
+    <p class="text-body-secondary small mb-0" data-kb-empty="audit">@L["Admin.Logs.None"]</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-sm kb-admin-table mb-0" data-kb-admin-audit>
+            <thead>
+                <tr>
+                    <th scope="col">@L["Admin.Field.When"]</th>
+                    <th scope="col">@L["Admin.Field.Action"]</th>
+                    <th scope="col">@L["Admin.Field.Business"]</th>
+                    <th scope="col">@L["Admin.Field.Actor"]</th>
+                    <th scope="col">@L["Admin.Field.Entity"]</th>
+                    <th scope="col">@L["Admin.Field.Details"]</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var e in Model)
+                {
+                    <tr data-kb-audit-action="@e.Action">
+                        <td class="small text-nowrap">@e.CreatedUtc.ToString("g", n)</td>
+                        <td class="small"><code>@e.Action</code></td>
+                        <td class="small">@if (e.TenantId is { } t) { <a href="/admin/businesses/@t">@e.BusinessName</a> }</td>
+                        <td class="small">@(e.ActorEmail ?? L["Admin.Actor." + e.ActorKind].Value)@if (e.ActorEmail is not null && e.ActorKind == "PlatformAdmin") { <span class="badge kb-status-badge ms-1">@L["Admin.Badge"]</span> }</td>
+                        <td class="small">@e.EntityType @e.EntityId</td>
+                        <td><code class="kb-admin-json d-block">@e.DetailsJson</code></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

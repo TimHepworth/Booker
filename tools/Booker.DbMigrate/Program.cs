@@ -2,8 +2,11 @@
 // Booker database updater: applies the SQL command files in /database, then imports and publishes the
 // platform templates in /database/seed/templates.
 //   dotnet run --project tools/Booker.DbMigrate -- [--connection "<connection string>"] [--create] [--dry-run] [--database-folder <path>] [--skip-templates]
+//                                                 [--grant-platform-admin <email>]
 // The connection string can also come from the BOOKER_DB_CONNECTION environment variable, which keeps
 // passwords out of shell history. Use a deployment login (db_owner), never the application login.
+using Microsoft.Extensions.DependencyInjection;
+
 namespace Booker.DbMigrate;
 
 internal static class Program
@@ -19,12 +22,13 @@ internal static class Program
 
         if (arguments.Contains("--help") || arguments.Contains("-h"))
         {
-            Console.WriteLine("Usage: Booker.DbMigrate [--connection <cs>] [--create] [--dry-run] [--database-folder <path>] [--skip-templates]");
+            Console.WriteLine("Usage: Booker.DbMigrate [--connection <cs>] [--create] [--dry-run] [--database-folder <path>] [--skip-templates] [--grant-platform-admin <email>]");
             Console.WriteLine("  --connection       Deployment connection string (or set BOOKER_DB_CONNECTION).");
             Console.WriteLine("  --create           Create the database if it does not exist.");
             Console.WriteLine("  --dry-run          List the scripts that would run, and change nothing.");
             Console.WriteLine("  --database-folder  The /database folder (found automatically from the current folder).");
             Console.WriteLine("  --skip-templates   Apply the scripts only; do not import the template files.");
+            Console.WriteLine("  --grant-platform-admin  After updating, make the registered user with this email a platform administrator.");
             return 0;
         }
 
@@ -55,6 +59,23 @@ internal static class Program
             else if (!arguments.Contains("--skip-templates"))
             {
                 await seeder.SeedAsync(connection);
+            }
+
+            if (Option("--grant-platform-admin") is { } email && !dryRun)
+            {
+                await using var provider = TemplateSeeder.BuildServices(connection);
+                await using var scope = provider.CreateAsyncScope();
+                var administration = scope.ServiceProvider.GetRequiredService<Booker.Application.Administration.IAdministrationRepository>();
+                try
+                {
+                    var granted = await administration.GrantPlatformAdministratorAsync(email.Trim().ToUpperInvariant());
+                    Console.WriteLine(granted ? "platform administrator granted" : "already a platform administrator");
+                }
+                catch (Booker.Domain.Exceptions.NotFoundException)
+                {
+                    await Console.Error.WriteLineAsync("No registered user has that email. Register first, then grant.");
+                    return 3;
+                }
             }
 
             return 0;

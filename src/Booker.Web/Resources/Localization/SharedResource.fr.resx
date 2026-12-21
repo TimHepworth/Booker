@@ -1175,4 +1175,235 @@ Si ce n’est pas vous, ignorez cet e-mail.</value></data>
   <data name="Error.Sms.AutoTopUpConsent" xml:space="preserve"><value>Cochez l'autorisation pour activer la recharge automatique.</value></data>
   <data name="Error.Sms.StatusInvalid" xml:space="preserve"><value>Ce statut de message n'est pas valide.</value></data>
   <data name="Error.Notification.StatusInvalid" xml:space="preserve"><value>Ce statut de notification n'est pas valide.</value></data>
+  <data name="Dashboard.Stats" xml:space="preserve"><value>Aujourd'hui en bref</value></data>
+  <data name="Dashboard.Stat.Today" xml:space="preserve"><value>Rendez-vous aujourd'hui</value></data>
+  <data name="Dashboard.Stat.TodayRemaining" xml:space="preserve"><value>{0} encore à venir</value></data>
+  <data name="Dashboard.Stat.Upcoming" xml:space="preserve"><value>7 prochains jours</value></data>
+  <data name="Dashboard.Stat.UpcomingNote" xml:space="preserve"><value>Réservés après aujourd'hui</value></data>
+  <data name="Dashboard.Stat.Pending" xml:space="preserve"><value>Confirmations en attente</value></data>
+  <data name="Dashboard.Stat.PendingNote" xml:space="preserve"><value>En attente de votre confirmation</value></data>
+  <data name="Dashboard.Stat.Cancellations" xml:space="preserve"><value>Annulations, 7 derniers jours</value></data>
+  <data name="Dashboard.Stat.CancellationsNote" xml:space="preserve"><value>{0} aujourd'hui · {1} nouvelles réservations en 7 jours</value></data>
+  <data name="Dashboard.Stat.Utilisation" xml:space="preserve"><value>Taux d'occupation aujourd'hui</value></data>
+  <data name="Dashboard.Stat.UtilisationNote" xml:space="preserve"><value>{0:0.#} h réservées sur {1:0.#} h travaillées</value></data>
+  <data name="Dashboard.Stat.UtilisationNone" xml:space="preserve"><value>Aucune heure de travail prévue aujourd'hui</value></data>
+  <data name="Dashboard.Stat.Sms" xml:space="preserve"><value>Crédits SMS</value></data>
+  <data name="Dashboard.Stat.SmsBuy" xml:space="preserve"><value>Acheter des crédits</value></data>
+  <data name="Dashboard.Today" xml:space="preserve"><value>Aujourd'hui, {0}</value></data>
+  <data name="Dashboard.Today.None" xml:space="preserve"><value>Aucun rendez-vous aujourd'hui.</value></data>
+  <data name="Dashboard.OpenDiary" xml:space="preserve"><value>Ouvrir l'agenda</value></data>
+  <data name="Dashboard.Pending" xml:space="preserve"><value>Confirmations en attente</value></data>
+  <data name="Dashboard.Pending.None" xml:space="preserve"><value>Rien en attente de confirmation.</value></data>
+  <data name="Dashboard.Confirm" xml:space="preserve"><value>Confirmer</value></data>
+  <data name="Dashboard.ConfirmFor" xml:space="preserve"><value>Confirmer le rendez-vous de {0}</value></data>
+  <data name="Dashboard.Confirmed" xml:space="preserve"><value>Rendez-vous confirmé.</value></data>
+  <data name="Dashboard.ConfirmFailed" xml:space="preserve"><value>Ce rendez-vous n'a pas pu être confirmé. Il a peut-être changé ; vérifiez l'agenda.</value></data>
+  <data name="Dashboard.StaffToday" xml:space="preserve"><value>au travail aujourd'hui</value></data>
+  <data name="Dashboard.StaffToday.None" xml:space="preserve"><value>Personne n'est prévu au travail aujourd'hui.</value></data>
+  <data name="Dashboard.StaffLoad" xml:space="preserve"><value>{0} rendez-vous · {1} occupé</value></data>
+  <data name="Dashboard.TimeOff" xml:space="preserve"><value>Absence</value></data>
+  <data name="Dashboard.Activity" xml:space="preserve"><value>Activité récente des réservations</value></data>
+  <data name="Dashboard.Activity.None" xml:space="preserve"><value>Aucune réservation pour le moment.</value></data>
+  <data name="Dashboard.Activity.New" xml:space="preserve"><value>Nouvelle réservation pour {0} le {1}</value></data>
+  <data name="Dashboard.Activity.NewOnline" xml:space="preserve"><value>Réservation en ligne de {0} pour le {1}</value></data>
+  <data name="Dashboard.Activity.Changed" xml:space="preserve"><value>{0} : désormais {1}</value></data>
+  <data name="Admin.Title" xml:space="preserve"><value>Administration de la plateforme</value></data>
+  <data name="Admin.Badge" xml:space="preserve"><value>Administrateur</value></data>
+  <data name="Admin.Nav" xml:space="preserve"><value>Administration</value></data>
+  <data name="Admin.Nav.Overview" xml:space="preserve"><value>Vue d'ensemble</value></data>
+  <data name="Admin.Nav.Businesses" xml:space="preserve"><value>Entreprises</value></data>
+  <data name="Admin.Nav.Industries" xml:space="preserve"><value>Secteurs</value></data>
+  <data name="Admin.Nav.Templates" xml:space="preserve"><value>Modèles d'agenda</value></data>
+  <data name="Admin.Nav.Plans" xml:space="preserve"><value>Formules d'abonnement</value></data>
+  <data name="Admin.Nav.SmsPricing" xml:space="preserve"><value>Tarifs SMS</value></data>
+  <data name="Admin.Nav.Transactions" xml:space="preserve"><value>Transactions</value></data>
+  <data name="Admin.Nav.Logs" xml:space="preserve"><value>Journaux système</value></data>
+  <data name="Admin.Nav.BackToApp" xml:space="preserve"><value>Retour à KeyBooker</value></data>
+  <data name="Admin.Save" xml:space="preserve"><value>Enregistrer</value></data>
+  <data name="Admin.Add" xml:space="preserve"><value>Ajouter</value></data>
+  <data name="Admin.Remove" xml:space="preserve"><value>Supprimer</value></data>
+  <data name="Admin.Search" xml:space="preserve"><value>Rechercher</value></data>
+  <data name="Admin.Filter" xml:space="preserve"><value>Filtrer</value></data>
+  <data name="Admin.Review" xml:space="preserve"><value>Examiner</value></data>
+  <data name="Admin.Activate" xml:space="preserve"><value>Proposer</value></data>
+  <data name="Admin.Deactivate" xml:space="preserve"><value>Ne plus proposer</value></data>
+  <data name="Admin.Saved" xml:space="preserve"><value>Enregistré. La modification figure dans le journal d'audit.</value></data>
+  <data name="Admin.Error.Generic" xml:space="preserve"><value>Cette modification n'a pas pu être effectuée.</value></data>
+  <data name="Admin.Overview.Title" xml:space="preserve"><value>Vue d'ensemble de la plateforme</value></data>
+  <data name="Admin.Overview.Period" xml:space="preserve"><value>Les chiffres d'activité portent sur les {0} derniers jours.</value></data>
+  <data name="Admin.Overview.ByPlan" xml:space="preserve"><value>Entreprises par formule</value></data>
+  <data name="Admin.Stat.Businesses" xml:space="preserve"><value>Entreprises</value></data>
+  <data name="Admin.Stat.ActiveBusinesses" xml:space="preserve"><value>Entreprises actives</value></data>
+  <data name="Admin.Stat.NewBusinesses" xml:space="preserve"><value>Nouvelles entreprises</value></data>
+  <data name="Admin.Stat.Users" xml:space="preserve"><value>Utilisateurs</value></data>
+  <data name="Admin.Stat.Bookings" xml:space="preserve"><value>Réservations effectuées</value></data>
+  <data name="Admin.Stat.OnlineBookings" xml:space="preserve"><value>Réservations en ligne</value></data>
+  <data name="Admin.Stat.SmsSent" xml:space="preserve"><value>SMS envoyés</value></data>
+  <data name="Admin.Stat.SmsCreditsHeld" xml:space="preserve"><value>Crédits SMS détenus</value></data>
+  <data name="Admin.Stat.PaidSubscriptions" xml:space="preserve"><value>Abonnements payants</value></data>
+  <data name="Admin.Stat.SubscriptionsAtRisk" xml:space="preserve"><value>Abonnements avec incident de paiement</value></data>
+  <data name="Admin.Stat.WebhookFailures" xml:space="preserve"><value>Événements Stripe en échec</value></data>
+  <data name="Admin.Stat.NotificationFailures" xml:space="preserve"><value>Notifications en échec</value></data>
+  <data name="Admin.Field.Business" xml:space="preserve"><value>Entreprise</value></data>
+  <data name="Admin.Field.Owner" xml:space="preserve"><value>Propriétaire</value></data>
+  <data name="Admin.Field.Plan" xml:space="preserve"><value>Formule</value></data>
+  <data name="Admin.Field.Status" xml:space="preserve"><value>Statut</value></data>
+  <data name="Admin.Field.Appointments" xml:space="preserve"><value>Rendez-vous</value></data>
+  <data name="Admin.Field.SmsCredits" xml:space="preserve"><value>Crédits SMS</value></data>
+  <data name="Admin.Field.Created" xml:space="preserve"><value>Créée le</value></data>
+  <data name="Admin.Field.Industry" xml:space="preserve"><value>Secteur</value></data>
+  <data name="Admin.Field.Category" xml:space="preserve"><value>Catégorie</value></data>
+  <data name="Admin.Field.Template" xml:space="preserve"><value>Modèle</value></data>
+  <data name="Admin.Field.Version" xml:space="preserve"><value>Version</value></data>
+  <data name="Admin.Field.Published" xml:space="preserve"><value>Publié le</value></data>
+  <data name="Admin.Field.Offered" xml:space="preserve"><value>Proposé aux nouvelles entreprises</value></data>
+  <data name="Admin.Field.Actions" xml:space="preserve"><value>Actions</value></data>
+  <data name="Admin.Field.Feature" xml:space="preserve"><value>Fonctionnalité</value></data>
+  <data name="Admin.Field.Value" xml:space="preserve"><value>Valeur</value></data>
+  <data name="Admin.Field.Limit" xml:space="preserve"><value>Limite</value></data>
+  <data name="Admin.Field.Reason" xml:space="preserve"><value>Motif (consigné dans le journal d'audit)</value></data>
+  <data name="Admin.Field.Expires" xml:space="preserve"><value>Expire le</value></data>
+  <data name="Admin.Field.Order" xml:space="preserve"><value>Ordre</value></data>
+  <data name="Admin.Field.Interval" xml:space="preserve"><value>Périodicité</value></data>
+  <data name="Admin.Field.Amount" xml:space="preserve"><value>Montant</value></data>
+  <data name="Admin.Field.StripePrice" xml:space="preserve"><value>Identifiant de prix Stripe</value></data>
+  <data name="Admin.Field.StripeProduct" xml:space="preserve"><value>Identifiant de produit Stripe (facultatif)</value></data>
+  <data name="Admin.Field.Since" xml:space="preserve"><value>Depuis</value></data>
+  <data name="Admin.Field.Package" xml:space="preserve"><value>Pack</value></data>
+  <data name="Admin.Field.Code" xml:space="preserve"><value>Code</value></data>
+  <data name="Admin.Field.When" xml:space="preserve"><value>Date</value></data>
+  <data name="Admin.Field.Kind" xml:space="preserve"><value>Type</value></data>
+  <data name="Admin.Field.Reference" xml:space="preserve"><value>Référence Stripe</value></data>
+  <data name="Admin.Field.Event" xml:space="preserve"><value>Événement</value></data>
+  <data name="Admin.Field.Action" xml:space="preserve"><value>Action</value></data>
+  <data name="Admin.Field.Actor" xml:space="preserve"><value>Par</value></data>
+  <data name="Admin.Field.Entity" xml:space="preserve"><value>Élément</value></data>
+  <data name="Admin.Field.Details" xml:space="preserve"><value>Détails</value></data>
+  <data name="Admin.Interval.Month" xml:space="preserve"><value>Mensuel</value></data>
+  <data name="Admin.Interval.Year" xml:space="preserve"><value>Annuel</value></data>
+  <data name="Admin.Actor.User" xml:space="preserve"><value>Un utilisateur</value></data>
+  <data name="Admin.Actor.System" xml:space="preserve"><value>Système</value></data>
+  <data name="Admin.Actor.Public" xml:space="preserve"><value>Réservation en ligne</value></data>
+  <data name="Admin.Actor.Webhook" xml:space="preserve"><value>Stripe</value></data>
+  <data name="Admin.Actor.PlatformAdmin" xml:space="preserve"><value>Administrateur</value></data>
+  <data name="Admin.SubscriptionStatus.Active" xml:space="preserve"><value>Actif</value></data>
+  <data name="Admin.SubscriptionStatus.Trialing" xml:space="preserve"><value>Période d'essai</value></data>
+  <data name="Admin.SubscriptionStatus.PastDue" xml:space="preserve"><value>Paiement en retard</value></data>
+  <data name="Admin.SubscriptionStatus.GracePeriod" xml:space="preserve"><value>Délai de grâce</value></data>
+  <data name="Admin.SubscriptionStatus.Canceled" xml:space="preserve"><value>Résilié</value></data>
+  <data name="Admin.SubscriptionStatus.Incomplete" xml:space="preserve"><value>Incomplet</value></data>
+  <data name="Admin.TenantStatus.Active" xml:space="preserve"><value>Active</value></data>
+  <data name="Admin.TenantStatus.Suspended" xml:space="preserve"><value>Suspendue</value></data>
+  <data name="Admin.TenantStatus.Closed" xml:space="preserve"><value>Fermée</value></data>
+  <data name="Admin.TemplateStatus.Draft" xml:space="preserve"><value>Brouillon</value></data>
+  <data name="Admin.TemplateStatus.Published" xml:space="preserve"><value>Publié</value></data>
+  <data name="Admin.TemplateStatus.Retired" xml:space="preserve"><value>Retiré</value></data>
+  <data name="Admin.TransactionKind.Invoice" xml:space="preserve"><value>Facture d'abonnement</value></data>
+  <data name="Admin.TransactionKind.SmsPurchase" xml:space="preserve"><value>Achat de crédits SMS</value></data>
+  <data name="Admin.TransactionKind.AppointmentPayment" xml:space="preserve"><value>Paiement client</value></data>
+  <data name="Admin.Businesses.Search" xml:space="preserve"><value>Nom, page de réservation ou e-mail du propriétaire</value></data>
+  <data name="Admin.Businesses.None" xml:space="preserve"><value>Aucune entreprise trouvée.</value></data>
+  <data name="Admin.Business.Profile" xml:space="preserve"><value>Entreprise</value></data>
+  <data name="Admin.Business.Members" xml:space="preserve"><value>Équipe</value></data>
+  <data name="Admin.Business.Subscription" xml:space="preserve"><value>Abonnement</value></data>
+  <data name="Admin.Business.Fallback" xml:space="preserve"><value>formule par défaut (sans abonnement payant)</value></data>
+  <data name="Admin.Business.CancelsAtEnd" xml:space="preserve"><value>prend fin à la fin de la période</value></data>
+  <data name="Admin.Business.PeriodEnd" xml:space="preserve"><value>Fin de la période en cours</value></data>
+  <data name="Admin.Business.SubscriptionHelp" xml:space="preserve"><value>Les formules ne changent que via Stripe (l'entreprise change elle-même de formule). Pour accorder davantage à une entreprise, ajoutez une exception ci-dessous.</value></data>
+  <data name="Admin.Business.Usage" xml:space="preserve"><value>Utilisation ce mois-ci</value></data>
+  <data name="Admin.Business.Sms" xml:space="preserve"><value>Crédits SMS</value></data>
+  <data name="Admin.Business.SmsAvailable" xml:space="preserve"><value>Disponibles</value></data>
+  <data name="Admin.Business.SmsReserved" xml:space="preserve"><value>Réservés</value></data>
+  <data name="Admin.Business.SmsPurchased" xml:space="preserve"><value>Achetés au total</value></data>
+  <data name="Admin.Business.SmsConsumed" xml:space="preserve"><value>Utilisés au total</value></data>
+  <data name="Admin.Business.AdjustCredits" xml:space="preserve"><value>Crédits (+ ou −)</value></data>
+  <data name="Admin.Business.Adjust" xml:space="preserve"><value>Corriger le solde</value></data>
+  <data name="Admin.Business.AdjustHelp" xml:space="preserve"><value>Inscrit dans le registre des crédits et le journal d'audit ; ne peut pas être annulé, seulement corrigé à nouveau.</value></data>
+  <data name="Admin.Business.Adjusted" xml:space="preserve"><value>Le solde SMS a été corrigé.</value></data>
+  <data name="Admin.Business.Overrides" xml:space="preserve"><value>Exceptions à la formule</value></data>
+  <data name="Admin.Business.OverridesHelp" xml:space="preserve"><value>Attribuez à cette entreprise sa propre valeur pour une fonctionnalité (par exemple un geste commercial). Laissez la limite vide pour illimité.</value></data>
+  <data name="Admin.Business.History" xml:space="preserve"><value>Historique récent</value></data>
+  <data name="Admin.Business.AllHistory" xml:space="preserve"><value>Tout l'historique</value></data>
+  <data name="Admin.Industries.Help" xml:space="preserve"><value>Les secteurs proviennent des modèles d'agenda. Ne plus proposer un secteur le masque uniquement pour les nouvelles entreprises.</value></data>
+  <data name="Admin.Industries.Categories" xml:space="preserve"><value>Catégories d'entreprise</value></data>
+  <data name="Admin.Industries.NoPublished" xml:space="preserve"><value>aucune version publiée</value></data>
+  <data name="Admin.Templates.Help" xml:space="preserve"><value>Téléversez un fichier de modèle pour ajouter ou modifier un secteur. Les versions publiées ne changent jamais ; les entreprises conservent la version choisie.</value></data>
+  <data name="Admin.Templates.Import" xml:space="preserve"><value>Téléverser un fichier de modèle</value></data>
+  <data name="Admin.Templates.File" xml:space="preserve"><value>Fichier de modèle (JSON)</value></data>
+  <data name="Admin.Templates.PublishNow" xml:space="preserve"><value>Publier immédiatement (sinon enregistré comme brouillon)</value></data>
+  <data name="Admin.Templates.Upload" xml:space="preserve"><value>Téléverser</value></data>
+  <data name="Admin.Templates.Versions" xml:space="preserve"><value>Versions des modèles</value></data>
+  <data name="Admin.Templates.Current" xml:space="preserve"><value>actuelle</value></data>
+  <data name="Admin.Templates.Export" xml:space="preserve"><value>Télécharger</value></data>
+  <data name="Admin.Templates.Publish" xml:space="preserve"><value>Publier</value></data>
+  <data name="Admin.Templates.Retire" xml:space="preserve"><value>Retirer</value></data>
+  <data name="Admin.Templates.Imported" xml:space="preserve"><value>Le modèle a été enregistré comme brouillon.</value></data>
+  <data name="Admin.Templates.Published" xml:space="preserve"><value>La version du modèle est publiée.</value></data>
+  <data name="Admin.Templates.Retired" xml:space="preserve"><value>La version du modèle est retirée. Les entreprises qui l’utilisent déjà ne sont pas concernées.</value></data>
+  <data name="Admin.Templates.Invalid" xml:space="preserve"><value>Le fichier de modèle n'est pas valide :</value></data>
+  <data name="Admin.Plans.Help" xml:space="preserve"><value>Les formules, leur contenu et leurs prix sont des données : les modifications prennent effet sans nouvelle version de l'application.</value></data>
+  <data name="Admin.Plans.Offer" xml:space="preserve"><value>Présentation des formules</value></data>
+  <data name="Admin.Plans.Public" xml:space="preserve"><value>Sur la page des tarifs</value></data>
+  <data name="Admin.Plans.Recommended" xml:space="preserve"><value>Recommandé</value></data>
+  <data name="Admin.Plans.Default" xml:space="preserve"><value>Pour les nouvelles entreprises</value></data>
+  <data name="Admin.Plans.Entitlements" xml:space="preserve"><value>Contenu de chaque formule</value></data>
+  <data name="Admin.Plans.EntitlementsHelp" xml:space="preserve"><value>Toutes les entreprises de la formule reçoivent la nouvelle valeur sous cinq minutes. Rien n'est supprimé quand une limite baisse ; le personnel ou les ressources en trop ne sont simplement plus réservables.</value></data>
+  <data name="Admin.Plans.UnlimitedHelp" xml:space="preserve"><value>Une limite vide signifie illimité.</value></data>
+  <data name="Admin.Plans.FeatureSaved" xml:space="preserve"><value>Enregistré. Les entreprises de la formule reçoivent la nouvelle valeur sous cinq minutes.</value></data>
+  <data name="Admin.Plans.Prices" xml:space="preserve"><value>Prix</value></data>
+  <data name="Admin.Plans.PricesHelp" xml:space="preserve"><value>Créez d'abord le prix dans le tableau de bord Stripe, puis ajoutez son identifiant ici. L'ancien prix reste pour les abonnés existants (historique) ; les nouveaux abonnements utilisent le nouveau.</value></data>
+  <data name="Admin.Plans.Subscribers" xml:space="preserve"><value>Abonnés</value></data>
+  <data name="Admin.Plans.AddPrice" xml:space="preserve"><value>Ajouter un prix</value></data>
+  <data name="Admin.Plans.PriceAdded" xml:space="preserve"><value>Le nouveau prix est utilisé pour les nouveaux achats.</value></data>
+  <data name="Admin.Price.Active" xml:space="preserve"><value>Actuel</value></data>
+  <data name="Admin.Price.Legacy" xml:space="preserve"><value>Historique (abonnés existants)</value></data>
+  <data name="Admin.Price.Inactive" xml:space="preserve"><value>Inutilisé</value></data>
+  <data name="Plan.Unlimited" xml:space="preserve"><value>Illimité</value></data>
+  <data name="Admin.Sms.Help" xml:space="preserve"><value>Packs de crédits et leurs prix. Chaque pack a son propre prix Stripe ponctuel dans chaque devise.</value></data>
+  <data name="Admin.Sms.Packages" xml:space="preserve"><value>Packs de crédits</value></data>
+  <data name="Admin.Sms.Credits" xml:space="preserve"><value>Crédits</value></data>
+  <data name="Admin.Sms.Visible" xml:space="preserve"><value>Affiché</value></data>
+  <data name="Admin.Sms.Available" xml:space="preserve"><value>Achetable</value></data>
+  <data name="Admin.Sms.Prices" xml:space="preserve"><value>Prix actuels</value></data>
+  <data name="Admin.Sms.Sold" xml:space="preserve"><value>Vendus</value></data>
+  <data name="Admin.Sms.AddPackage" xml:space="preserve"><value>Ajouter un pack</value></data>
+  <data name="Admin.Sms.AddPackageHelp" xml:space="preserve"><value>Les nouveaux packs sont d'abord masqués : ajoutez leurs prix, puis affichez-les.</value></data>
+  <data name="Admin.Sms.AddPrice" xml:space="preserve"><value>Ajouter un prix</value></data>
+  <data name="Admin.Sms.Usage" xml:space="preserve"><value>Utilisation des SMS par entreprise</value></data>
+  <data name="Admin.Sms.UsageSince" xml:space="preserve"><value>Messages et segments depuis le {0}.</value></data>
+  <data name="Admin.Sms.UsageNone" xml:space="preserve"><value>Aucune entreprise n'a encore de crédits SMS.</value></data>
+  <data name="Admin.Sms.Messages" xml:space="preserve"><value>Messages</value></data>
+  <data name="Admin.Sms.Segments" xml:space="preserve"><value>Segments</value></data>
+  <data name="Admin.Transactions.Help" xml:space="preserve"><value>Paiements encaissés via Stripe et traitement des événements Stripe.</value></data>
+  <data name="Admin.Transactions.Title" xml:space="preserve"><value>Transactions Stripe</value></data>
+  <data name="Admin.Transactions.All" xml:space="preserve"><value>Tous les types</value></data>
+  <data name="Admin.Transactions.None" xml:space="preserve"><value>Aucune transaction pour le moment.</value></data>
+  <data name="Admin.Transactions.Refunded" xml:space="preserve"><value>{0} remboursé</value></data>
+  <data name="Admin.Webhooks.Failures" xml:space="preserve"><value>Événements Stripe en échec</value></data>
+  <data name="Admin.Webhooks.All" xml:space="preserve"><value>Événements Stripe récents</value></data>
+  <data name="Admin.Webhooks.ShowAll" xml:space="preserve"><value>Afficher tous les événements récents</value></data>
+  <data name="Admin.Webhooks.ShowFailures" xml:space="preserve"><value>Afficher uniquement les échecs</value></data>
+  <data name="Admin.Webhooks.Help" xml:space="preserve"><value>Les événements en échec sont relancés automatiquement ; après la dernière tentative, ils attendent ici. Corrigez la cause, puis traitez à nouveau l'événement. Le traitement peut être répété sans risque.</value></data>
+  <data name="Admin.Webhooks.None" xml:space="preserve"><value>Aucun événement Stripe en échec.</value></data>
+  <data name="Admin.Webhooks.Attempts" xml:space="preserve"><value>Tentatives</value></data>
+  <data name="Admin.Webhooks.Error" xml:space="preserve"><value>Erreur</value></data>
+  <data name="Admin.Webhooks.Requeue" xml:space="preserve"><value>Traiter à nouveau</value></data>
+  <data name="Admin.Webhooks.Requeued" xml:space="preserve"><value>L'événement sera traité à nouveau d'ici une minute.</value></data>
+  <data name="Admin.Logs.Help" xml:space="preserve"><value>Toutes les modifications sensibles, par les entreprises, Stripe et les administrateurs. Les entrées ne peuvent être ni modifiées ni supprimées.</value></data>
+  <data name="Admin.Logs.Audit" xml:space="preserve"><value>Historique d'audit</value></data>
+  <data name="Admin.Logs.ActionFilter" xml:space="preserve"><value>L'action commence par…</value></data>
+  <data name="Admin.Logs.None" xml:space="preserve"><value>Rien n’a encore été enregistré.</value></data>
+  <data name="Admin.Logs.Older" xml:space="preserve"><value>Entrées plus anciennes</value></data>
+  <data name="Admin.Notifications.Failures" xml:space="preserve"><value>Notifications en échec</value></data>
+  <data name="Admin.Notifications.Help" xml:space="preserve"><value>Messages aux clients et aux entreprises qui n'ont pas pu être envoyés. Le texte des messages et les numéros ne sont pas affichés.</value></data>
+  <data name="Admin.Notifications.None" xml:space="preserve"><value>Aucune notification en échec.</value></data>
+  <data name="Error.Admin.ReasonRequired" xml:space="preserve"><value>Saisissez un motif. Il est consigné dans le journal d'audit.</value></data>
+  <data name="Error.Admin.PriceInvalid" xml:space="preserve"><value>Vérifiez le montant, la devise et l'identifiant de prix Stripe (il commence par price_).</value></data>
+  <data name="Error.Admin.PackageInvalid" xml:space="preserve"><value>Utilisez un code court en minuscules, chiffres et tirets, et au moins un crédit.</value></data>
+  <data name="Error.Admin.DefaultPlanRequired" xml:space="preserve"><value>Une formule doit être celle des nouvelles entreprises. Choisissez d'abord une autre formule pour cela.</value></data>
+  <data name="Error.Admin.DefaultPlanMustBePublic" xml:space="preserve"><value>La formule des nouvelles entreprises doit figurer sur la page des tarifs.</value></data>
+  <data name="Error.Admin.TemplateFileRequired" xml:space="preserve"><value>Choisissez un fichier de modèle (JSON, 512 Ko au plus).</value></data>
+  <data name="Error.Subscription.OverrideInvalid" xml:space="preserve"><value>Cette valeur ne convient pas à cette fonctionnalité, ou la date d'expiration est passée.</value></data>
+  <data name="Error.NotFound" xml:space="preserve"><value>Cet élément n'existe plus.</value></data>
+  <data name="Error.ImmutableRecord" xml:space="preserve"><value>Cet élément ne peut plus être modifié (par exemple une version déjà publiée ou retirée).</value></data>
 </root>
