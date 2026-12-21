@@ -85,6 +85,21 @@ public sealed class DashboardViewModel
     /// <summary>The SMS low-balance warning (spec §28), for those who buy SMS credits.</summary>
     public Booker.Application.Notifications.SmsLowBalanceWarning? SmsWarning { get; init; }
 
+    /// <summary>Today's figures and lists (spec §33), for those who can see appointments; null otherwise.</summary>
+    public Booker.Application.Dashboard.DashboardSummary? Summary { get; init; }
+
+    /// <summary>Whether the business's template allocates staff (the staff-today panel and utilisation).</summary>
+    public bool UsesStaff { get; init; }
+
+    /// <summary>Whether the user may confirm pending appointments from the dashboard.</summary>
+    public bool CanManageAppointments { get; init; }
+
+    /// <summary>The SMS balance, for those who buy SMS credits.</summary>
+    public int? SmsCredits { get; init; }
+
+    /// <summary>Converts a UTC time to the business's local time for display.</summary>
+    public DateTime Local(DateTime utc) => Booker.Domain.Management.ManagementRules.ToLocal(utc, Membership.TimeZoneId);
+
     /// <summary>Onboarding progress; the dashboard offers to continue until the wizard is finished.</summary>
     public Booker.Application.Management.OnboardingState? Onboarding { get; init; }
 }

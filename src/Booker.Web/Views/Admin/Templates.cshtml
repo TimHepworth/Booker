@@ -1,0 +1,68 @@
+@model Booker.Application.Administration.IndustryCatalog
+@{
+    ViewData["Title"] = L["Admin.Nav.Templates"];
+    var n = System.Globalization.CultureInfo.CurrentCulture;
+}
+<div class="kb-page-header">
+    <div>
+        <h1 class="h4 mb-1">@L["Admin.Nav.Templates"]</h1>
+        <p class="text-body-secondary small mb-0">@L["Admin.Templates.Help"]</p>
+    </div>
+</div>
+<section class="card kb-card mb-3" aria-labelledby="kb-admin-import">
+    <div class="card-body">
+        <h2 class="h6 mb-3" id="kb-admin-import">@L["Admin.Templates.Import"]</h2>
+        <form method="post" action="/admin/templates/import" enctype="multipart/form-data" asp-antiforgery="true" class="row g-2 align-items-end" data-kb-admin-import>
+            <div class="col-md-6">
+                <label class="form-label small" for="kb-template-file">@L["Admin.Templates.File"]</label>
+                <input class="form-control form-control-sm" id="kb-template-file" name="file" type="file" accept=".json,application/json" required />
+            </div>
+            <div class="col-md-4">
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="kb-template-publish" name="publish" value="true" />
+                    <label class="form-check-label small" for="kb-template-publish">@L["Admin.Templates.PublishNow"]</label>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <button class="btn btn-primary btn-sm w-100" type="submit">@L["Admin.Templates.Upload"]</button>
+            </div>
+        </form>
+    </div>
+</section>
+<section class="card kb-card" aria-labelledby="kb-admin-versions">
+    <div class="card-body">
+        <h2 class="h6 mb-3" id="kb-admin-versions">@L["Admin.Templates.Versions"]</h2>
+        <div class="table-responsive">
+            <table class="table table-sm kb-admin-table mb-0">
+                <thead><tr><th scope="col">@L["Admin.Field.Template"]</th><th scope="col">@L["Admin.Field.Version"]</th><th scope="col">@L["Admin.Field.Status"]</th><th scope="col" class="kb-num">@L["Admin.Stat.Businesses"]</th><th scope="col">@L["Admin.Field.Published"]</th><th scope="col"><span class="visually-hidden">@L["Admin.Field.Actions"]</span></th></tr></thead>
+                <tbody>
+                    @foreach (var v in Model.Versions)
+                    {
+                        <tr data-kb-admin-version="@v.TemplateCode:@v.VersionNumber">
+                            <td>@v.TemplateCode</td>
+                            <td>@v.VersionNumber@(v.IsCurrent ? " · " + L["Admin.Templates.Current"].Value : "")</td>
+                            <td data-kb-version-status>@L["Admin.TemplateStatus." + v.StatusCode]</td>
+                            <td class="kb-num">@v.Businesses</td>
+                            <td class="small">@(v.PublishedUtc?.ToString("d", n) ?? "–")</td>
+                            <td class="text-end text-nowrap">
+                                <a class="btn btn-outline-primary btn-sm" href="/admin/templates/@v.TemplateVersionId/export">@L["Admin.Templates.Export"]</a>
+                                @if (v.StatusCode == "Draft")
+                                {
+                                    <form class="d-inline" method="post" action="/admin/templates/@v.TemplateVersionId/publish" asp-antiforgery="true">
+                                        <button class="btn btn-primary btn-sm" type="submit" data-kb-publish="@v.TemplateVersionId">@L["Admin.Templates.Publish"]</button>
+                                    </form>
+                                }
+                                else if (v.StatusCode == "Published")
+                                {
+                                    <form class="d-inline" method="post" action="/admin/templates/@v.TemplateVersionId/retire" asp-antiforgery="true">
+                                        <button class="btn btn-outline-danger btn-sm" type="submit" data-kb-retire="@v.TemplateVersionId">@L["Admin.Templates.Retire"]</button>
+                                    </form>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>

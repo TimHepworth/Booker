@@ -103,6 +103,10 @@ public static class DependencyInjection
             services.AddSingleton<Booker.Application.Notifications.ISmsProvider>(sp => sp.GetRequiredService<Sms.DevelopmentSmsProvider>());
         }
 
+        // Dashboard and platform administration (Phase 13).
+        services.AddScoped<Booker.Application.Dashboard.IDashboardRepository, DashboardRepository>();
+        services.AddScoped<Booker.Application.Administration.IAdministrationRepository, AdministrationRepository>();
+
         services.AddScoped<IUserStore<BookerUser>, BookerUserStore>();
         services.AddScoped<IRoleStore<BookerRole>, BookerRoleStore>();
 

@@ -4,15 +4,41 @@ _Last updated: 21 Dec 2026_
 
 ## Current phase
 
-**Phase 12: SMS reminders**, implemented and tested, **awaiting Tim's review**. Phases 0–11 are merged
-(PR #1–#13). Phase 12 makes no change to the booking engine: it reads the outbox and the appointment tables. Live
-Twilio and Stripe test mode have not been run: they need credentials saved as environment secrets, and Twilio
-also needs `api.twilio.com` allowed.
+**Phase 13: Dashboards and administration**, implemented and tested, **awaiting Tim's review**. Phases 0–12 are
+merged (PR #1–#14). Phase 13 makes no change to the booking engine. Live Twilio and Stripe test mode are still
+pending credentials.
 
 ## Build status
 
-`dotnet build Booker.sln --no-incremental`: succeeded, 0 warnings, 0 errors (21 Dec 2026). All 650 tests pass.
+`dotnet build Booker.sln`: succeeded, 0 warnings, 0 errors (21 Dec 2026). All 683 tests pass.
 See [TEST_RESULTS.md](TEST_RESULTS.md).
+
+## Phase 13 completion report (spec §45)
+
+| | |
+|---|---|
+| **PHASE** | 13: Dashboards and administration |
+| **STATUS** | Complete, pending review |
+| **IMPLEMENTED** | **Business dashboard** from real data only: today's, remaining, completed, upcoming, pending and cancelled counts; today's list; pending appointments with one-click confirm; staff today with working and booked minutes and utilisation; recent activity; SMS balance. **Platform administration** (`/admin`, PlatformAdministrator role, granted with `Booker.DbMigrate --grant-platform-admin`): statistics; businesses (search, review, members, entitlement overrides, SMS credit adjustment with reason); business categories and industries (activate/deactivate); templates and versions (upload, validate, publish, retire, export); plans and entitlements (visibility, order, default, recommended, feature values) taking effect without a restart; plan prices and SMS packages and prices per currency, old prices kept as legacy; transactions; Stripe webhook and notification failures with requeue; audit log. Every admin change is audited with actor kind PlatformAdmin. English and French (231 new strings) |
+| **DATABASE OBJECTS CREATED** | Migration `0012_Administration.sql` (audit actor kind PlatformAdmin, 4 indexes); 22 procedures (DATABASE §7); the two Stripe-id sync procedures no longer overwrite an admin-set price |
+| **FILES CREATED OR MODIFIED** | Application: `Dashboard/`, `Administration/`, entitlement cache eviction, template catalogue eviction. Infrastructure: `DashboardRepository`, `AdministrationRepository`, `KbProcedures`. Web: `AppController` dashboard, `AdminControllerBase`, `AdminController`, `AdminCatalogController`, `AdminPricingController`, `AdminOperationsController`, `Views/Admin/*`, `_AdminLayout`, `_AdminAuditTable`, dashboard view, CSS, resources. Migrator: `--grant-platform-admin`. Tests: `DashboardTests`, `AdministrationWebTests`, `Phase13AdministrationTests`. Docs: ADMINISTRATION.md, DECISIONS ADR-092 to 096, DATABASE, ARCHITECTURE §11.2, TEST_RESULTS, PROGRESS |
+| **TESTS EXECUTED** | 683: unit 349 (including 20 Node tests run as one), architecture 45, integration 236, end-to-end 33. All passed |
+| **BUILD RESULT** | Succeeded, 0 warnings |
+| **ARCHITECTURAL COMPLIANCE** | Pass: the engine is unchanged; pricing, templates and entitlements are managed as data with no code change |
+| **STORED PROCEDURE COMPLIANCE** | Pass: 22 new `KB_SP_` procedures, no inline SQL in application code; catalogue and files agree |
+| **TENANT ISOLATION** | Pass: the dashboard reads one business only; admin pages need the platform role and are refused to business users (tests) |
+| **THEME / LOCALISATION COMPLIANCE** | Pass: English and French; dashboard and admin pages tested in light and dark, desktop and phone, with axe |
+| **INDUSTRY INDEPENDENCE** | Pass: industries and templates are managed as configuration |
+| **KNOWN ISSUES** | See below |
+| **NEXT PHASE** | Phase 14: New industry acceptance test |
+
+### Phase 13 notes and known limitations
+
+* The first platform administrator is granted from the command line (`--grant-platform-admin <email>`); there is
+  no self-service grant screen by design.
+* Admin-added prices need a matching Stripe price created by Tim in the Stripe dashboard; Booker stores the id only.
+* Statistics are simple totals and counts; no charts.
+* Live Twilio and Stripe test-mode runs are still pending credentials.
 
 ## Phase 12 completion report (spec §45)
 
@@ -496,11 +522,12 @@ Tim's Phase 0 focus points:
 * Phase 3 core business management.
 * Phase 4 generic booking engine.
 * Phase 5 universal diary.
-* Phase 6 advanced booking (this report).
+* Phases 6–12 (merged).
+* Phase 13 dashboards and administration (this report).
 
 ## Outstanding requirements
 
-* Phases 7–15 (see DEVELOPMENT_PLAN.md).
+* Phases 14–15 (see DEVELOPMENT_PLAN.md).
 * Phase 1 follow-ups listed under known issues.
 * Commit DEPLOYMENT.md in Phase 15.
 
@@ -516,4 +543,4 @@ Tim's Phase 0 focus points:
 
 ## Next action
 
-Tim reviews the Phase 12 pull request. After approval, Phase 13 (dashboards and administration) starts.
+Tim reviews the Phase 13 pull request. Phase 14 (new industry acceptance test) follows straight on, as Tim asked.

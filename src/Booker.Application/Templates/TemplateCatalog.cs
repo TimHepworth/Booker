@@ -45,6 +45,13 @@ public sealed class TemplateCatalog(ITemplateRepository templates, IReferenceDat
             : null;
     }
 
+    /// <summary>Forgets the cached industries and categories after a platform administrator changes them.</summary>
+    public void EvictReferenceData()
+    {
+        cache.Remove("kb:industries");
+        cache.Remove("kb:categories");
+    }
+
     private async Task<T> GetOrLoadAsync<T>(string key, Func<CancellationToken, Task<T>> load, CancellationToken cancellationToken)
     {
         if (cache.TryGetValue(key, out T? cached) && cached is not null)

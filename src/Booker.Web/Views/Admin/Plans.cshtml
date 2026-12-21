@@ -1,0 +1,146 @@
+@model Booker.Application.Administration.PlanCatalog
+@{
+    ViewData["Title"] = L["Admin.Nav.Plans"];
+    var n = System.Globalization.CultureInfo.CurrentCulture;
+}
+<div class="kb-page-header">
+    <div>
+        <h1 class="h4 mb-1">@L["Admin.Nav.Plans"]</h1>
+        <p class="text-body-secondary small mb-0">@L["Admin.Plans.Help"]</p>
+    </div>
+</div>
+<section class="card kb-card mb-3" aria-labelledby="kb-admin-plan-list">
+    <div class="card-body">
+        <h2 class="h6 mb-3" id="kb-admin-plan-list">@L["Admin.Plans.Offer"]</h2>
+        <div class="table-responsive">
+            <table class="table table-sm kb-admin-table mb-0">
+                <thead><tr><th scope="col">@L["Admin.Field.Plan"]</th><th scope="col">@L["Admin.Field.Order"]</th><th scope="col">@L["Admin.Plans.Public"]</th><th scope="col">@L["Admin.Plans.Recommended"]</th><th scope="col">@L["Admin.Plans.Default"]</th><th scope="col" class="kb-num">@L["Admin.Stat.Businesses"]</th><th scope="col"><span class="visually-hidden">@L["Admin.Field.Actions"]</span></th></tr></thead>
+                <tbody>
+                    @foreach (var p in Model.Plans)
+                    {
+                        var form = "kb-plan-" + p.Code;
+                        <tr data-kb-admin-plan="@p.Code">
+                            <th scope="row">@L["Plan.Name." + p.Code]</th>
+                            <td><label class="visually-hidden" for="@form-order">@L["Admin.Field.Order"]</label><input class="form-control form-control-sm" id="@form-order" form="@form" name="sortOrder" type="number" min="0" max="999" value="@p.SortOrder" /></td>
+                            <td><input class="form-check-input" type="checkbox" form="@form" name="isPublic" value="true" checked="@p.IsPublic" aria-label="@L["Admin.Plans.Public"]" /></td>
+                            <td><input class="form-check-input" type="checkbox" form="@form" name="isRecommended" value="true" checked="@p.IsRecommended" aria-label="@L["Admin.Plans.Recommended"]" /></td>
+                            <td><input class="form-check-input" type="checkbox" form="@form" name="isDefault" value="true" checked="@p.IsDefaultForNewTenants" aria-label="@L["Admin.Plans.Default"]" /></td>
+                            <td class="kb-num">@p.Businesses</td>
+                            <td class="text-end"><form id="@form" method="post" action="/admin/plans/@p.Code" asp-antiforgery="true"><button class="btn btn-primary btn-sm" type="submit">@L["Admin.Save"]</button></form></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+<section class="card kb-card mb-3" id="kb-entitlements" aria-labelledby="kb-admin-entitlements" data-kb-admin-entitlements>
+    <div class="card-body">
+        <h2 class="h6 mb-1" id="kb-admin-entitlements">@L["Admin.Plans.Entitlements"]</h2>
+        <p class="small text-body-secondary">@L["Admin.Plans.EntitlementsHelp"]</p>
+        <div class="table-responsive">
+            <table class="table table-sm kb-admin-table mb-0">
+                <thead><tr><th scope="col">@L["Admin.Field.Feature"]</th>@foreach (var p in Model.Plans) { <th scope="col">@L["Plan.Name." + p.Code]</th> }</tr></thead>
+                <tbody>
+                    @foreach (var f in Model.Features)
+                    {
+                        <tr data-kb-admin-feature="@f.FeatureKey">
+                            <th scope="row" class="fw-normal">@L["Plan.Feature." + f.FeatureKey]</th>
+                            @foreach (var p in Model.Plans)
+                            {
+                                var v = Model.Value(p.PlanId, f.FeatureKey);
+                                var id = $"kb-f-{p.Code}-{f.FeatureKey}";
+                                <td>
+                                    <form method="post" action="/admin/plans/@p.Code/features/@f.FeatureKey" asp-antiforgery="true" class="d-flex gap-1 align-items-center" data-kb-feature-form="@p.Code:@f.FeatureKey">
+                                        @if (f.IsLimit)
+                                        {
+                                            <label class="visually-hidden" for="@id">@L["Plan.Feature." + f.FeatureKey], @L["Plan.Name." + p.Code]</label>
+                                            <input class="form-control form-control-sm" id="@id" name="limit" type="number" min="0" step="1" value="@v?.LimitValue" placeholder="@L["Plan.Unlimited"]" />
+                                            <input type="hidden" name="unlimited" value="false" />
+                                        }
+                                        else
+                                        {
+                                            <label class="visually-hidden" for="@id">@L["Plan.Feature." + f.FeatureKey], @L["Plan.Name." + p.Code]</label>
+                                            <select class="form-select form-select-sm" id="@id" name="enabled">
+                                                <option value="true" selected="@(v?.BoolValue == true)">@L["Common.Yes"]</option>
+                                                <option value="false" selected="@(v?.BoolValue != true)">@L["Common.No"]</option>
+                                            </select>
+                                        }
+                                        <button class="btn btn-outline-primary btn-sm" type="submit" aria-label="@L["Admin.Save"]: @L["Plan.Feature." + f.FeatureKey], @L["Plan.Name." + p.Code]"><i class="bi bi-check" aria-hidden="true"></i></button>
+                                    </form>
+                                </td>
+                            }
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <p class="small text-body-secondary mt-2 mb-0">@L["Admin.Plans.UnlimitedHelp"]</p>
+    </div>
+</section>
+<section class="card kb-card" id="kb-prices" aria-labelledby="kb-admin-prices" data-kb-admin-prices>
+    <div class="card-body">
+        <h2 class="h6 mb-1" id="kb-admin-prices">@L["Admin.Plans.Prices"]</h2>
+        <p class="small text-body-secondary">@L["Admin.Plans.PricesHelp"]</p>
+        <div class="table-responsive">
+            <table class="table table-sm kb-admin-table">
+                <thead><tr><th scope="col">@L["Admin.Field.Plan"]</th><th scope="col">@L["Admin.Field.Interval"]</th><th scope="col" class="kb-num">@L["Admin.Field.Amount"]</th><th scope="col">@L["Admin.Field.StripePrice"]</th><th scope="col">@L["Admin.Field.Status"]</th><th scope="col" class="kb-num">@L["Admin.Plans.Subscribers"]</th><th scope="col">@L["Admin.Field.Since"]</th></tr></thead>
+                <tbody>
+                    @foreach (var x in Model.Prices)
+                    {
+                        var plan = Model.Plans.First(p => p.PlanId == x.PlanId);
+                        <tr data-kb-admin-price="@x.PlanPriceId">
+                            <td>@L["Plan.Name." + plan.Code]</td>
+                            <td>@L["Admin.Interval." + x.BillingInterval]</td>
+                            <td class="kb-num">@x.Amount.ToString("N2", n) @x.CurrencyCode</td>
+                            <td><code class="small">@(x.StripePriceId ?? "–")</code></td>
+                            <td>@(x.IsActive ? L["Admin.Price.Active"] : x.IsLegacy ? L["Admin.Price.Legacy"] : L["Admin.Price.Inactive"])</td>
+                            <td class="kb-num">@x.Subscribers</td>
+                            <td class="small">@x.ValidFromUtc.ToString("d", n)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <h3 class="h6 mt-3">@L["Admin.Plans.AddPrice"]</h3>
+        <form method="post" action="/admin/plans/prices" asp-antiforgery="true" class="row g-2 align-items-end" data-kb-admin-add-price id="kb-add-plan-price">
+            <div class="col-md-2">
+                <label class="form-label small" for="kb-price-plan">@L["Admin.Field.Plan"]</label>
+                <select class="form-select form-select-sm" id="kb-price-plan" name="Plan" data-kb-price-plan>
+                    @foreach (var p in Model.Plans)
+                    {
+                        <option value="@p.Code">@L["Plan.Name." + p.Code]</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-1">
+                <label class="form-label small" for="kb-price-currency">@L["Field.Currency"]</label>
+                <select class="form-select form-select-sm" id="kb-price-currency" name="Currency">
+                    @foreach (var c in Booker.Application.Administration.AdministrationService.Currencies) { <option>@c</option> }
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small" for="kb-price-interval">@L["Admin.Field.Interval"]</label>
+                <select class="form-select form-select-sm" id="kb-price-interval" name="Interval">
+                    <option value="Month">@L["Admin.Interval.Month"]</option>
+                    <option value="Year">@L["Admin.Interval.Year"]</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small" for="kb-price-amount">@L["Admin.Field.Amount"]</label>
+                <input class="form-control form-control-sm" id="kb-price-amount" name="Amount" type="number" min="0" step="0.01" required />
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small" for="kb-price-stripe">@L["Admin.Field.StripePrice"]</label>
+                <input class="form-control form-control-sm" id="kb-price-stripe" name="StripePriceId" pattern="price_[A-Za-z0-9_]+" placeholder="price_…" required />
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small" for="kb-price-product">@L["Admin.Field.StripeProduct"]</label>
+                <input class="form-control form-control-sm" id="kb-price-product" name="StripeProductId" pattern="prod_[A-Za-z0-9_]+" placeholder="prod_…" />
+            </div>
+            <div class="col-md-1">
+                <button class="btn btn-primary btn-sm w-100" type="submit">@L["Admin.Add"]</button>
+            </div>
+        </form>
+    </div>
+</section>

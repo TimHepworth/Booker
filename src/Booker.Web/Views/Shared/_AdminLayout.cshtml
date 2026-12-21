@@ -1,0 +1,75 @@
+@{
+    var path = Context.Request.Path.Value ?? string.Empty;
+    string Active(string prefix, bool exact = false) =>
+        (exact ? path.Equals(prefix, StringComparison.OrdinalIgnoreCase) : path.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)) ? "active" : string.Empty;
+}
+<!DOCTYPE html>
+<html lang="@System.Globalization.CultureInfo.CurrentUICulture.Name" data-theme-pref="@User.FindFirst(BookerClaimTypes.Theme)?.Value">
+<head>
+    <partial name="_Head" />
+</head>
+<body class="kb-app kb-admin">
+    <a class="visually-hidden-focusable kb-skip-link" href="#main">@L["Common.SkipToContent"]</a>
+    <div class="kb-shell">
+        <nav class="kb-sidebar offcanvas-lg offcanvas-start" tabindex="-1" id="kb-sidebar" aria-label="@L["Admin.Nav"]">
+            <div class="offcanvas-header">
+                <span class="fw-semibold">@L["Admin.Title"]</span>
+                <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#kb-sidebar" aria-label="@L["Common.Close"]"></button>
+            </div>
+            <div class="offcanvas-body d-flex flex-column p-0">
+                <a class="kb-sidebar-brand d-none d-lg-flex align-items-center gap-2" href="/admin">
+                    <i class="bi bi-shield-lock kb-brand-icon" aria-hidden="true"></i><span>@L["Admin.Title"]</span>
+                </a>
+                <ul class="nav flex-column kb-nav">
+                    <li class="nav-item"><a class="nav-link @Active("/admin", exact: true)" href="/admin" data-kb-admin-nav="overview"><i class="bi bi-speedometer2" aria-hidden="true"></i>@L["Admin.Nav.Overview"]</a></li>
+                    <li class="nav-item"><a class="nav-link @Active("/admin/businesses")" href="/admin/businesses" data-kb-admin-nav="businesses"><i class="bi bi-buildings" aria-hidden="true"></i>@L["Admin.Nav.Businesses"]</a></li>
+                    <li class="nav-item"><a class="nav-link @Active("/admin/industries")" href="/admin/industries" data-kb-admin-nav="industries"><i class="bi bi-diagram-3" aria-hidden="true"></i>@L["Admin.Nav.Industries"]</a></li>
+                    <li class="nav-item"><a class="nav-link @Active("/admin/templates")" href="/admin/templates" data-kb-admin-nav="templates"><i class="bi bi-file-earmark-code" aria-hidden="true"></i>@L["Admin.Nav.Templates"]</a></li>
+                    <li class="nav-item"><a class="nav-link @Active("/admin/plans")" href="/admin/plans" data-kb-admin-nav="plans"><i class="bi bi-stars" aria-hidden="true"></i>@L["Admin.Nav.Plans"]</a></li>
+                    <li class="nav-item"><a class="nav-link @Active("/admin/sms-pricing")" href="/admin/sms-pricing" data-kb-admin-nav="sms-pricing"><i class="bi bi-chat-dots" aria-hidden="true"></i>@L["Admin.Nav.SmsPricing"]</a></li>
+                    <li class="nav-item"><a class="nav-link @Active("/admin/transactions")" href="/admin/transactions" data-kb-admin-nav="transactions"><i class="bi bi-credit-card" aria-hidden="true"></i>@L["Admin.Nav.Transactions"]</a></li>
+                    <li class="nav-item"><a class="nav-link @Active("/admin/logs")" href="/admin/logs" data-kb-admin-nav="logs"><i class="bi bi-journal-text" aria-hidden="true"></i>@L["Admin.Nav.Logs"]</a></li>
+                    <li class="nav-item mt-3"><a class="nav-link" href="/app"><i class="bi bi-arrow-left" aria-hidden="true"></i>@L["Admin.Nav.BackToApp"]</a></li>
+                </ul>
+            </div>
+        </nav>
+        <div class="kb-main">
+            <header class="kb-toolbar border-bottom">
+                <div class="d-flex align-items-center gap-2 min-w-0">
+                    <button class="btn btn-link d-lg-none px-1" type="button" data-bs-toggle="offcanvas" data-bs-target="#kb-sidebar"
+                            aria-controls="kb-sidebar" aria-label="@L["Nav.Toggle"]"><i class="bi bi-list fs-4" aria-hidden="true"></i></button>
+                    <span class="badge kb-status-badge"><i class="bi bi-shield-lock me-1" aria-hidden="true"></i>@L["Admin.Badge"]</span>
+                </div>
+                <div class="d-flex align-items-center gap-1">
+                    <partial name="_LanguageSelector" />
+                    <partial name="_ThemeSelector" />
+                    <div class="dropdown">
+                        <button class="btn btn-link nav-link dropdown-toggle d-flex align-items-center gap-1" type="button" data-bs-toggle="dropdown" aria-expanded="false"
+                                aria-label="@L["Nav.Account"]">
+                            <i class="bi bi-person-circle" aria-hidden="true"></i>
+                            <span class="d-none d-md-inline text-truncate kb-user-name">@User.FindFirst(BookerClaimTypes.DisplayName)?.Value</span>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item" href="/account/security">@L["Nav.AccountSecurity"]</a></li>
+                            <li><hr class="dropdown-divider" /></li>
+                            <li>
+                                <form method="post" asp-antiforgery="true" action="/logout"><button type="submit" class="dropdown-item">@L["Nav.Logout"]</button></form>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </header>
+            <main id="main" class="kb-content">
+                @if (TempData["AdminError"] is string error)
+                {
+                    <div class="alert alert-danger" role="alert" data-kb-admin-error>@error</div>
+                }
+                @RenderBody()
+            </main>
+        </div>
+    </div>
+    <partial name="_Toast" />
+    <partial name="_Scripts" />
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

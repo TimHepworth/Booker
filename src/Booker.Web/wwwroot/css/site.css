@@ -1043,3 +1043,92 @@ body {
 .kb-pricing-table th[scope=row] {
     font-weight: 400;
 }
+
+/* Dashboard (spec §33): compact stat tiles, one utilisation meter, plain lists. Text stays in the text tokens. */
+.kb-stat .card-body {
+    padding: 0.85rem 1rem;
+}
+
+.kb-stat-label {
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--kb-text-muted);
+}
+
+.kb-stat-value {
+    font-size: 1.6rem;
+    font-weight: 600;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+    color: var(--kb-text);
+}
+
+.kb-stat-note {
+    font-size: 0.8rem;
+    color: var(--kb-text-muted);
+}
+
+.kb-meter {
+    height: 0.4rem;
+    border-radius: 4px;
+    background: var(--kb-surface-subtle);
+}
+
+.kb-meter-bar {
+    border-radius: 4px;
+}
+
+.kb-dash-list > li:first-child {
+    border-top: 0 !important;
+}
+
+.kb-dash-time {
+    min-width: 4.5rem;
+    font-variant-numeric: tabular-nums;
+    font-weight: 500;
+}
+
+.kb-dash-when {
+    min-width: 8.5rem;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Platform administration. */
+.kb-admin-table td,
+.kb-admin-table th {
+    vertical-align: middle;
+}
+
+.kb-admin-table .kb-num {
+    text-align: end;
+    font-variant-numeric: tabular-nums;
+}
+
+.kb-admin-json {
+    max-width: 28rem;
+    white-space: pre-wrap;
+    word-break: break-word;
+    font-size: 0.75rem;
+}
+
+/* Tables sit on the card surface; codes and outline buttons use the stronger text tones so they reach 4.5:1 in both themes. */
+.kb-admin-table {
+    --bs-table-bg: transparent;
+}
+
+.kb-admin code {
+    color: var(--kb-text);
+}
+
+.kb-admin .btn-outline-primary {
+    --bs-btn-color: var(--bs-primary-text-emphasis);
+}
+
+.kb-admin .btn-outline-danger {
+    --bs-btn-color: var(--bs-danger-text-emphasis);
+}
+
+/* Visually hidden column headings are absolutely positioned; keep them inside the scrolling table on phones. */
+.kb-admin .table-responsive {
+    position: relative;
+}

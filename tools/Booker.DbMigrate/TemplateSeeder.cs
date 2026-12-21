@@ -26,25 +26,7 @@ public sealed class TemplateSeeder(string databaseFolder, TextWriter log)
 
     public async Task<IReadOnlyList<TemplateImportResult>> SeedAsync(string connectionString, IReadOnlyList<string>? cultures = null, CancellationToken cancellationToken = default)
     {
-        var configuration = new ConfigurationBuilder()
-            .AddInMemoryCollection(new Dictionary<string, string?> { ["ConnectionStrings:Booker"] = connectionString })
-            .Build();
-        var services = new ServiceCollection();
-        services.AddSingleton<IConfiguration>(configuration);
-        services.AddSingleton<ILoggerFactory>(NullLoggerFactory.Instance);
-        services.AddSingleton(typeof(ILogger<>), typeof(Logger<>));
-        services.AddMemoryCache();
-        services.Configure<TenancyOptions>(o =>
-        {
-            foreach (var culture in cultures ?? TenancyOptions.DefaultSupportedCultures)
-            {
-                o.SupportedCultures.Add(culture);
-            }
-        });
-        services.AddBookerApplication();
-        services.AddBookerInfrastructure(configuration);
-
-        await using var provider = services.BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true });
+        await using var provider = BuildServices(connectionString, cultures);
         var results = new List<TemplateImportResult>();
         foreach (var file in TemplateFiles())
         {
@@ -71,5 +53,28 @@ public sealed class TemplateSeeder(string databaseFolder, TextWriter log)
         }
 
         return results;
+    }
+
+    /// <summary>The application's own services over the given database, for the tool's data steps.</summary>
+    internal static ServiceProvider BuildServices(string connectionString, IReadOnlyList<string>? cultures = null)
+    {
+        var configuration = new ConfigurationBuilder()
+            .AddInMemoryCollection(new Dictionary<string, string?> { ["ConnectionStrings:Booker"] = connectionString })
+            .Build();
+        var services = new ServiceCollection();
+        services.AddSingleton<IConfiguration>(configuration);
+        services.AddSingleton<ILoggerFactory>(NullLoggerFactory.Instance);
+        services.AddSingleton(typeof(ILogger<>), typeof(Logger<>));
+        services.AddMemoryCache();
+        services.Configure<TenancyOptions>(o =>
+        {
+            foreach (var culture in cultures ?? TenancyOptions.DefaultSupportedCultures)
+            {
+                o.SupportedCultures.Add(culture);
+            }
+        });
+        services.AddBookerApplication();
+        services.AddBookerInfrastructure(configuration);
+        return services.BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true });
     }
 }

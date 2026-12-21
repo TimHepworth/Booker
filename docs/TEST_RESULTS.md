@@ -559,3 +559,45 @@ listening (the script now marks the box ready and the test waits for it). Also f
 found no row could keep the previous business's values in the automatic top-up loop (variables are now reset for
 every business), and payment-intent webhooks for ordinary Checkout purchases could have reached the automatic
 top-up procedures (they now only match automatic purchases). All fixed; re-run: passed.
+
+## Phase 13: Dashboards and administration
+
+| | |
+|---|---|
+| Execution date | 21 Dec 2026 |
+| Environment | Cloud workspace, Ubuntu 24.04; .NET SDK 10.0.116; SQL Server 2022 in Docker; Chromium (Playwright, pre-installed); Node.js 22 |
+| Build command | `dotnet build Booker.sln` |
+| Build result | Succeeded, 0 warnings, 0 errors |
+| Test command | `dotnet test --project tests/<project> --no-build` for each project, with `BOOKER_TEST_SQL_ADMIN` and `BOOKER_E2E_CHROMIUM` set; `node --test "tests/js/*.test.mjs"` (20 passed) |
+| Result | **683 passed, 0 failed, 0 skipped** |
+| Twilio and Stripe (live APIs) | **Not run** (no credentials in this workspace) |
+
+| Project | Tests | Result |
+|---|---|---|
+| Booker.UnitTests | 349 | Passed |
+| Booker.ArchitectureTests | 45 | Passed |
+| Booker.IntegrationTests | 236 | Passed |
+| Booker.EndToEndTests | 33 | Passed |
+
+The migrator ran on a fresh database (`--create`): migration 0012 and all procedures applied, templates published.
+
+New in Phase 13:
+
+* `DashboardTests` (3 integration): the dashboard figures come from real rows at a fixed clock (today's,
+  remaining, completed, upcoming, pending and cancelled counts; working and booked minutes with breaks and time
+  off subtracted; per-staff and overall utilisation); another business's appointments never appear; the
+  interval arithmetic on its own; the page over HTTP confirms a pending appointment and refuses one belonging to
+  another business.
+* `AdministrationWebTests` (6 integration, over HTTP): admin pages refused to owners and anonymous visitors;
+  business list and review, SMS credit adjustment (idempotent, reason required), entitlement overrides saved and
+  removed, audit log; a plan feature changed and restored, taking effect without a restart; new EUR prices (the
+  previous one becomes legacy), a duplicate Stripe price refused, configuration sync not overwriting an
+  admin-set price; SMS packages created, shown and hidden with audit entries; template upload, publish, retire
+  and an invalid upload refused; a dead webhook requeued.
+* `Phase13AdministrationTests` (4 end-to-end, English/light and French/dark): the dashboard confirm flow and every
+  admin page with axe (nothing serious) and no sideways scroll at phone width.
+
+The first runs found: wrong ledger kind and audit action names in assertions; a hard-coded provider name in a
+view (caught by the presentation rules test); axe contrast failures for `code` and outline buttons on table
+backgrounds in both themes; and sideways scroll on the plans page at phone width, caused by absolutely positioned
+visually hidden table headings escaping the scroll container. All fixed.

@@ -500,6 +500,11 @@ purchase in flight per business).
 | `KB_JobQueue` | Generic durable jobs (webhook processing, recurrence horizon extension, hold cleanup, auto top-up checks) with lease-based dequeue |
 | `KB_SchemaVersions` | Journal of executed migration and seed scripts |
 
+Phase 13 (migration `0012_Administration.sql`) adds no tables: `CK_KB_AuditLogs_ActorKind` also allows
+`PlatformAdmin`, and four indexes serve the platform audit view (`IX_KB_AuditLogs_CreatedUtc`), the dashboard's
+recent activity (`IX_KB_AppointmentStatusHistory_Recent`) and the failure lists (`IX_KB_NotificationQueue_Failures`,
+`IX_KB_StripeWebhookEvents_Failures`). See [ADMINISTRATION.md](ADMINISTRATION.md).
+
 ### 4.13 Refinements against spec §31
 
 | Spec name | Decision |
@@ -638,6 +643,14 @@ As built in Phase 12: `KB_SP_SmsSettings_Get`, `_Save`; `KB_SP_SmsReminderRule_A
 `_ApplyProviderStatus`, `_MarkSettled`, `_ListUnsettled`; `KB_SP_Customer_SetSmsOptOut`;
 `KB_SP_SmsAutoTopUp_Configure`, `_SetPaymentMethod`, `_Begin`; `KB_SP_SmsCreditPurchase_SetPaymentIntent`,
 `_CompletePaymentIntent`, `_FailPaymentIntent`, `_Abandon` (29). Platform jobs take an optional `@OnlyTenantId`.
+
+As built in Phase 13: `KB_SP_Dashboard_GetSummary`; `KB_SP_PlatformAdministrator_Grant`; `KB_SP_PlatformStatistics_Get`;
+`KB_SP_Tenant_ListForAdmin`, `_GetForAdmin`; `KB_SP_SubscriptionPlan_ListForAdmin`, `_Update`;
+`KB_SP_SubscriptionPlanFeature_Save`; `KB_SP_SubscriptionPlanPrice_Add`; `KB_SP_SmsCreditPackage_ListForAdmin`,
+`_Save`; `KB_SP_SmsCreditPackagePrice_Add`; `KB_SP_TemplateCatalog_ListForAdmin`; `KB_SP_Industry_SetActive`;
+`KB_SP_BusinessCategory_SetActive`; `KB_SP_StripeWebhookEvent_ListForAdmin`, `_Requeue`;
+`KB_SP_NotificationQueue_ListFailures`; `KB_SP_SmsWallet_ListForAdmin`; `KB_SP_PlatformTransaction_List`;
+`KB_SP_AuditLog_List` (22). Both `SetStripeIds` procedures now only fill a missing Stripe price id (ADR-095).
 
 **Infrastructure**
 `KB_SP_OutboxEvent_Dequeue`, `KB_SP_OutboxEvent_MarkProcessed`, `KB_SP_Job_Enqueue`,

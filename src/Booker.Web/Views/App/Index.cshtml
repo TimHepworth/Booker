@@ -27,6 +27,190 @@
 {
     <partial name="_PlanLimits" model="overUsage" />
 }
+@if (Model.Summary is { } summary)
+{
+    var counters = summary.Counters;
+    <section class="row g-3 mb-3 kb-stats" aria-label="@L["Dashboard.Stats"]" data-kb-dashboard-stats>
+        <div class="col-6 col-md-4 col-xl">
+            <div class="card kb-card kb-stat h-100"><div class="card-body">
+                <p class="kb-stat-label mb-1">@L["Dashboard.Stat.Today"]</p>
+                <p class="kb-stat-value mb-0" data-kb-stat="today">@counters.TodayCount</p>
+                <p class="kb-stat-note mb-0">@L["Dashboard.Stat.TodayRemaining", counters.TodayRemaining]</p>
+            </div></div>
+        </div>
+        <div class="col-6 col-md-4 col-xl">
+            <div class="card kb-card kb-stat h-100"><div class="card-body">
+                <p class="kb-stat-label mb-1">@L["Dashboard.Stat.Upcoming"]</p>
+                <p class="kb-stat-value mb-0" data-kb-stat="upcoming">@counters.UpcomingCount</p>
+                <p class="kb-stat-note mb-0">@L["Dashboard.Stat.UpcomingNote"]</p>
+            </div></div>
+        </div>
+        <div class="col-6 col-md-4 col-xl">
+            <div class="card kb-card kb-stat h-100"><div class="card-body">
+                <p class="kb-stat-label mb-1">@L["Dashboard.Stat.Pending"]</p>
+                <p class="kb-stat-value mb-0" data-kb-stat="pending">@counters.PendingCount</p>
+                <p class="kb-stat-note mb-0">@L["Dashboard.Stat.PendingNote"]</p>
+            </div></div>
+        </div>
+        <div class="col-6 col-md-4 col-xl">
+            <div class="card kb-card kb-stat h-100"><div class="card-body">
+                <p class="kb-stat-label mb-1">@L["Dashboard.Stat.Cancellations"]</p>
+                <p class="kb-stat-value mb-0" data-kb-stat="cancelled">@counters.CancelledLast7Days</p>
+                <p class="kb-stat-note mb-0">@L["Dashboard.Stat.CancellationsNote", counters.CancelledToday, counters.BookedLast7Days]</p>
+            </div></div>
+        </div>
+        @if (Model.UsesStaff)
+        {
+            <div class="col-6 col-md-4 col-xl">
+                <div class="card kb-card kb-stat h-100"><div class="card-body">
+                    <p class="kb-stat-label mb-1" id="kb-utilisation-label">@L["Dashboard.Stat.Utilisation"]</p>
+                    @if (summary.UtilisationPercent is { } percent)
+                    {
+                        <p class="kb-stat-value mb-1" data-kb-stat="utilisation">@percent%</p>
+                        <div class="progress kb-meter" role="progressbar" aria-labelledby="kb-utilisation-label" aria-valuenow="@percent" aria-valuemin="0" aria-valuemax="100">
+                            <div class="progress-bar kb-meter-bar kb-w-@(Math.Clamp((int)Math.Round(percent / 5.0) * 5, 0, 100))"></div>
+                        </div>
+                        <p class="kb-stat-note mb-0 mt-1">@L["Dashboard.Stat.UtilisationNote", summary.BookedMinutes / 60.0, summary.WorkingMinutes / 60.0]</p>
+                    }
+                    else
+                    {
+                        <p class="kb-stat-value mb-0" data-kb-stat="utilisation">&ndash;</p>
+                        <p class="kb-stat-note mb-0">@L["Dashboard.Stat.UtilisationNone"]</p>
+                    }
+                </div></div>
+            </div>
+        }
+        @if (Model.SmsCredits is { } credits)
+        {
+            <div class="col-6 col-md-4 col-xl">
+                <div class="card kb-card kb-stat h-100"><div class="card-body">
+                    <p class="kb-stat-label mb-1">@L["Dashboard.Stat.Sms"]</p>
+                    <p class="kb-stat-value mb-0" data-kb-stat="sms">@credits.ToString("N0", System.Globalization.CultureInfo.CurrentCulture)</p>
+                    <p class="kb-stat-note mb-0"><a href="/app/sms">@L["Dashboard.Stat.SmsBuy"]</a></p>
+                </div></div>
+            </div>
+        }
+    </section>
+    <div class="row g-3 mb-3">
+        <div class="col-lg-7">
+            <section class="card kb-card h-100" aria-labelledby="kb-dashboard-today" data-kb-dashboard-today>
+                <div class="card-body">
+                    <div class="d-flex align-items-center justify-content-between mb-2">
+                        <h2 class="h6 mb-0" id="kb-dashboard-today">@L["Dashboard.Today", summary.LocalDate.ToString("D", System.Globalization.CultureInfo.CurrentCulture)]</h2>
+                        <a class="btn btn-outline-primary btn-sm" href="/app/diary?view=Day&amp;date=@summary.LocalDate.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)">@L["Dashboard.OpenDiary"]</a>
+                    </div>
+                    @if (summary.Today.Count == 0)
+                    {
+                        <p class="text-body-secondary mb-0 py-3 text-center" data-kb-empty="today">@L["Dashboard.Today.None"]</p>
+                    }
+                    else
+                    {
+                        <ul class="list-unstyled mb-0 kb-dash-list">
+                            @foreach (var a in summary.Today)
+                            {
+                                <li class="d-flex gap-3 py-2 border-top" data-kb-today-item="@a.BookingReference">
+                                    <span class="kb-dash-time">@Model.Local(a.StartUtc).ToString("t", System.Globalization.CultureInfo.CurrentCulture)</span>
+                                    <span class="flex-grow-1 min-w-0">
+                                        <span class="d-block text-truncate fw-medium">@(a.CustomerName ?? a.Title ?? a.ServiceName ?? a.BookingReference)</span>
+                                        <span class="d-block small text-body-secondary text-truncate">@string.Join(" · ", new[] { a.ServiceName, a.StaffNames }.Where(x => !string.IsNullOrEmpty(x)))</span>
+                                    </span>
+                                    <span class="badge kb-status-badge align-self-start">@L["AppointmentStatus." + a.StatusCode]</span>
+                                </li>
+                            }
+                        </ul>
+                    }
+                </div>
+            </section>
+        </div>
+        <div class="col-lg-5 d-flex flex-column gap-3">
+            <section class="card kb-card" aria-labelledby="kb-dashboard-pending" data-kb-dashboard-pending>
+                <div class="card-body">
+                    <h2 class="h6 mb-2" id="kb-dashboard-pending">@L["Dashboard.Pending"]</h2>
+                    @if (summary.Pending.Count == 0)
+                    {
+                        <p class="text-body-secondary small mb-0" data-kb-empty="pending">@L["Dashboard.Pending.None"]</p>
+                    }
+                    else
+                    {
+                        <ul class="list-unstyled mb-0 kb-dash-list">
+                            @foreach (var p in summary.Pending)
+                            {
+                                <li class="d-flex align-items-center gap-2 py-2 border-top" data-kb-pending-item="@p.BookingReference">
+                                    <span class="flex-grow-1 min-w-0">
+                                        <span class="d-block text-truncate fw-medium">@(p.CustomerName ?? p.Title ?? p.BookingReference)</span>
+                                        <span class="d-block small text-body-secondary">@Model.Local(p.StartUtc).ToString("g", System.Globalization.CultureInfo.CurrentCulture)@(p.ServiceName is null ? "" : " · " + p.ServiceName)</span>
+                                    </span>
+                                    @if (Model.CanManageAppointments)
+                                    {
+                                        <form method="post" action="/app/dashboard/appointments/@p.AppointmentId/confirm" asp-antiforgery="true">
+                                            <input type="hidden" name="rowVersion" value="@Convert.ToBase64String(p.RowVersion)" />
+                                            <button type="submit" class="btn btn-primary btn-sm" data-kb-confirm="@p.BookingReference"
+                                                    aria-label="@L["Dashboard.ConfirmFor", p.CustomerName ?? p.BookingReference]">@L["Dashboard.Confirm"]</button>
+                                        </form>
+                                    }
+                                </li>
+                            }
+                        </ul>
+                    }
+                </div>
+            </section>
+            @if (Model.UsesStaff)
+            {
+                <section class="card kb-card" aria-labelledby="kb-dashboard-staff" data-kb-dashboard-staff>
+                    <div class="card-body">
+                        <h2 class="h6 mb-2" id="kb-dashboard-staff">@await Config.TermAsync("Term.Staff", plural: true) &middot; @L["Dashboard.StaffToday"]</h2>
+                        @if (summary.StaffWorkingToday.Count == 0)
+                        {
+                            <p class="text-body-secondary small mb-0" data-kb-empty="staff">@L["Dashboard.StaffToday.None"]</p>
+                        }
+                        else
+                        {
+                            <ul class="list-unstyled mb-0 kb-dash-list">
+                                @foreach (var st in summary.StaffWorkingToday)
+                                {
+                                    <li class="d-flex align-items-center gap-2 py-2 border-top" data-kb-staff-today="@st.StaffId">
+                                        <span class="flex-grow-1 text-truncate">@st.DisplayName
+                                            @if (st.HasTimeOff)
+                                            {
+                                                <span class="badge kb-status-badge ms-1">@L["Dashboard.TimeOff"]</span>
+                                            }
+                                        </span>
+                                        <span class="small text-body-secondary text-nowrap">@L["Dashboard.StaffLoad", st.AppointmentCount, st.UtilisationPercent is { } sp ? sp + "%" : "–"]</span>
+                                    </li>
+                                }
+                            </ul>
+                        }
+                    </div>
+                </section>
+            }
+        </div>
+    </div>
+    <section class="card kb-card mb-3" aria-labelledby="kb-dashboard-activity" data-kb-dashboard-activity>
+        <div class="card-body">
+            <h2 class="h6 mb-2" id="kb-dashboard-activity">@L["Dashboard.Activity"]</h2>
+            @if (summary.Activity.Count == 0)
+            {
+                <p class="text-body-secondary small mb-0" data-kb-empty="activity">@L["Dashboard.Activity.None"]</p>
+            }
+            else
+            {
+                <ul class="list-unstyled mb-0 kb-dash-list">
+                    @foreach (var e in summary.Activity)
+                    {
+                        <li class="d-flex flex-wrap gap-2 py-2 border-top small" data-kb-activity="@e.HistoryId">
+                            <span class="text-body-secondary kb-dash-when">@Model.Local(e.ChangedUtc).ToString("g", System.Globalization.CultureInfo.CurrentCulture)</span>
+                            <span class="flex-grow-1">
+                                @(e.FromStatusCode is null or "Reserved"
+                                    ? L[e.Source == "Public" ? "Dashboard.Activity.NewOnline" : "Dashboard.Activity.New", e.CustomerName ?? e.BookingReference, Model.Local(e.StartUtc).ToString("g", System.Globalization.CultureInfo.CurrentCulture)]
+                                    : L["Dashboard.Activity.Changed", e.CustomerName ?? e.BookingReference, L["AppointmentStatus." + e.ToStatusCode]])
+                            </span>
+                        </li>
+                    }
+                </ul>
+            }
+        </div>
+    </section>
+}
 <div class="row g-3">
     <div class="col-lg-7">
         <div class="card kb-card h-100">

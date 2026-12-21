@@ -1,0 +1,65 @@
+@model AdminLogsViewModel
+@{
+    ViewData["Title"] = L["Admin.Nav.Logs"];
+    var n = System.Globalization.CultureInfo.CurrentCulture;
+}
+<div class="kb-page-header">
+    <div>
+        <h1 class="h4 mb-1">@L["Admin.Nav.Logs"]</h1>
+        <p class="text-body-secondary small mb-0">@L["Admin.Logs.Help"]</p>
+    </div>
+</div>
+<section class="card kb-card mb-3" aria-labelledby="kb-admin-audit-title">
+    <div class="card-body">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <h2 class="h6 mb-0" id="kb-admin-audit-title">@L["Admin.Logs.Audit"]</h2>
+            <form method="get" action="/admin/logs" class="d-flex gap-2">
+                @if (Model.Business is { } business)
+                {
+                    <input type="hidden" name="business" value="@business" />
+                }
+                <label class="visually-hidden" for="kb-log-action">@L["Admin.Field.Action"]</label>
+                <input class="form-control form-control-sm" id="kb-log-action" name="action" value="@Model.Action" placeholder="@L["Admin.Logs.ActionFilter"]" maxlength="100" />
+                <button class="btn btn-outline-primary btn-sm" type="submit">@L["Admin.Filter"]</button>
+            </form>
+        </div>
+        <partial name="_AdminAuditTable" model="Model.Entries" />
+        @if (Model.Entries.Count >= 100)
+        {
+            <a class="btn btn-outline-primary btn-sm mt-3" href="/admin/logs?before=@Model.Entries[^1].Id@(Model.Business is { } b ? "&business=" + b : "")@(Model.Action is { } a ? "&action=" + Uri.EscapeDataString(a) : "")">@L["Admin.Logs.Older"]</a>
+        }
+    </div>
+</section>
+@if (Model.NotificationFailures.Count > 0 || Model.Business is null)
+{
+    <section class="card kb-card" id="kb-notification-failures" aria-labelledby="kb-admin-notification-failures" data-kb-admin-notification-failures>
+        <div class="card-body">
+            <h2 class="h6 mb-1" id="kb-admin-notification-failures">@L["Admin.Notifications.Failures"]</h2>
+            <p class="small text-body-secondary">@L["Admin.Notifications.Help"]</p>
+            @if (Model.NotificationFailures.Count == 0)
+            {
+                <p class="text-body-secondary small mb-0" data-kb-empty="notifications">@L["Admin.Notifications.None"]</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-sm kb-admin-table mb-0">
+                        <thead><tr><th scope="col">@L["Admin.Field.When"]</th><th scope="col">@L["Admin.Field.Business"]</th><th scope="col">@L["Admin.Field.Kind"]</th><th scope="col">@L["Admin.Field.Status"]</th><th scope="col">@L["Admin.Webhooks.Error"]</th></tr></thead>
+                        <tbody>
+                            @foreach (var f in Model.NotificationFailures)
+                            {
+                                <tr data-kb-notification-failure="@f.Id">
+                                    <td class="small text-nowrap">@f.CreatedUtc.ToString("g", n)</td>
+                                    <td><a href="/admin/businesses/@f.TenantId">@f.BusinessName</a></td>
+                                    <td class="small">@f.Kind · @f.Channel</td>
+                                    <td class="small">@f.StatusCode@(f.SmsStatus is { } s ? " · " + s : "")</td>
+                                    <td class="small">@(f.SmsErrorCode ?? f.Reason ?? f.LastError)</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </section>
+}

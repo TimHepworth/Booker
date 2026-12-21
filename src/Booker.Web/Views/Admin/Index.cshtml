@@ -1,0 +1,62 @@
+@model Booker.Application.Administration.PlatformStatistics
+@{
+    ViewData["Title"] = L["Admin.Overview.Title"];
+    var n = System.Globalization.CultureInfo.CurrentCulture;
+    (string Key, int Value, string? Link)[] tiles =
+    [
+        ("Admin.Stat.Businesses", Model.Businesses, "/admin/businesses"),
+        ("Admin.Stat.ActiveBusinesses", Model.ActiveBusinesses, null),
+        ("Admin.Stat.NewBusinesses", Model.NewBusinesses, null),
+        ("Admin.Stat.Users", Model.Users, null),
+        ("Admin.Stat.Bookings", Model.Bookings, null),
+        ("Admin.Stat.OnlineBookings", Model.OnlineBookings, null),
+        ("Admin.Stat.SmsSent", Model.SmsSent, "/admin/sms-pricing"),
+        ("Admin.Stat.SmsCreditsHeld", Model.SmsCreditsHeld, "/admin/sms-pricing"),
+        ("Admin.Stat.PaidSubscriptions", Model.PaidSubscriptions, null),
+        ("Admin.Stat.SubscriptionsAtRisk", Model.SubscriptionsAtRisk, "/admin/businesses"),
+        ("Admin.Stat.WebhookFailures", Model.WebhookFailures, "/admin/transactions#kb-webhooks"),
+        ("Admin.Stat.NotificationFailures", Model.NotificationFailures, "/admin/logs#kb-notification-failures"),
+    ];
+}
+<div class="kb-page-header">
+    <div>
+        <h1 class="h4 mb-1">@L["Admin.Overview.Title"]</h1>
+        <p class="text-body-secondary mb-0 small">@L["Admin.Overview.Period", 30]</p>
+    </div>
+</div>
+<section class="row g-3 mb-3" aria-label="@L["Admin.Overview.Title"]" data-kb-admin-stats>
+    @foreach (var tile in tiles)
+    {
+        <div class="col-6 col-md-4 col-xl-3">
+            <div class="card kb-card kb-stat h-100"><div class="card-body">
+                <p class="kb-stat-label mb-1">@L[tile.Key]</p>
+                <p class="kb-stat-value mb-0" data-kb-admin-stat="@tile.Key">@tile.Value.ToString("N0", n)</p>
+                @if (tile.Link is { } link && tile.Value > 0)
+                {
+                    <p class="kb-stat-note mb-0"><a href="@link">@L["Admin.Review"]</a></p>
+                }
+            </div></div>
+        </div>
+    }
+</section>
+<section class="card kb-card" aria-labelledby="kb-admin-plans">
+    <div class="card-body">
+        <h2 class="h6 mb-3" id="kb-admin-plans">@L["Admin.Overview.ByPlan"]</h2>
+        @if (Model.BusinessesByPlan.Count == 0)
+        {
+            <p class="text-body-secondary small mb-0">@L["Admin.Businesses.None"]</p>
+        }
+        else
+        {
+            <table class="table table-sm kb-admin-table mb-0">
+                <thead><tr><th scope="col">@L["Admin.Field.Plan"]</th><th scope="col" class="kb-num">@L["Admin.Stat.Businesses"]</th></tr></thead>
+                <tbody>
+                    @foreach (var p in Model.BusinessesByPlan)
+                    {
+                        <tr data-kb-plan-count="@p.PlanCode"><td>@L["Plan.Name." + p.PlanCode]</td><td class="kb-num">@p.Businesses.ToString("N0", n)</td></tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </div>
+</section>
