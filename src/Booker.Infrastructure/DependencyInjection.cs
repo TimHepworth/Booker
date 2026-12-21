@@ -61,6 +61,16 @@ public static class DependencyInjection
         services.AddScoped<IAvailabilityRepository, AvailabilityRepository>();
         services.AddScoped<Booker.Application.Diary.IDiaryRepository, DiaryRepository>();
         services.AddScoped<IAppointmentStatusRepository, AppointmentStatusRepository>();
+        services.AddScoped<IRecurrenceRepository, RecurrenceRepository>();
+        services.AddScoped<IWaitingListRepository, WaitingListRepository>();
+        services.AddScoped<ICustomerPackageRepository, CustomerPackageRepository>();
+        services.AddScoped<AppointmentLinkRepository>();
+        services.AddScoped<IAppointmentLinkRepository>(sp => sp.GetRequiredService<AppointmentLinkRepository>());
+        services.AddScoped<IAttendanceRepository>(sp => sp.GetRequiredService<AppointmentLinkRepository>());
+        services.AddScoped<IServiceAreaRepository, ServiceAreaRepository>();
+        services.AddScoped<ISchedulePeriodRepository, SchedulePeriodRepository>();
+        services.AddScoped<IServicePackageRepository, ServicePackageRepository>();
+        services.AddScoped<IResourceCombinationRepository, ResourceCombinationRepository>();
 
         services.AddScoped<IUserStore<BookerUser>, BookerUserStore>();
         services.AddScoped<IRoleStore<BookerRole>, BookerRoleStore>();

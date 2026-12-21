@@ -279,6 +279,71 @@ public static class KbProcedures
     {
         public static readonly StoredProcedure Add = new("dbo.KB_SP_AppointmentAttendee_Add");
         public static readonly StoredProcedure Remove = new("dbo.KB_SP_AppointmentAttendee_Remove");
+        public static readonly StoredProcedure SetAttendance = new("dbo.KB_SP_AppointmentAttendee_SetAttendance");
+    }
+
+    public static class AppointmentLink
+    {
+        public static readonly StoredProcedure Add = new("dbo.KB_SP_AppointmentLink_Add");
+        public static readonly StoredProcedure List = new("dbo.KB_SP_AppointmentLink_List");
+    }
+
+    public static class RecurrenceRule
+    {
+        public static readonly StoredProcedure Create = new("dbo.KB_SP_RecurrenceRule_Create");
+        public static readonly StoredProcedure Attach = new("dbo.KB_SP_RecurrenceRule_Attach");
+        public static readonly StoredProcedure Get = new("dbo.KB_SP_RecurrenceRule_Get");
+        public static readonly StoredProcedure SetMaterialised = new("dbo.KB_SP_RecurrenceRule_SetMaterialised");
+        public static readonly StoredProcedure End = new("dbo.KB_SP_RecurrenceRule_End");
+        public static readonly StoredProcedure ListDue = new("dbo.KB_SP_RecurrenceRule_ListDue");
+    }
+
+    public static class RecurrenceExceptionDate
+    {
+        public static readonly StoredProcedure Set = new("dbo.KB_SP_RecurrenceException_Set");
+    }
+
+    public static class WaitingList
+    {
+        public static readonly StoredProcedure Add = new("dbo.KB_SP_WaitingList_Add");
+        public static readonly StoredProcedure Get = new("dbo.KB_SP_WaitingList_Get");
+        public static readonly StoredProcedure ListOpen = new("dbo.KB_SP_WaitingList_ListOpen");
+        public static readonly StoredProcedure Offer = new("dbo.KB_SP_WaitingList_Offer");
+        public static readonly StoredProcedure Close = new("dbo.KB_SP_WaitingList_Close");
+        public static readonly StoredProcedure ExpireOffers = new("dbo.KB_SP_WaitingList_ExpireOffers");
+    }
+
+    public static class ServicePackage
+    {
+        public static readonly StoredProcedure List = new("dbo.KB_SP_ServicePackage_List");
+        public static readonly StoredProcedure Save = new("dbo.KB_SP_ServicePackage_Save");
+    }
+
+    public static class CustomerPackage
+    {
+        public static readonly StoredProcedure Sell = new("dbo.KB_SP_CustomerPackage_Sell");
+        public static readonly StoredProcedure ListForCustomer = new("dbo.KB_SP_CustomerPackage_ListForCustomer");
+        public static readonly StoredProcedure Redeem = new("dbo.KB_SP_CustomerPackage_Redeem");
+        public static readonly StoredProcedure Return = new("dbo.KB_SP_CustomerPackage_Return");
+    }
+
+    public static class ServiceArea
+    {
+        public static readonly StoredProcedure List = new("dbo.KB_SP_ServiceArea_List");
+        public static readonly StoredProcedure Save = new("dbo.KB_SP_ServiceArea_Save");
+        public static readonly StoredProcedure Match = new("dbo.KB_SP_ServiceArea_Match");
+    }
+
+    public static class SchedulePeriod
+    {
+        public static readonly StoredProcedure List = new("dbo.KB_SP_SchedulePeriod_List");
+        public static readonly StoredProcedure Save = new("dbo.KB_SP_SchedulePeriod_Save");
+    }
+
+    public static class ResourceCombination
+    {
+        public static readonly StoredProcedure List = new("dbo.KB_SP_ResourceCombination_List");
+        public static readonly StoredProcedure Save = new("dbo.KB_SP_ResourceCombination_Save");
     }
 
     public static class AppointmentStatus

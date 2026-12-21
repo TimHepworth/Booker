@@ -30,7 +30,11 @@ public sealed record DiaryAppointment(
     int ServiceCount,
     byte[] RowVersion,
     IReadOnlyList<DiaryAllocation> Staff,
-    IReadOnlyList<DiaryAllocation> Resources);
+    IReadOnlyList<DiaryAllocation> Resources)
+{
+    /// <summary>The appointment is an occurrence of a recurring series.</summary>
+    public bool Repeats { get; init; }
+}
 
 public enum DiaryOwnerKind
 {
@@ -60,7 +64,10 @@ public sealed record DiaryFeed(
 public sealed record DiaryRow(
     long AppointmentId, string BookingReference, int? LocationId, DateTime StartUtc, DateTime EndUtc, string StatusCode, string? SubStatusCode,
     int Capacity, int PlacesTaken, decimal? PriceAmount, string CurrencyCode, string? Title, string? CustomerName, int? ServiceId,
-    string? ServiceName, string ColourKey, int ServiceCount, byte[] RowVersion);
+    string? ServiceName, string ColourKey, int ServiceCount, byte[] RowVersion)
+{
+    public bool Repeats { get; init; }
+}
 
 /// <summary>An allocation row of KB_SP_Appointment_ListForDiary, in UTC.</summary>
 public sealed record DiaryAllocationRow(long AppointmentId, int OwnerId, DateTime StartUtc, DateTime EndUtc, DateTime BlockStartUtc, DateTime BlockEndUtc);

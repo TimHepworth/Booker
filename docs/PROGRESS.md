@@ -4,14 +4,52 @@ _Last updated: 21 Dec 2026_
 
 ## Current phase
 
-**Phase 5: Universal diary interface**, implemented and tested, **awaiting Tim's review**.
-Phases 0–4 are merged (PR #1, #2, #3, #5, #6), with the SQL Server 2019 fix (PR #4). The engine is frozen
-under change control (ADR-046); Phase 5 made one recorded change to it (ADR-047).
+**Phase 6: Advanced booking**, implemented and tested, **awaiting Tim's review**.
+Phases 0–5 are merged (PR #1, #2, #3, #5, #6, #7), with the SQL Server 2019 fix (PR #4). The engine is frozen
+under change control (ADR-046); Phase 6 made four recorded, configuration-driven changes to it (ADR-056) and
+used the existing `Recurrence` booking source for the horizon job (ADR-053).
 
 ## Build status
 
-`dotnet build Booker.sln`: succeeded, 0 warnings, 0 errors (21 Dec 2026). All 396 tests pass.
+`dotnet build Booker.sln`: succeeded, 0 warnings, 0 errors (21 Dec 2026). All 431 tests pass.
 See [TEST_RESULTS.md](TEST_RESULTS.md).
+
+## Phase 6 completion report (spec §45)
+
+| | |
+|---|---|
+| **PHASE** | 6: Advanced booking |
+| **STATUS** | Complete, pending review |
+| **IMPLEMENTED** | Recurrence (daily, weekly on chosen days, fortnightly, monthly; count, end date or term; conflicts reported and skipped or booked at another time; "this and following" changes and cancellations; horizon job); group sessions with attendees, attendance and places; waiting lists for a session or a service and time, offered on cancellation or attendee removal, accepted through the engine, expiring and passing on; several services per booking, back to back or side by side; session packages (set up, sold in person, redeemed per attendee, returned on cancellation); travel time per service area; service areas by postcode prefix with their staff; resource combinations; linked appointments (follow-up, collection); terms and seasons. Diary editor: extra services, package, repeat, "this and following", series conflicts, attendees with attendance and packages, add to waiting list, waiting-list actions, links and "book follow-up". Set-up screens for packages, service areas, terms and combinations, and packages on the customer page, each only when its capability is on. Background worker for holds, offers and series |
+| **DATABASE OBJECTS CREATED** | Migration `0006_Advanced_Booking.sql` (13 tables, 3 columns, table type `KB_TT_Text`); 29 procedures (151 in total), 4 changed. See DATABASE §4.8 |
+| **FILES CREATED OR MODIFIED** | `RecurrencePattern` (Domain); `RecurrenceService`, `WaitingListService`, `PackageService`, `AppointmentExtrasService` (with `BookingMaintenanceService`), guards, models, `UnitOfWorkExtensions`; engine changes in `BookingPlanner`, `BookingRequirements`, `ResourceAllocationService`, `AppointmentBookingService`, `BookingRulesService`, `BookingConfiguration`, `CapabilityCatalog`; repositories and `KbProcedures`; `DiaryController(.Extras)`, `BookingSetupController`, `CustomersController`, `BookingMaintenanceWorker`; views (diary editor, four set-up screens, customer packages, navigation); `editor.js`, new `extras.js`, `diary.js`; styles; 161 English and French strings; tests; docs (DECISIONS ADR-051 to 057, DATABASE, ARCHITECTURE, TEMPLATE_SCHEMA, ENGINE_FREEZE_REVIEW, TEST_RESULTS, PROGRESS) |
+| **TESTS EXECUTED** | 431: unit 250 (including 15 Node tests run as one), architecture 42, integration 122, end-to-end 17. All passed |
+| **BUILD RESULT** | Succeeded, 0 warnings |
+| **ARCHITECTURAL COMPLIANCE** | Pass: no inline SQL; every capability on and off through configuration only; engine changes recorded under freeze control |
+| **STORED PROCEDURE COMPLIANCE** | Pass: tenant-scoped (except the two platform job procedures, which return the tenant with each row), catalogued, no dynamic SQL |
+| **TENANT ISOLATION** | Pass: every new procedure checks ids against the tenant; existing isolation tests pass |
+| **THEME / LOCALISATION COMPLIANCE** | Pass: new strings in English and French (parity test); end-to-end in light and dark with axe |
+| **INDUSTRY INDEPENDENCE** | Pass: the same code serves a tutor (recurrence, packages, terms), classes (capacity, waiting list, attendance), mobile staff (areas) and rooms (combinations), configured only |
+| **REQUIRED TESTS** | Recurrence across DST in London and Paris; capacity concurrency; waiting-list offer on cancellation; package balance under concurrency: all present and passing (TEST_RESULTS) |
+| **KNOWN ISSUES** | See below |
+| **NEXT PHASE** | Phase 7: Industry catalogue, after review |
+
+### Phase 6 notes and known limitations
+
+* Waiting-list offers do not hold places: whoever books first gets them, and accepting can then fail. Offers
+  are not sent to customers yet (email and SMS in Phase 12); staff see and act on them in the editor.
+* Packages are sold and paid in person; online purchase comes with Stripe (Phase 10). A package used when
+  booking a series pays for the first occurrence only.
+* "This and following" moves this occurrence and splits the series in one transaction; the new series'
+  occurrences are then created one by one, like any series. Dragging in the diary moves one occurrence only.
+* Terms constrain recurrence only (a series stops at the end of term); they don't block bookings outside term.
+* Parallel services are served by the same staff team; different people for services at the same time would
+  need a separate booking.
+* A party size for combinations comes from an appointment field that counts attendees (templates set it; the
+  field editor can't yet).
+* The background worker runs in the web host every five minutes; with several instances it runs on each (safe,
+  see ADR-053) until Phase 15 decides the hosting.
+* There is no waiting-list overview screen yet; waiting lists are managed from each session in the diary.
 
 ## Phase 5 completion report (spec §45)
 
@@ -267,11 +305,13 @@ Tim's Phase 0 focus points:
 * Phase 1 foundation.
 * Phase 2 template configuration and SQL script migrations.
 * Phase 3 core business management.
-* Phase 4 generic booking engine (this report).
+* Phase 4 generic booking engine.
+* Phase 5 universal diary.
+* Phase 6 advanced booking (this report).
 
 ## Outstanding requirements
 
-* Phases 5–15 (see DEVELOPMENT_PLAN.md).
+* Phases 7–15 (see DEVELOPMENT_PLAN.md).
 * Phase 1 follow-ups listed under known issues.
 * Commit DEPLOYMENT.md in Phase 15.
 
@@ -282,9 +322,9 @@ Tim's Phase 0 focus points:
 | Q1 | Hosting target | Host-agnostic design; Azure UK South suggested | Phase 15 |
 | Q3 | Stripe Connect account configuration | Direct charges, business as merchant (ADR-017) | Phase 10 |
 | Q4 | SMS sender identity | Alphanumeric sender id | Phase 12 |
-| Q5 | Travel time source | Configured buffers; mapping API later | Phase 6 |
+| Q5 | Travel time source | Configured minutes, per service area since Phase 6; mapping API later | Later |
 | P1 | EUR prices for plans and SMS packages | Tim sets them in Stripe | Phase 10 |
 
 ## Next action
 
-Tim reviews the Phase 5 pull request. After approval, Phase 6 (Advanced booking) starts.
+Tim reviews the Phase 6 pull request. After approval, Phase 7 (Industry catalogue) starts.

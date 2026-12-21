@@ -16,9 +16,11 @@ public sealed record AllocationInput(
     IReadOnlyList<int> RequestedResourceIds,
     bool CheckWorkingHours,
     bool AllowStaffOverlap,
-    int MinimumSpaceCapacity);
+    int MinimumSpaceCapacity,
+    IReadOnlyList<ResourceCombination>? Combinations = null);
 
-public sealed record AllocationResult(IReadOnlyList<PlannedAllocation> Staff, IReadOnlyList<PlannedAllocation> Resources);
+/// <param name="Combined">The services (by sequence number) whose space is a combination of resources.</param>
+public sealed record AllocationResult(IReadOnlyList<PlannedAllocation> Staff, IReadOnlyList<PlannedAllocation> Resources, IReadOnlySet<int> Combined);
 
 /// <summary>
 /// Chooses concrete staff and resources for the requirements (ARCHITECTURE §7.2), respecting who provides each
@@ -36,8 +38,9 @@ public static class ResourceAllocationService
         ArgumentNullException.ThrowIfNull(context);
 
         var staff = AllocateStaff(input, requirements.Where(r => r.Kind == RequirementKind.Staff).ToList(), context);
-        var resources = AllocateResources(input, requirements.Where(r => r.Kind == RequirementKind.Resource).ToList(), context);
-        return new AllocationResult(staff, resources);
+        var combined = new HashSet<int>();
+        var resources = AllocateResources(input, requirements.Where(r => r.Kind == RequirementKind.Resource).ToList(), context, combined);
+        return new AllocationResult(staff, resources, combined);
     }
 
     private static List<PlannedAllocation> AllocateStaff(AllocationInput input, List<BookingRequirement> requirements, AvailabilityContext context)
@@ -165,12 +168,19 @@ public static class ResourceAllocationService
         return true;
     }
 
-    private static List<PlannedAllocation> AllocateResources(AllocationInput input, List<BookingRequirement> requirements, AvailabilityContext context)
+    private static List<PlannedAllocation> AllocateResources(
+        AllocationInput input, List<BookingRequirement> requirements, AvailabilityContext context, HashSet<int> combined)
     {
         var result = new List<PlannedAllocation>();
         foreach (var requirement in requirements)
         {
             var allocated = TryAllocate(input, requirement, context, result);
+            if (allocated is null && TryCombination(input, requirement, context, result) is { } combination)
+            {
+                allocated = combination;
+                combined.Add(requirement.SequenceNo);
+            }
+
             if (allocated is null)
             {
                 if (requirement.IsOptional)
@@ -235,6 +245,56 @@ public static class ResourceAllocationService
             if (needed == 0)
             {
                 return chosen;
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>
+    /// When no single space will do (all taken, or none big enough for the party), a combination of spaces of the
+    /// right type that are all free can be booked together, smallest first. Only where the business allows
+    /// combinations, only for a requirement of one space, and with named resources only a combination made of them.
+    /// </summary>
+    private static List<PlannedAllocation>? TryCombination(
+        AllocationInput input, BookingRequirement requirement, AvailabilityContext context, List<PlannedAllocation> tentative)
+    {
+        if (!input.Configuration.AllowResourceCombinations || input.Combinations is not { Count: > 0 } combinations || requirement.Quantity != 1)
+        {
+            return null;
+        }
+
+        var options = input.Lines[requirement.SequenceNo - 1].Details.ResourceOptions;
+        var named = input.RequestedResourceIds.ToHashSet();
+        var usable = input.Resources
+            .Where(r => r.ResourceTypeId == requirement.ResourceTypeId && r.IsActive && r.IsBookable)
+            .Where(r => r.LocationId is null || input.LocationId is null || r.LocationId == input.LocationId)
+            .Where(r => options.Count == 0 || options.Any(o => o.ResourceId == r.ResourceId))
+            .Where(r => context.Resources.TryGetValue(r.ResourceId, out var calendar) && !calendar.IsPooled)
+            .Select(r => r.ResourceId)
+            .ToHashSet();
+        var namesThisType = named.Overlaps(usable);
+
+        var ordered = combinations
+            .Where(c => c.IsActive && c.ResourceTypeId == requirement.ResourceTypeId && c.ResourceIds.Count > 1 && c.ResourceIds.All(usable.Contains))
+            .Where(c => !namesThisType || c.ResourceIds.All(named.Contains))
+            .OrderBy(c => c.ResourceIds.Sum(id => context.Resources[id].Capacity))
+            .ThenBy(c => c.SortOrder)
+            .ThenBy(c => c.ResourceCombinationId);
+
+        foreach (var combination in ordered)
+        {
+            if (combination.ResourceIds.Sum(id => context.Resources[id].Capacity) < input.MinimumSpaceCapacity)
+            {
+                continue;
+            }
+
+            var free = combination.ResourceIds.All(id =>
+                (!input.CheckWorkingHours || context.ResourceAvailable(id, requirement.Span, input.TimeZoneId))
+                && context.ResourceSpare(id, requirement.Block, tentative) >= 1);
+            if (free)
+            {
+                return [.. combination.ResourceIds.Order().Select(id => new PlannedAllocation(id, requirement.SequenceNo, 1, requirement.Span, requirement.Block))];
             }
         }
 

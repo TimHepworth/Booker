@@ -25,7 +25,7 @@ namespace Booker.Web.Controllers;
 /// Reading needs Appointments.View; every change needs Appointments.Manage.
 /// </summary>
 [RequirePermission(Permissions.AppointmentsView)]
-public sealed class DiaryController(
+public sealed partial class DiaryController(
     ITenantContext tenant,
     CurrentConfiguration baseConfiguration,
     CurrentConfiguration configuration,
@@ -39,6 +39,11 @@ public sealed class DiaryController(
     ILocationRepository locations,
     IServiceRepository services,
     ICustomerRepository customers,
+    RecurrenceService recurrence,
+    AppointmentExtrasService extras,
+    PackageService packages,
+    WaitingListService waitingLists,
+    ISchedulePeriodRepository periods,
     TimeProvider clock) : ManagementControllerBase(tenant, baseConfiguration, customFields, localizer)
 {
     private const string LocalFormat = "yyyy-MM-dd'T'HH:mm";
@@ -116,6 +121,20 @@ public sealed class DiaryController(
             Statuses = [.. catalogue.Statuses.OrderBy(s => s.SortOrder).Select(s => new DiaryStatusOption(s.Code, StatusLabel(s.Code), s.IsTerminal, s.IsCancellation))],
             Transitions = catalogue.Statuses.ToDictionary(s => s.Code, s => (IReadOnlyList<string>)[.. catalogue.NextStatuses(s.Code)], StringComparer.Ordinal),
             Terms = terms,
+            MaxServices = Math.Max(1, engine.MaxServicesPerBooking),
+            RepeatFrequencies = [.. CapabilityCatalog.RecurrenceFrequencies.Where(f => engine.Recurrence && engine.RecurrenceFrequencies.Contains(f))
+                .Select(f => new DiaryStatusOption(f, L["Recurrence.Frequency." + f].Value, false, false))],
+            MaxOccurrences = engine.MaxOccurrences,
+            SchedulePeriods = engine.SchedulePeriodKinds.Count == 0 ? []
+                : [.. (await periods.ListAsync(Tenant.TenantId, cancellationToken).ConfigureAwait(false))
+                    .Where(p => p.IsActive && p.EndLocalDate >= today && engine.SchedulePeriodKinds.Contains(p.Kind))
+                    .Select(p => new DiaryOption(p.SchedulePeriodId, p.Name))],
+            GroupSessions = engine.GroupSessions,
+            WaitingList = engine.WaitingList,
+            Packages = engine.SessionPackages,
+            AttendanceStatuses = [.. engine.AttendanceStatuses.Select(a => new DiaryStatusOption(a, L["Attendance." + a].Value, false, false))],
+            LinkKinds = [.. engine.LinkKinds.Select(k => new DiaryStatusOption(k, L["Links.Kind." + k].Value, false, false))],
+            FollowUpDays = engine.DefaultFollowUpDays,
         };
 
         ViewData["Title"] = terms["appointmentPlural"];
@@ -151,7 +170,7 @@ public sealed class DiaryController(
                     a.AppointmentId, a.BookingReference, Local(a.Start), Local(a.End), a.StatusCode, StatusLabel(a.StatusCode), a.Title, a.CustomerName,
                     a.PlacesTaken, a.Capacity, a.ServiceId, a.ServiceName, a.ServiceCount, a.ColourKey,
                     a.PriceAmount is { } price ? Money.Format(price, a.CurrencyCode) : null, RowVersionText(a.RowVersion),
-                    [.. a.Staff.Select(Allocation)], [.. a.Resources.Select(Allocation)]))],
+                    [.. a.Staff.Select(Allocation)], [.. a.Resources.Select(Allocation)], a.Repeats))],
                 [.. feed.Unavailable.Select(s => new DiaryShadeDto(s.OwnerKind.ToString(), s.OwnerId, s.Date.ToString(DateFormat, CultureInfo.InvariantCulture), s.StartMinute, s.EndMinute))]));
         }
         catch (BookerException exception) when (exception is DomainValidationException)
@@ -188,7 +207,7 @@ public sealed class DiaryController(
             appointment.InternalNotes,
             appointment.PriceAmount is { } price ? Money.Format(price, appointment.CurrencyCode) : null,
             appointment.DepositAmount > 0 ? Money.Format(appointment.DepositAmount, appointment.CurrencyCode) : null,
-            fieldValues));
+            fieldValues, [.. details.Services.Select(s => s.ServiceId)], appointment.RecurrenceRuleId is not null, appointment.Capacity));
     }
 
     [HttpGet("/app/diary/customers")]
@@ -216,7 +235,45 @@ public sealed class DiaryController(
                 return InvalidForm();
             }
 
-            var result = await booking.CreateAsync(request, cancellationToken).ConfigureAwait(false);
+            if (!string.IsNullOrEmpty(form.RepeatFrequency))
+            {
+                if (!Enum.TryParse<RecurrenceFrequency>(form.RepeatFrequency, out var frequency) || !Enum.IsDefined(frequency))
+                {
+                    return Refused("Recurrence.FrequencyNotAllowed", StatusCodes.Status422UnprocessableEntity);
+                }
+
+                var weekly = frequency is RecurrenceFrequency.Weekly or RecurrenceFrequency.Fortnightly;
+                var mask = weekly && form.RepeatWeekdays.Count > 0 ? form.RepeatWeekdays.Aggregate(0, (all, bit) => all | bit) : (int?)null;
+                var series = await recurrence.CreateSeriesAsync(request,
+                    new RecurrenceRequest(frequency, form.RepeatInterval ?? 1, mask, null, form.RepeatUntil, form.RepeatCount, form.RepeatPeriodId),
+                    cancellationToken).ConfigureAwait(false);
+                var first = series.Created[0].AppointmentId;
+                if (form.CustomerPackageId is { } seriesPackage)
+                {
+                    await RedeemPrimaryAsync(first, seriesPackage, cancellationToken).ConfigureAwait(false);
+                }
+
+                var seriesMessage = L["Diary.Saved.Series", series.Created.Count].Value;
+                if (series.Conflicts.Count > 0)
+                {
+                    seriesMessage += " " + L["Diary.Saved.SeriesConflicts", series.Conflicts.Count].Value;
+                }
+
+                return Json(new DiarySavedDto(first, string.Empty, seriesMessage));
+            }
+
+            var result = await InTransactionAsync(async () =>
+            {
+                var created = form.LinkFromId is { } linkFrom && !string.IsNullOrEmpty(form.LinkKind)
+                    ? await extras.BookLinkedAsync(linkFrom, form.LinkKind, request, cancellationToken).ConfigureAwait(false)
+                    : await booking.CreateAsync(request, cancellationToken).ConfigureAwait(false);
+                if (form.CustomerPackageId is { } package)
+                {
+                    await RedeemPrimaryAsync(created.AppointmentId, package, cancellationToken).ConfigureAwait(false);
+                }
+
+                return created;
+            }, cancellationToken).ConfigureAwait(false);
             return Json(new DiarySavedDto(result.AppointmentId, RowVersionText(result.RowVersion), L["Diary.Saved.Created", result.BookingReference].Value));
         }
         catch (BookerException exception) when (exception is not NotFoundException and not TenantAccessDeniedException)
@@ -250,13 +307,27 @@ public sealed class DiaryController(
             }
 
             rowVersion = await booking.UpdateAsync(id, rowVersion, request, cancellationToken).ConfigureAwait(false);
+            var message = L["Diary.Saved.Updated"].Value;
+            if (form.Scope == "following" && existing.Appointment.RecurrenceRuleId is not null)
+            {
+                // The edits above become the pattern for this occurrence and every later one (a new series from here).
+                var series = await recurrence.ChangeThisAndFollowingAsync(Tenant.TenantId, Tenant.UserId, id, rowVersion, request.StartUtc,
+                    cancellationToken: cancellationToken).ConfigureAwait(false);
+                rowVersion = (await appointments.GetAsync(Tenant.TenantId, id, cancellationToken).ConfigureAwait(false))!.Appointment.RowVersion;
+                message = L["Diary.Saved.SeriesUpdated", series.Created.Count + 1].Value;
+                if (series.Conflicts.Count > 0)
+                {
+                    message += " " + L["Diary.Saved.SeriesConflicts", series.Conflicts.Count].Value;
+                }
+            }
+
             if (!string.IsNullOrEmpty(form.Status) && form.Status != existing.Appointment.StatusCode)
             {
                 rowVersion = await booking.ChangeStatusAsync(Tenant.TenantId, Tenant.UserId, id, rowVersion, form.Status, cancellationToken: cancellationToken)
                     .ConfigureAwait(false);
             }
 
-            return Json(new DiarySavedDto(id, RowVersionText(rowVersion), L["Diary.Saved.Updated"].Value));
+            return Json(new DiarySavedDto(id, RowVersionText(rowVersion), message));
         }
         catch (BookerException exception) when (exception is not NotFoundException and not TenantAccessDeniedException)
         {
@@ -300,7 +371,8 @@ public sealed class DiaryController(
 
     [HttpPost("/app/diary/appointments/{id:long}/status")]
     [RequirePermission(Permissions.AppointmentsManage)]
-    public async Task<IActionResult> Status(long id, [FromForm] string? status, [FromForm] string? rowVersion, [FromForm] string? reason, CancellationToken cancellationToken)
+    public async Task<IActionResult> Status(
+        long id, [FromForm] string? status, [FromForm] string? rowVersion, [FromForm] string? reason, [FromForm] string? scope, CancellationToken cancellationToken)
     {
         if (string.IsNullOrEmpty(status))
         {
@@ -314,6 +386,12 @@ public sealed class DiaryController(
 
         try
         {
+            if (status == AppointmentStatusCatalogue.Cancelled && scope == "following")
+            {
+                await recurrence.CancelThisAndFollowingAsync(Tenant.TenantId, Tenant.UserId, id, reason, cancellationToken).ConfigureAwait(false);
+                return Json(new DiarySavedDto(id, string.Empty, L["Diary.Saved.SeriesCancelled"].Value));
+            }
+
             var changed = status == AppointmentStatusCatalogue.Cancelled
                 ? await booking.CancelAsync(Tenant.TenantId, Tenant.UserId, id, expected, reason, cancellationToken: cancellationToken).ConfigureAwait(false)
                 : await booking.ChangeStatusAsync(Tenant.TenantId, Tenant.UserId, id, expected, status, reason: reason, cancellationToken: cancellationToken).ConfigureAwait(false);
@@ -356,9 +434,21 @@ public sealed class DiaryController(
         var (location, zoneId) = await diary.PlaceAsync(Tenant.TenantId, form.LocationId, cancellationToken).ConfigureAwait(false);
         var startUtc = DiaryService.ToUtc(form.Date!.Value, form.Time!.Value, zoneId);
 
-        // The editor changes the first service; any further services of the appointment stay as they are.
+        // The first service, then the further services the editor shows when the business combines services (each keeps
+        // its length when it was already on the appointment in that place). Otherwise further services stay as they are.
         var lines = new List<BookingServiceLine> { new(form.ServiceId!.Value, engine.VariableDuration ? form.Duration : null) };
-        if (existing is not null)
+        if (engine.MaxServicesPerBooking > 1)
+        {
+            var extra = form.ExtraServiceIds.Where(v => v is not null).Select(v => v!.Value).ToList();
+            for (var i = 0; i < extra.Count; i++)
+            {
+                var kept = existing is not null && existing.Services.Count > i + 1 && existing.Services[i + 1].ServiceId == extra[i]
+                    ? existing.Services[i + 1].DurationMinutes
+                    : (int?)null;
+                lines.Add(new BookingServiceLine(extra[i], kept));
+            }
+        }
+        else if (existing is not null)
         {
             lines.AddRange(existing.Services.Skip(1).Select(s => new BookingServiceLine(s.ServiceId, s.DurationMinutes)));
         }
@@ -391,6 +481,15 @@ public sealed class DiaryController(
             FieldValues = fields,
             IgnoreWorkingHours = form.IgnoreWorkingHours,
         };
+    }
+
+    /// <summary>Pays for the main customer's place on a just-booked appointment with one of their packages.</summary>
+    private async Task RedeemPrimaryAsync(long appointmentId, long customerPackageId, CancellationToken cancellationToken)
+    {
+        var created = await appointments.GetAsync(Tenant.TenantId, appointmentId, cancellationToken).ConfigureAwait(false) ?? throw new NotFoundException();
+        var primary = created.ActiveAttendees.FirstOrDefault(a => a.IsPrimary) ?? created.ActiveAttendees.First();
+        await packages.RedeemAsync(Tenant.TenantId, Tenant.UserId, primary.AppointmentAttendeeId, customerPackageId, cancellationToken: cancellationToken)
+            .ConfigureAwait(false);
     }
 
     private UnprocessableEntityObjectResult InvalidForm()

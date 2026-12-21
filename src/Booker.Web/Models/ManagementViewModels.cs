@@ -545,6 +545,9 @@ public sealed class CustomerListModel
 
 public sealed class CustomerPageModel
 {
+    /// <summary>Prepaid session packages; null when the business doesn't sell them.</summary>
+    public CustomerPackagesModel? Packages { get; set; }
+
     public CustomerForm Form { get; set; } = new();
 
     public CustomerDetails? Details { get; set; }

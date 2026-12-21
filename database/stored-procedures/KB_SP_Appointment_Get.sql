@@ -12,7 +12,7 @@ BEGIN
 
     SELECT a.AppointmentId, a.PublicId, a.BookingReference, a.LocationId, a.AddressId, a.StartUtc, a.EndUtc, a.TimeZoneId,
            a.StatusCode, a.SubStatusCode, a.Capacity, a.PriceAmount, a.CurrencyCode, a.DepositAmount, a.HoldExpiresUtc, a.Source,
-           a.Title, a.InternalNotes, a.CreatedUtc, a.CreatedByUserId, a.RowVersion
+           a.Title, a.InternalNotes, a.CreatedUtc, a.CreatedByUserId, a.RowVersion, a.RecurrenceRuleId, a.OccurrenceLocalDate
       FROM dbo.KB_Appointments AS a
      WHERE a.TenantId = @TenantId AND a.AppointmentId = @AppointmentId;
 
@@ -32,7 +32,7 @@ BEGIN
      WHERE x.TenantId = @TenantId AND x.AppointmentId = @AppointmentId ORDER BY x.SequenceNo, x.StartUtc, x.ResourceId;
 
     SELECT t.AppointmentAttendeeId, t.CustomerId, c.DisplayName AS CustomerName, t.ServiceRecipientId, t.IsPrimary, t.Places,
-           t.AttendanceStatus, t.BookedUtc, t.CancelledUtc
+           t.AttendanceStatus, t.BookedUtc, t.CancelledUtc, t.CustomerPackageId
       FROM dbo.KB_AppointmentAttendees AS t
       JOIN dbo.KB_Customers AS c ON c.TenantId = t.TenantId AND c.CustomerId = t.CustomerId
      WHERE t.TenantId = @TenantId AND t.AppointmentId = @AppointmentId ORDER BY t.IsPrimary DESC, t.AppointmentAttendeeId;

@@ -1,0 +1,73 @@
+@model Booker.Web.Models.ResourceCombinationsPageModel
+@{
+    Layout = "_AppLayout";
+    ViewData["Title"] = L["Setup.Combinations.Title"].Value;
+    var resourcePlural = await Config.TermAsync("Term.Resource", plural: true);
+}
+<div class="kb-page-header">
+    <h1 class="h4 mb-0">@L["Setup.Combinations.Title"]</h1>
+</div>
+<p class="text-body-secondary small">@L["Setup.Combinations.Intro", resourcePlural]</p>
+
+@{
+    async Task Form(Booker.Application.Management.ResourceCombination? c)
+    {
+        var key = c?.ResourceCombinationId.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "new";
+        <form method="post" asp-antiforgery="true" action="/app/resource-combinations" data-kb-setup-form>
+            @if (c is not null)
+            {
+                <input type="hidden" name="Id" value="@c.ResourceCombinationId" />
+                <input type="hidden" name="RowVersion" value="@Convert.ToBase64String(c.RowVersion)" />
+            }
+            <div class="row g-2">
+                <div class="col-md-6">
+                    <label class="form-label small" for="combo-name-@key">@L["Setup.Name"]</label>
+                    <input class="form-control" id="combo-name-@key" name="Name" value="@c?.Name" maxlength="100" required />
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label small" for="combo-order-@key">@L["Setup.Combinations.Order"]</label>
+                    <input class="form-control" type="number" min="0" max="999" id="combo-order-@key" name="SortOrder" value="@(c?.SortOrder ?? 0)" />
+                </div>
+            </div>
+            <fieldset class="mt-2">
+                <legend class="form-label small">@resourcePlural</legend>
+                <div class="d-flex flex-wrap gap-3">
+                    @foreach (var r in Model.Resources)
+                    {
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="combo-@key-res-@r.ResourceId" name="ResourceIds" value="@r.ResourceId" checked="@(c?.ResourceIds.Contains(r.ResourceId) ?? false)" />
+                            <label class="form-check-label small" for="combo-@key-res-@r.ResourceId">@r.Name <span class="text-body-secondary">(@(r.TypeName ?? r.TypeKey))</span></label>
+                        </div>
+                    }
+                </div>
+            </fieldset>
+            <div class="d-flex gap-3 align-items-center mt-2">
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="combo-active-@key" name="IsActive" value="true" checked="@(c?.IsActive ?? true)" />
+                    <label class="form-check-label small" for="combo-active-@key">@L["Setup.Active"]</label>
+                </div>
+                <button type="submit" class="btn btn-primary btn-sm">@(c is null ? L["Setup.Add"] : L["Common.Save"])</button>
+            </div>
+        </form>
+    }
+}
+
+<div class="card kb-card mb-3">
+    <div class="card-body">
+        <h2 class="h6">@L["Setup.New"]</h2>
+        @{ await Form(null); }
+    </div>
+</div>
+@if (Model.Combinations.Count == 0)
+{
+    <div class="card kb-card kb-empty"><div class="card-body text-center text-body-secondary">@L["Setup.NoneYet"]</div></div>
+}
+@foreach (var c in Model.Combinations)
+{
+    <div class="card kb-card mb-2" id="item-@c.ResourceCombinationId" data-kb-setup-item>
+        <div class="card-body">
+            <h2 class="h6 mb-2">@c.Name @if (!c.IsActive) { <span class="badge text-bg-secondary">@L["Common.Inactive"]</span> }</h2>
+            @{ await Form(c); }
+        </div>
+    </div>
+}

@@ -1,0 +1,74 @@
+@model Booker.Web.Models.PackagesPageModel
+@{
+    Layout = "_AppLayout";
+    ViewData["Title"] = L["Setup.Packages.Title"].Value;
+    var serviceTerm = await Config.TermAsync("Term.Service");
+}
+<div class="kb-page-header">
+    <h1 class="h4 mb-0">@L["Setup.Packages.Title"]</h1>
+</div>
+<p class="text-body-secondary small">@L["Setup.Packages.Intro"]</p>
+
+@{
+    async Task Form(Booker.Application.Management.ServicePackage? p)
+    {
+        var key = p?.ServicePackageId.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "new";
+        <form method="post" asp-antiforgery="true" action="/app/packages" class="row g-2 align-items-end" data-kb-setup-form>
+            @if (p is not null)
+            {
+                <input type="hidden" name="Id" value="@p.ServicePackageId" />
+                <input type="hidden" name="RowVersion" value="@Convert.ToBase64String(p.RowVersion)" />
+            }
+            <div class="col-md-4">
+                <label class="form-label small" for="pkg-name-@key">@L["Setup.Name"]</label>
+                <input class="form-control" id="pkg-name-@key" name="Name" value="@p?.Name" maxlength="100" required />
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small" for="pkg-service-@key">@serviceTerm</label>
+                <select class="form-select" id="pkg-service-@key" name="ServiceId" required>
+                    @foreach (var s in Model.Services)
+                    {
+                        <option value="@s.ServiceId" selected="@(p?.ServiceId == s.ServiceId)">@s.Name</option>
+                    }
+                </select>
+            </div>
+            <div class="col-4 col-md-1">
+                <label class="form-label small" for="pkg-count-@key">@L["Setup.Packages.Sessions"]</label>
+                <input class="form-control" type="number" min="1" max="1000" id="pkg-count-@key" name="SessionCount" value="@p?.SessionCount" required />
+            </div>
+            <div class="col-4 col-md-2">
+                <label class="form-label small" for="pkg-price-@key">@L["Setup.Packages.Price"]</label>
+                <input class="form-control" type="number" min="0" step="0.01" id="pkg-price-@key" name="Price" value="@p?.PriceAmount.ToString(System.Globalization.CultureInfo.InvariantCulture)" required />
+            </div>
+            <div class="col-4 col-md-2">
+                <label class="form-label small" for="pkg-valid-@key">@L["Setup.Packages.ValidDays"]</label>
+                <input class="form-control" type="number" min="1" max="3650" id="pkg-valid-@key" name="ValidityDays" value="@p?.ValidityDays" />
+            </div>
+            <div class="col-auto form-check ms-1">
+                <input class="form-check-input" type="checkbox" id="pkg-active-@key" name="IsActive" value="true" checked="@(p?.IsActive ?? true)" />
+                <label class="form-check-label small" for="pkg-active-@key">@L["Setup.Active"]</label>
+            </div>
+            <div class="col-auto"><button type="submit" class="btn btn-primary btn-sm">@(p is null ? L["Setup.Add"] : L["Common.Save"])</button></div>
+        </form>
+    }
+}
+
+<div class="card kb-card mb-3">
+    <div class="card-body">
+        <h2 class="h6">@L["Setup.New"]</h2>
+        @{ await Form(null); }
+    </div>
+</div>
+@if (Model.Packages.Count == 0)
+{
+    <div class="card kb-card kb-empty"><div class="card-body text-center text-body-secondary">@L["Setup.NoneYet"]</div></div>
+}
+@foreach (var p in Model.Packages)
+{
+    <div class="card kb-card mb-2" id="item-@p.ServicePackageId" data-kb-setup-item>
+        <div class="card-body">
+            <h2 class="h6 mb-2">@p.Name @if (!p.IsActive) { <span class="badge text-bg-secondary">@L["Common.Inactive"]</span> }</h2>
+            @{ await Form(p); }
+        </div>
+    </div>
+}

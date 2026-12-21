@@ -17,7 +17,8 @@ public sealed record BookingBasis(
     int Capacity,
     int? AttendeeCount,
     IReadOnlyList<int> CandidateStaffIds,
-    IReadOnlyList<int> CandidateResourceIds);
+    IReadOnlyList<int> CandidateResourceIds,
+    IReadOnlyList<ResourceCombination>? Combinations = null);
 
 /// <summary>
 /// Plans a booking: loads what it needs, validates it, builds requirements, allocates staff and resources against
@@ -29,7 +30,9 @@ public sealed class BookingPlanner(
     ILocationRepository locations,
     ICustomerRepository customers,
     ICustomFieldRepository customFields,
-    IAvailabilityRepository availability)
+    IAvailabilityRepository availability,
+    IServiceAreaRepository serviceAreas,
+    IResourceCombinationRepository combinations)
 {
     /// <summary>The widest blocked interval around an appointment (buffers and travel), used to size calendar reads.</summary>
     private static readonly TimeSpan CalendarMargin = TimeSpan.FromDays(1);
@@ -85,6 +88,26 @@ public sealed class BookingPlanner(
 
         var addressId = await AddressAsync(request, configuration, cancellationToken).ConfigureAwait(false);
 
+        // Mobile staff: only those who cover the area the address is in, with that area's travel time.
+        if (configuration.ServiceAreas && addressId is { } address)
+        {
+            var area = await serviceAreas.MatchAsync(request.TenantId, address, cancellationToken).ConfigureAwait(false)
+                ?? throw new DomainValidationException("Booking.OutsideServiceArea");
+            if (request.StaffIds.Any(id => !area.StaffIds.Contains(id)))
+            {
+                throw new DomainValidationException("Booking.StaffOutsideArea");
+            }
+
+            lines = [.. lines.Select(l => l with
+            {
+                Details = l.Details with { StaffOptions = [.. l.Details.StaffOptions.Where(o => area.StaffIds.Contains(o.StaffId))] },
+            })];
+            if (configuration.TravelPerServiceArea && area.TravelMinutes is { } travel)
+            {
+                configuration = configuration with { TravelMinutes = travel };
+            }
+        }
+
         var needsResources = lines.Any(l => l.Details.Requirements.Any(r => r.Kind == RequirementKind.Resource)) && configuration.ResourceMode != AllocationMode.None;
         var resourceList = needsResources
             ? await resources.ListAsync(request.TenantId, cancellationToken: cancellationToken).ConfigureAwait(false)
@@ -98,8 +121,12 @@ public sealed class BookingPlanner(
 
         var staffIds = lines.SelectMany(l => l.Details.StaffOptions.Select(o => o.StaffId)).Concat(request.StaffIds).Distinct().ToList();
         var resourceIds = resourceList.Where(r => typeIds.Contains(r.ResourceTypeId)).Select(r => r.ResourceId).ToList();
+        IReadOnlyList<ResourceCombination> combinationList = needsResources && configuration.AllowResourceCombinations
+            ? [.. (await combinations.ListAsync(request.TenantId, cancellationToken).ConfigureAwait(false)).Where(c => c.IsActive && typeIds.Contains(c.ResourceTypeId))]
+            : [];
 
-        return new BookingBasis(configuration, lines, resourceList, locationId, timeZoneId, addressId, capacity, attendeeCount, staffIds, resourceIds);
+        return new BookingBasis(configuration, lines, resourceList, locationId, timeZoneId, addressId, capacity, attendeeCount, staffIds, resourceIds,
+            combinationList);
     }
 
     public Task<AvailabilityContext> LoadCalendarsAsync(int tenantId, BookingBasis basis, TimeRange range, CancellationToken cancellationToken)
@@ -118,7 +145,7 @@ public sealed class BookingPlanner(
         ArgumentNullException.ThrowIfNull(context);
         var configuration = basis.Configuration;
         var (plannedServices, requirements) = BookingRequirementBuilder.Build(configuration, startUtc, basis.Lines);
-        var endUtc = startUtc.AddMinutes(basis.Lines.Sum(l => l.DurationMinutes));
+        var endUtc = startUtc.AddMinutes(BookingRequirementBuilder.LengthMinutes(configuration, basis.Lines));
         var checkHours = !(request.IgnoreWorkingHours && request.Source == BookingSource.Staff);
 
         if (checkHours && basis.LocationId is { } locationId && !context.LocationOpen(locationId, new TimeRange(startUtc, endUtc)))
@@ -128,14 +155,19 @@ public sealed class BookingPlanner(
 
         var allowStaffOverlap = configuration.AllowDoubleBookingByStaff && request.Source == BookingSource.Staff;
         var input = new AllocationInput(configuration, basis.Lines, basis.Resources, basis.LocationId, basis.TimeZoneId,
-            request.StaffIds, request.ResourceIds, checkHours, allowStaffOverlap, basis.AttendeeCount ?? 0);
+            request.StaffIds, request.ResourceIds, checkHours, allowStaffOverlap, basis.AttendeeCount ?? 0, basis.Combinations ?? []);
         var allocation = ResourceAllocationService.Allocate(input, requirements, context);
 
-        // An attendee-count field must fit the space it is booked into, or the service capacity when there is none.
+        // An attendee-count field must fit the space it is booked into (the spaces of a combination together), or the
+        // service capacity when there is none.
         if (basis.AttendeeCount is { } attendees)
         {
             var spaces = allocation.Resources.Where(a => context.Resources.TryGetValue(a.OwnerId, out var r) && !r.IsPooled)
-                .Select(a => context.Resources[a.OwnerId].Capacity).ToList();
+                .GroupBy(a => (a.SequenceNo, a.Span))
+                .Select(g => allocation.Combined.Contains(g.Key.SequenceNo)
+                    ? g.Sum(a => context.Resources[a.OwnerId].Capacity)
+                    : g.Min(a => context.Resources[a.OwnerId].Capacity))
+                .ToList();
             var limit = spaces.Count > 0 ? spaces.Min() : basis.Lines.Max(l => l.Details.Service.Capacity);
             if (attendees > limit)
             {

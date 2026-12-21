@@ -238,6 +238,46 @@
                     }
                 </div>
             </div>
+            @if (Model.Packages is { } owned)
+            {
+                <div class="card kb-card" id="packages" data-kb-packages>
+                    <div class="card-body">
+                        <h2 class="h6">@L["Packages.Title"]</h2>
+                        @if (owned.Owned.Count == 0)
+                        {
+                            <p class="small text-body-secondary">@L["Packages.NoneOwned"]</p>
+                        }
+                        else
+                        {
+                            <ul class="list-unstyled small">
+                                @foreach (var package in owned.Owned)
+                                {
+                                    <li class="mb-1" data-kb-customer-package="@package.CustomerPackageId">
+                                        <span class="fw-medium">@L["Packages.Balance", package.Name, package.SessionsLeft]</span>
+                                        <span class="text-body-secondary">· @L["Packages.Used", package.SessionsUsed, package.SessionsTotal]@(package.ExpiresUtc is { } expires ? " · " + L["Packages.Expires", When(expires)].Value : string.Empty)</span>
+                                    </li>
+                                }
+                            </ul>
+                        }
+                        @if (Model.CanManage && owned.ForSale.Count > 0)
+                        {
+                            <form method="post" asp-antiforgery="true" action="/app/customers/@details.Customer.CustomerId/packages" class="d-flex gap-2 align-items-end">
+                                <div class="flex-grow-1">
+                                    <label class="form-label small" for="kb-sell-package">@L["Packages.Sell"]</label>
+                                    <select class="form-select form-select-sm" id="kb-sell-package" name="servicePackageId">
+                                        @foreach (var forSale in owned.ForSale)
+                                        {
+                                            <option value="@forSale.ServicePackageId">@forSale.Name · @forSale.PriceAmount.ToString("N2", System.Globalization.CultureInfo.CurrentCulture) @forSale.CurrencyCode</option>
+                                        }
+                                    </select>
+                                </div>
+                                <button type="submit" class="btn btn-sm btn-primary">@L["Packages.SellButton"]</button>
+                            </form>
+                            <p class="form-text mb-0">@L["Packages.SellHelp"]</p>
+                        }
+                    </div>
+                </div>
+            }
             @if (features.UsesCustomerHistory)
             {
                 <div class="card kb-card" id="history" data-kb-history>

@@ -64,6 +64,30 @@ public sealed class DiaryClientConfig
 
     /// <summary>The business's words: staff, staffPlural, resource, resourcePlural, customer, service, appointment, location.</summary>
     public required IReadOnlyDictionary<string, string> Terms { get; init; }
+
+    /// <summary>How many services one appointment may have (1 when the business does not combine services).</summary>
+    public int MaxServices { get; init; } = 1;
+
+    /// <summary>Repeat options for a new appointment; empty when the business does not use recurrence.</summary>
+    public IReadOnlyList<DiaryStatusOption> RepeatFrequencies { get; init; } = [];
+
+    public int MaxOccurrences { get; init; }
+
+    public IReadOnlyList<DiaryOption> SchedulePeriods { get; init; } = [];
+
+    public bool GroupSessions { get; init; }
+
+    public bool WaitingList { get; init; }
+
+    public bool Packages { get; init; }
+
+    /// <summary>Attendance values (code and label); empty when attendance is not tracked.</summary>
+    public IReadOnlyList<DiaryStatusOption> AttendanceStatuses { get; init; } = [];
+
+    /// <summary>Kinds of linked appointment (code and label); empty when the business does not link appointments.</summary>
+    public IReadOnlyList<DiaryStatusOption> LinkKinds { get; init; } = [];
+
+    public int? FollowUpDays { get; init; }
 }
 
 public sealed record DiaryOption(int Id, string Name);
@@ -85,7 +109,7 @@ public sealed record DiaryAllocationDto(int Id, string Start, string End, string
 public sealed record DiaryAppointmentDto(
     long Id, string Reference, string Start, string End, string Status, string StatusLabel, string? Title, string? Customer,
     int Places, int Capacity, int? ServiceId, string? Service, int ServiceCount, string Colour, string? Price, string RowVersion,
-    IReadOnlyList<DiaryAllocationDto> Staff, IReadOnlyList<DiaryAllocationDto> Resources);
+    IReadOnlyList<DiaryAllocationDto> Staff, IReadOnlyList<DiaryAllocationDto> Resources, bool Repeats = false);
 
 public sealed record DiaryShadeDto(string Kind, int Id, string Date, int From, int To);
 
@@ -94,7 +118,25 @@ public sealed record DiaryAppointmentDetailsDto(
     long Id, string Reference, string RowVersion, string Date, string Time, int Duration, int? ServiceId, int ServiceCount,
     int? StaffId, int? ResourceId, int? LocationId, long? CustomerId, string? CustomerName, int AttendeeCount, string Status,
     string StatusLabel, IReadOnlyList<string> NextStatuses, string? Notes, string? Price, string? Deposit,
-    IReadOnlyDictionary<string, string?> Fields);
+    IReadOnlyDictionary<string, string?> Fields, IReadOnlyList<int> ServiceIds, bool InSeries, int Capacity);
+
+/// <summary>The parts of an appointment the editor shows below the form: series, attendees, waiting list and links.</summary>
+public sealed record DiaryExtrasDto(
+    DiarySeriesDto? Series, int Capacity, int PlacesTaken, bool CanAddAttendees, IReadOnlyList<DiaryAttendeeDto> Attendees,
+    IReadOnlyList<DiaryWaitingDto> Waiting, IReadOnlyList<DiaryLinkDto> Links);
+
+public sealed record DiarySeriesDto(long RuleId, string Summary, IReadOnlyList<DiarySeriesConflictDto> Conflicts);
+
+public sealed record DiarySeriesConflictDto(string Date, string DateLabel, string Reason);
+
+public sealed record DiaryAttendeeDto(
+    long Id, long CustomerId, string Name, int Places, string? Attendance, string? Package, IReadOnlyList<DiaryPackageOptionDto> Packages);
+
+public sealed record DiaryPackageOptionDto(long Id, string Label);
+
+public sealed record DiaryWaitingDto(long Id, string Name, int Places, string Status, string StatusLabel, string? Detail);
+
+public sealed record DiaryLinkDto(long Id, long OtherId, string Kind, string KindLabel, string When, string StatusLabel, bool IsFollowing);
 
 public sealed record DiaryCustomerDto(long Id, string Name, string? Detail);
 
@@ -129,6 +171,34 @@ public sealed class DiaryAppointmentForm
     public string? Notes { get; set; }
 
     public bool IgnoreWorkingHours { get; set; }
+
+    /// <summary>Services after the first, when the business allows several per appointment.</summary>
+    public List<int?> ExtraServiceIds { get; set; } = [];
+
+    /// <summary>A new appointment's repeat: Daily, Weekly, Fortnightly or Monthly; empty = once.</summary>
+    public string? RepeatFrequency { get; set; }
+
+    public int? RepeatInterval { get; set; }
+
+    /// <summary>Weekday bits (Monday = 1 … Sunday = 64) for weekly repeats.</summary>
+    public List<int> RepeatWeekdays { get; set; } = [];
+
+    public int? RepeatCount { get; set; }
+
+    public DateOnly? RepeatUntil { get; set; }
+
+    public int? RepeatPeriodId { get; set; }
+
+    /// <summary>For an appointment in a series: "this" (default) or "following".</summary>
+    public string? Scope { get; set; }
+
+    /// <summary>Pay for the customer's place with one of their packages.</summary>
+    public long? CustomerPackageId { get; set; }
+
+    /// <summary>Book this appointment as linked to another (a follow-up, a collection).</summary>
+    public long? LinkFromId { get; set; }
+
+    public string? LinkKind { get; set; }
 
     [JsonIgnore]
     public Dictionary<string, string?> Fields { get; set; } = new(StringComparer.Ordinal);

@@ -57,7 +57,10 @@ public sealed class DiaryService(
         var appointments = rows.Appointments.Select(r => new DiaryAppointment(
             r.AppointmentId, r.BookingReference, r.LocationId, Local(r.StartUtc), Local(r.EndUtc), r.StatusCode, r.SubStatusCode, r.Capacity,
             r.PlacesTaken, r.PriceAmount, r.CurrencyCode, r.Title, r.CustomerName, r.ServiceId, r.ServiceName, r.ColourKey, r.ServiceCount,
-            r.RowVersion, [.. staffHeld[r.AppointmentId].Select(Allocation)], [.. resourcesHeld[r.AppointmentId].Select(Allocation)])).ToList();
+            r.RowVersion, [.. staffHeld[r.AppointmentId].Select(Allocation)], [.. resourcesHeld[r.AppointmentId].Select(Allocation)])
+        {
+            Repeats = r.Repeats,
+        }).ToList();
 
         var shades = new List<DiaryShade>();
         for (var day = query.StartDate; day < query.StartDate.AddDays(query.Days); day = day.AddDays(1))

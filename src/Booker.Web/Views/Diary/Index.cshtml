@@ -5,6 +5,8 @@
     var config = Model.Config;
     var json = JsonSerializer.Serialize(config, new JsonSerializerOptions(JsonSerializerDefaults.Web));
     string Term(string key) => config.Terms[key];
+    var dayNames = System.Globalization.CultureInfo.CurrentCulture.DateTimeFormat.AbbreviatedDayNames;
+    var dayFullNames = System.Globalization.CultureInfo.CurrentCulture.DateTimeFormat.DayNames;
 }
 <div class="kb-diary" data-kb-diary>
     <div class="kb-diary-toolbar">
@@ -114,6 +116,9 @@
         <form novalidate data-kb-editor-form>
             <input type="hidden" name="RowVersion" />
             <input type="hidden" name="CustomerId" />
+            <input type="hidden" name="LinkFromId" />
+            <input type="hidden" name="LinkKind" />
+            <div class="alert alert-info small py-2" data-kb-editor-linking hidden></div>
             <div class="alert alert-danger" role="alert" tabindex="-1" data-kb-editor-error hidden></div>
 
             <dl class="row small mb-3" data-kb-editor-existing hidden>
@@ -142,6 +147,36 @@
                     }
                 </select>
             </div>
+
+            @if (config.MaxServices > 1)
+            {
+                <div class="mb-3" data-kb-extra-services>
+                    @for (var i = 0; i < config.MaxServices - 1; i++)
+                    {
+                        <div class="input-group mb-2" data-kb-extra-service hidden>
+                            <label class="input-group-text" for="kb-editor-service-@(i + 2)">@(i + 2)</label>
+                            <select class="form-select" id="kb-editor-service-@(i + 2)" name="ExtraServiceIds" disabled>
+                                @foreach (var service in config.Services)
+                                {
+                                    <option value="@service.Id">@service.Name</option>
+                                }
+                            </select>
+                            <button type="button" class="btn btn-outline-secondary" data-kb-extra-remove aria-label="@L["Diary.Editor.RemoveService", Term("service")]"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+                        </div>
+                    }
+                    <button type="button" class="btn btn-sm btn-outline-secondary" data-kb-extra-add><i class="bi bi-plus-lg" aria-hidden="true"></i> @L["Diary.Editor.AddService", Term("service")]</button>
+                </div>
+            }
+
+            @if (config.Packages)
+            {
+                <div class="mb-3" data-kb-package hidden>
+                    <label class="form-label" for="kb-editor-package">@L["Diary.Editor.Package"]</label>
+                    <select class="form-select" id="kb-editor-package" name="CustomerPackageId">
+                        <option value="">@L["Diary.Editor.NoPackage"]</option>
+                    </select>
+                </div>
+            }
 
             @if (config.UsesStaff)
             {
@@ -188,6 +223,78 @@
                 }
             </div>
 
+            @if (config.RepeatFrequencies.Count > 0)
+            {
+                <fieldset class="mb-3 kb-repeat" data-kb-repeat hidden>
+                    <legend class="form-label fs-6 mb-1">@L["Diary.Editor.Repeat"]</legend>
+                    <div class="row g-2">
+                        <div class="col-7">
+                            <label class="form-label small mb-1" for="kb-repeat-frequency">@L["Diary.Editor.RepeatFrequency"]</label>
+                            <select class="form-select" id="kb-repeat-frequency" name="RepeatFrequency">
+                                <option value="">@L["Diary.Editor.RepeatNever"]</option>
+                                @foreach (var frequency in config.RepeatFrequencies)
+                                {
+                                    <option value="@frequency.Code">@frequency.Label</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-5" data-kb-repeat-more hidden>
+                            <label class="form-label small mb-1" for="kb-repeat-interval">@L["Diary.Editor.RepeatEvery"]</label>
+                            <input type="number" class="form-control" id="kb-repeat-interval" name="RepeatInterval" min="1" max="52" value="1" />
+                        </div>
+                    </div>
+                    <div data-kb-repeat-more hidden>
+                        <div class="mt-2" data-kb-repeat-weekdays>
+                            <span class="form-label small d-block mb-1" id="kb-repeat-days">@L["Diary.Editor.RepeatOn"]</span>
+                            <div class="d-flex flex-wrap gap-1" role="group" aria-labelledby="kb-repeat-days">
+                                @for (var d = 0; d < 7; d++)
+                                {
+                                    var day = (d + 1) % 7;
+                                    <input type="checkbox" class="btn-check" id="kb-repeat-day-@d" name="RepeatWeekdays" value="@(1 << d)" autocomplete="off" />
+                                    <label class="btn btn-outline-secondary btn-sm" for="kb-repeat-day-@d" title="@dayFullNames[day]">@dayNames[day]</label>
+                                }
+                            </div>
+                        </div>
+                        <div class="row g-2 mt-1">
+                            <div class="col-6">
+                                <label class="form-label small mb-1" for="kb-repeat-count">@L["Diary.Editor.RepeatCount"]</label>
+                                <input type="number" class="form-control" id="kb-repeat-count" name="RepeatCount" min="2" max="@config.MaxOccurrences" />
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label small mb-1" for="kb-repeat-until">@L["Diary.Editor.RepeatUntil"]</label>
+                                <input type="date" class="form-control" id="kb-repeat-until" name="RepeatUntil" />
+                            </div>
+                        </div>
+                        @if (config.SchedulePeriods.Count > 0)
+                        {
+                            <div class="mt-2">
+                                <label class="form-label small mb-1" for="kb-repeat-period">@L["Diary.Editor.RepeatPeriod"]</label>
+                                <select class="form-select" id="kb-repeat-period" name="RepeatPeriodId">
+                                    <option value="">@L["Common.NoneSelected"]</option>
+                                    @foreach (var period in config.SchedulePeriods)
+                                    {
+                                        <option value="@period.Id">@period.Name</option>
+                                    }
+                                </select>
+                            </div>
+                        }
+                        <div class="form-text">@L["Diary.Editor.RepeatHelp", config.MaxOccurrences]</div>
+                    </div>
+                </fieldset>
+            }
+
+            <fieldset class="mb-3" data-kb-scope hidden>
+                <legend class="form-label fs-6 mb-1">@L["Diary.Editor.Scope"]</legend>
+                <div class="form-check">
+                    <input class="form-check-input" type="radio" name="Scope" id="kb-scope-this" value="this" checked />
+                    <label class="form-check-label" for="kb-scope-this">@L["Diary.Editor.ScopeThis", Term("appointment")]</label>
+                </div>
+                <div class="form-check">
+                    <input class="form-check-input" type="radio" name="Scope" id="kb-scope-following" value="following" />
+                    <label class="form-check-label" for="kb-scope-following">@L["Diary.Editor.ScopeFollowing"]</label>
+                </div>
+            </fieldset>
+
             <div class="mb-3" data-kb-editor-status hidden>
                 <label class="form-label" for="kb-editor-status">@L["Diary.Editor.Status"]</label>
                 <select class="form-select" id="kb-editor-status" name="Status"></select>
@@ -216,6 +323,7 @@
                 <button type="button" class="btn btn-outline-secondary btn-sm" data-kb-editor-confirm-no>@L["Diary.Editor.CancelNo"]</button>
             </div>
         </form>
+        <div class="kb-editor-extras mt-4" data-kb-editor-extras hidden></div>
     </div>
 </div>
 

@@ -41,6 +41,9 @@ public sealed class ParameterBuilder
     public ParameterBuilder Date(string name, DateOnly? value) =>
         Add(name, SqlDbType.Date, value?.ToDateTime(TimeOnly.MinValue));
 
+    public ParameterBuilder Time(string name, TimeOnly? value) =>
+        Add(name, SqlDbType.Time, value?.ToTimeSpan(), scale: 0);
+
     public ParameterBuilder DateTimeOffset(string name, DateTimeOffset? value, byte scale = 0) =>
         Add(name, SqlDbType.DateTimeOffset, value?.ToUniversalTime(), scale: scale);
 
@@ -88,6 +91,19 @@ public sealed class ParameterBuilder
             return record;
         }).ToList();
         return Structured(name, "dbo.KB_TT_IdList", rows);
+    }
+
+    /// <summary>dbo.KB_TT_Text: distinct text values.</summary>
+    public ParameterBuilder Texts(string name, IEnumerable<string> values)
+    {
+        var metadata = new SqlMetaData("Value", SqlDbType.NVarChar, 100);
+        var rows = values.Where(v => !string.IsNullOrWhiteSpace(v)).Select(v => v.Trim()).Distinct(StringComparer.OrdinalIgnoreCase).Select(v =>
+        {
+            var record = new SqlDataRecord(metadata);
+            record.SetString(0, v);
+            return record;
+        }).ToList();
+        return Structured(name, "dbo.KB_TT_Text", rows);
     }
 
     /// <summary>dbo.KB_TT_CultureText: (Culture, TextKey, TextValue) rows.</summary>

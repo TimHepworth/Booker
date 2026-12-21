@@ -124,13 +124,7 @@ public sealed class AppointmentBookingService(
     {
         var configuration = await configurations.GetAsync(tenantId, cancellationToken).ConfigureAwait(false);
         BookingRulesService.ValidateSubStatus(configuration, toStatus, subStatus);
-        var catalogue = await statuses.GetCatalogueAsync(cancellationToken).ConfigureAwait(false);
-        if (catalogue.Find(toStatus) is null)
-        {
-            throw new DomainValidationException("Booking.StatusInvalid");
-        }
-
-        return await appointments.ChangeStatusAsync(tenantId, actorUserId, appointmentId, expectedRowVersion, toStatus, subStatus, reason, cancellationToken)
+        return await SetStatusAsync(tenantId, actorUserId, appointmentId, expectedRowVersion, toStatus, subStatus, reason, BookingSource.Staff, cancellationToken)
             .ConfigureAwait(false);
     }
 
@@ -149,7 +143,7 @@ public sealed class AppointmentBookingService(
             }
         }
 
-        return await appointments.ChangeStatusAsync(tenantId, actorUserId, appointmentId, expectedRowVersion, AppointmentStatusCatalogue.Cancelled, null, reason,
+        return await SetStatusAsync(tenantId, actorUserId, appointmentId, expectedRowVersion, AppointmentStatusCatalogue.Cancelled, null, reason, source,
             cancellationToken).ConfigureAwait(false);
     }
 
@@ -157,13 +151,13 @@ public sealed class AppointmentBookingService(
     public async Task<byte[]> ConfirmReservationAsync(int tenantId, long appointmentId, CancellationToken cancellationToken = default)
     {
         var configuration = await configurations.GetAsync(tenantId, cancellationToken).ConfigureAwait(false);
-        return await appointments.ChangeStatusAsync(tenantId, null, appointmentId, null, configuration.PublicInitialStatus, null, null, cancellationToken)
+        return await SetStatusAsync(tenantId, null, appointmentId, null, configuration.PublicInitialStatus, null, null, BookingSource.Public, cancellationToken)
             .ConfigureAwait(false);
     }
 
     /// <summary>Payment failed or was abandoned: the reservation is released at once.</summary>
     public Task<byte[]> ReleaseReservationAsync(int tenantId, long appointmentId, CancellationToken cancellationToken = default) =>
-        appointments.ChangeStatusAsync(tenantId, null, appointmentId, null, AppointmentStatusCatalogue.Cancelled, null, "ReservationReleased", cancellationToken);
+        SetStatusAsync(tenantId, null, appointmentId, null, AppointmentStatusCatalogue.Cancelled, null, "ReservationReleased", BookingSource.Public, cancellationToken);
 
     /// <summary>Books places on a group session.</summary>
     public async Task<long> AddAttendeeAsync(
@@ -200,8 +194,61 @@ public sealed class AppointmentBookingService(
         }, cancellationToken).ConfigureAwait(false);
     }
 
-    public Task RemoveAttendeeAsync(int tenantId, long? actorUserId, long appointmentAttendeeId, CancellationToken cancellationToken = default) =>
-        appointments.RemoveAttendeeAsync(tenantId, actorUserId, appointmentAttendeeId, cancellationToken);
+    /// <summary>Takes a customer off an appointment; their place is free again (and may be offered to the waiting list).</summary>
+    public Task RemoveAttendeeAsync(
+        int tenantId, long? actorUserId, long appointmentAttendeeId, BookingSource source = BookingSource.Staff, CancellationToken cancellationToken = default) =>
+        InTransactionAsync(async ct =>
+        {
+            var removed = await appointments.RemoveAttendeeAsync(tenantId, actorUserId, appointmentAttendeeId, ct).ConfigureAwait(false);
+            var guardContext = new BookingCommandContext(tenantId, BookingOperation.RemoveAttendee, source, removed.StartUtc, removed.StatusCode)
+            {
+                AppointmentId = removed.AppointmentId,
+                AppointmentAttendeeId = appointmentAttendeeId,
+                FreesCapacity = true,
+            };
+            foreach (var guard in guards)
+            {
+                await guard.AfterPersistAsync(guardContext, ct).ConfigureAwait(false);
+            }
+
+            return removed;
+        }, cancellationToken);
+
+    /// <summary>
+    /// Changes the status inside a transaction with the command guards around it, telling them whether the change
+    /// frees the appointment's time and places (a cancellation), so packages can be returned and waiting lists offered.
+    /// </summary>
+    private async Task<byte[]> SetStatusAsync(
+        int tenantId, long? actorUserId, long appointmentId, byte[]? expectedRowVersion, string toStatus, string? subStatus, string? reason,
+        BookingSource source, CancellationToken cancellationToken)
+    {
+        var catalogue = await statuses.GetCatalogueAsync(cancellationToken).ConfigureAwait(false);
+        var target = catalogue.Find(toStatus) ?? throw new DomainValidationException("Booking.StatusInvalid");
+        var existing = await appointments.GetAsync(tenantId, appointmentId, cancellationToken).ConfigureAwait(false) ?? throw new NotFoundException();
+        var wasBlocking = catalogue.Find(existing.Appointment.StatusCode)?.BlocksCapacity ?? false;
+
+        return await InTransactionAsync(async ct =>
+        {
+            var guardContext = new BookingCommandContext(tenantId, BookingOperation.ChangeStatus, source, existing.Appointment.StartUtc, toStatus)
+            {
+                AppointmentId = appointmentId,
+                FreesCapacity = wasBlocking && target.IsCancellation,
+            };
+            foreach (var guard in guards)
+            {
+                await guard.BeforePersistAsync(guardContext, ct).ConfigureAwait(false);
+            }
+
+            var rowVersion = await appointments.ChangeStatusAsync(tenantId, actorUserId, appointmentId, expectedRowVersion, toStatus, subStatus, reason, ct)
+                .ConfigureAwait(false);
+            foreach (var guard in guards)
+            {
+                await guard.AfterPersistAsync(guardContext, ct).ConfigureAwait(false);
+            }
+
+            return rowVersion;
+        }, cancellationToken).ConfigureAwait(false);
+    }
 
     private async Task<byte[]> ReplanAsync(AppointmentDetails existing, byte[] expectedRowVersion, BookingRequest request, bool replaceAttendees, CancellationToken cancellationToken)
     {

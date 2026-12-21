@@ -193,3 +193,60 @@ resource type created twice, a required "number of musicians" field not supplied
 move request had finished).
 
 `KB_SP_Appointment_ListForDiary` was also applied to the Phase 4 database at compatibility level 130.
+
+## Phase 6: Advanced booking
+
+| | |
+|---|---|
+| Execution date | 21 Dec 2026, 11:53 UTC |
+| Environment | Cloud workspace, Ubuntu 24.04; .NET SDK 10.0.116; SQL Server 2022 in Docker; Chromium (Playwright build 1243, pre-installed); Node.js 22 |
+| Build command | `dotnet build Booker.sln` |
+| Build result | Succeeded, 0 warnings, 0 errors |
+| Test command | `dotnet test --solution Booker.sln --no-build`, with `BOOKER_TEST_SQL_ADMIN` and `BOOKER_E2E_CHROMIUM` set; `node --test "tests/js/*.test.mjs"` (15 passed) |
+| Result | **431 passed, 0 failed, 0 skipped** |
+
+| Project | Tests | Result |
+|---|---|---|
+| Booker.UnitTests | 250 | Passed |
+| Booker.ArchitectureTests | 42 | Passed |
+| Booker.IntegrationTests | 122 | Passed |
+| Booker.EndToEndTests | 17 | Passed |
+
+New in Phase 6:
+
+* `AdvancedBookingUnitTests` (19 unit): weekly series stay at 18:00 local across both clock changes in London
+  and Paris (UTC hour checked on each side); a daily series at a time skipped by the clock change; weekday
+  masks, fortnightly, monthly on the 31st, end dates and counts; invalid patterns give reason codes; services
+  back to back and side by side; a party too big for any free table gets a configured combination only when
+  combinations are on.
+* `AdvancedBookingTests` (12 integration, real procedures): a weekly series across the October clock change in
+  London (with a conflicting date reported, then booked at another time) and in Paris; recurrence refused when
+  off and for a frequency the business doesn't allow; the horizon job (`BookingMaintenanceService`) creating the
+  lessons that come within the horizon, once, and doing nothing when recurrence is off; "this and following"
+  split (new rule with its parent, later occurrences cancelled, new ones on the new day and time) and "cancel
+  this and following"; **capacity concurrency** (12 people racing for 8 places: exactly 8 booked); attendance on
+  and off; **waiting-list offer on cancellation** (offered in joining order when a place is freed, accepted into
+  the session, waiting list closed when the session is cancelled; a cancelled one-to-one time offered to someone
+  waiting for that service and window); expired offers refused and passed on; waiting lists off; **package
+  balance under concurrency** (10 simultaneous redemptions of a 5-session package: exactly 5 succeed, balance
+  0; cancelling returns one); someone else's package and packages off refused; follow-ups booked and linked in
+  one step, unknown kinds and links off refused; service areas (longest prefix, area staff only, area travel
+  time, outside area and staff outside area refused, off books anyone); a band too big for any room gets two
+  rooms together with combinations on and is refused with them off.
+* `AdvancedBookingWebTests` (2 integration, HTTP): a private tutor (template with recurrence, packages and
+  terms) gets the repeat options, the packages and terms screens and links but not service areas or
+  combinations (404); creates a term and a package, sells it on the customer page, books a weekly series inside
+  the term (stopped at three by the term), paid with the package, sees it in the editor's extras, and cancels
+  this and following (all cancelled, the session returned); a business without the capabilities gets none of
+  the screens (404, no links, no repeat fieldset) and a repeat request is refused with `Recurrence.Disabled`.
+* `Phase6AdvancedBookingTests` (2 end-to-end, light and dark): the editor's repeat section (Wednesday ticked for
+  a Wednesday), booking a series, the repeat icon on the block, the series summary and "this and following"
+  in the editor, cancelling the rest of the series; axe finds no serious or critical issues with the editor
+  open.
+
+Failures during development, fixed before the run above: a route parameter named `action` (reserved in MVC)
+broke every page; occurrences created by the horizon job had no member and were refused by
+`KB_SP_Appointment_Create` (now the `Recurrence` source, ADR-053); axe found the empty diary's scroll area not
+keyboard-focusable (now focusable, with `role="rowgroup"`), and the editor's grey and red outline buttons and
+the weekday buttons below 4.5:1 contrast (now the emphasis text tones); test mistakes (expected dates, staff
+hours, the template's reason code `Booking.StaffUnavailable` for a named staff member).

@@ -26,6 +26,7 @@ builder.Services.AddSingleton<Booker.Application.Configuration.IPlatformTerminol
 builder.Services.AddScoped<Booker.Web.Configuration.CurrentConfiguration>();
 builder.Services.AddScoped<Booker.Web.Configuration.ConfigurationViewReader>();
 builder.Services.AddMemoryCache();
+builder.Services.AddHostedService<Booker.Web.Infrastructure.BookingMaintenanceWorker>();
 
 // Render French (and other non-ASCII) text directly instead of as numeric HTML entities.
 builder.Services.Configure<WebEncoderOptions>(o => o.TextEncoderSettings = new TextEncoderSettings(UnicodeRanges.All));
