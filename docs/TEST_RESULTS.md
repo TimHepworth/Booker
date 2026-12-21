@@ -250,3 +250,43 @@ broke every page; occurrences created by the horizon job had no member and were 
 keyboard-focusable (now focusable, with `role="rowgroup"`), and the editor's grey and red outline buttons and
 the weekday buttons below 4.5:1 contrast (now the emphasis text tones); test mistakes (expected dates, staff
 hours, the template's reason code `Booking.StaffUnavailable` for a named staff member).
+
+## Phase 7: Industry catalogue
+
+| | |
+|---|---|
+| Execution date | 21 Dec 2026, 12:31 UTC |
+| Environment | Cloud workspace, Ubuntu 24.04; .NET SDK 10.0.116; SQL Server 2022 in Docker; Chromium (Playwright build 1243, pre-installed); Node.js 22 |
+| Build command | `dotnet build Booker.sln` |
+| Build result | Succeeded, 0 warnings, 0 errors |
+| Test command | `dotnet test --solution Booker.sln --no-build`, with `BOOKER_TEST_SQL_ADMIN` and `BOOKER_E2E_CHROMIUM` set; `node --test "tests/js/*.test.mjs"` (15 passed) |
+| Result | **459 passed, 0 failed, 0 skipped** |
+
+| Project | Tests | Result |
+|---|---|---|
+| Booker.UnitTests | 263 | Passed |
+| Booker.ArchitectureTests | 42 | Passed |
+| Booker.IntegrationTests | 135 | Passed |
+| Booker.EndToEndTests | 19 | Passed |
+
+New in Phase 7:
+
+* `SeedTemplateTests` (16 unit, was 3): each of the 12 templates validates against the categories and
+  industries read from the seed scripts; one template per category; every seeded industry is listed by exactly
+  one template, of its own category; every category has at least four industries, each named in English and
+  French; each template enables its category's key capabilities (TEMPLATE_SCHEMA §7).
+* `IndustryCatalogueTests` (13 integration): all 64 industries are available on the published version of their
+  category's template; for one industry of each template (hairdressers, physiotherapists, counsellors, personal
+  trainers, yoga studios, driving instructors, accountants, plumbers, car garages, estate agents,
+  photographers, bridal boutiques) the business applies the industry, is set up from the template's defaults
+  as onboarding does (resources, services with their requirements, a service area where used, a recipient where
+  used), runs with every capability its template enables, and books every default service through the one
+  engine: initial status, length, staff and resources, group capacity and recipient as configured.
+* `Phase7IndustriesTests` (2 end-to-end): `/industries` reached from the home page, in English and light theme
+  and in French and dark theme: 12 categories, all industries, capability and terminology lines; on a desktop
+  and a 390-pixel phone (no sideways scrolling); no serious axe findings.
+* `PresentationRulesTests.Core_layers_contain_no_industry_specific_logic` now also looks for the new
+  industries' words (chiropractor, counsellor, yoga, solicitor, plumber, surveyor, tailor and others).
+
+The first end-to-end run found the category jump links below 4.5:1 contrast in both themes (Bootstrap's
+secondary outline colour); they now use the secondary emphasis colour, as the diary editor does. Re-run: passed.

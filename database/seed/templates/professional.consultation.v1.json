@@ -1,0 +1,122 @@
+{
+  "$schema": "https://www.keybooker.com/schemas/template/1.0/template.schema.json",
+  "schemaVersion": "1.0",
+  "template": {
+    "code": "professional.consultation",
+    "version": 1,
+    "category": "ProfessionalConsultations",
+    "industries": ["Accountants", "Solicitors", "FinancialAdvisers", "MortgageBrokers", "BusinessConsultants"]
+  },
+  "diary": {
+    "defaultView": "Week",
+    "columnType": "Staff",
+    "defaultDurationMinutes": 60,
+    "slotIntervalMinutes": 15,
+    "dayStartLocal": "08:00",
+    "dayEndLocal": "19:00",
+    "mobileDefaultView": "Agenda"
+  },
+  "capabilities": {
+    "StaffAllocation": {"enabled": true, "mode": "Required", "allowAnyStaff": true},
+    "OnlineMeetings": {"enabled": true, "linkRequired": false},
+    "LinkedAppointments": {"enabled": true, "kinds": ["FollowUp"], "defaultFollowUpDays": 14},
+    "ConfidentialDetails": {"enabled": true, "hideServiceNameInNotifications": true},
+    "Buffers": {"enabled": true, "preparationMinutes": 0, "cleanupMinutes": 15, "showInDiary": false},
+    "CustomerHistory": {"enabled": true}
+  },
+  "bookingRules": {
+    "minNoticeMinutes": 1440,
+    "maxAdvanceDays": 120,
+    "cancellationNoticeMinutes": 1440,
+    "defaultInitialStatus": "Confirmed",
+    "publicInitialStatus": "Confirmed"
+  },
+  "resourceTypes": [],
+  "defaultServices": [
+    {"key": "InitialConsultation", "durationMinutes": 30, "pricingMode": "Free", "requirements": [{"kind": "Staff"}]},
+    {"key": "Consultation", "durationMinutes": 60, "cleanupMinutes": 15, "requirements": [{"kind": "Staff"}]},
+    {"key": "ExtendedMeeting", "durationMinutes": 90, "cleanupMinutes": 15, "requirements": [{"kind": "Staff"}]}
+  ],
+  "fields": [
+    {"key": "CompanyName", "entity": "Customer", "type": "Text", "maxLength": 200, "sortOrder": 10},
+    {"key": "ClientReference", "entity": "Customer", "type": "Text", "maxLength": 50, "sortOrder": 20},
+    {
+      "key": "MeetingFormat",
+      "entity": "Appointment",
+      "type": "Choice",
+      "options": ["InPerson", "VideoCall", "Telephone"],
+      "showInDiary": true,
+      "showInPublicBooking": true,
+      "sortOrder": 10
+    },
+    {
+      "key": "Agenda",
+      "entity": "Appointment",
+      "type": "MultilineText",
+      "maxLength": 2000,
+      "showInPublicBooking": true,
+      "sortOrder": 20
+    }
+  ],
+  "statuses": [],
+  "publicBooking": {"steps": ["Service", "Staff", "DateTime", "Details", "Review"]},
+  "display": {
+    "appointmentLabel": ["customer", "field:CompanyName"],
+    "tooltipFields": ["field:MeetingFormat", "field:Agenda"],
+    "colourBy": "Staff",
+    "palette": {"InitialConsultation": "amber", "Consultation": "blue", "ExtendedMeeting": "purple"}
+  },
+  "terminology": {
+    "en-GB": {
+      "Term.Appointment": ["Meeting", "Meetings"],
+      "Term.Customer": ["Client", "Clients"],
+      "Term.Staff": ["Adviser", "Advisers"],
+      "Term.Service": ["Meeting type", "Meeting types"],
+      "Term.Location": ["Office", "Offices"]
+    },
+    "fr-FR": {
+      "Term.Appointment": ["Rendez-vous", "Rendez-vous"],
+      "Term.Customer": ["Client", "Clients"],
+      "Term.Staff": ["Conseiller", "Conseillers"],
+      "Term.Service": ["Type de rendez-vous", "Types de rendez-vous"],
+      "Term.Location": ["Bureau", "Bureaux"]
+    }
+  },
+  "translations": {
+    "en-GB": {
+      "Template.Name": "Professional consultations",
+      "Service.InitialConsultation.Name": "Initial consultation",
+      "Service.Consultation.Name": "Consultation (1 hour)",
+      "Service.ExtendedMeeting.Name": "Extended meeting (90 minutes)",
+      "Field.CompanyName.Label": "Company",
+      "Field.ClientReference.Label": "Client reference",
+      "Field.MeetingFormat.Label": "Meeting format",
+      "Field.MeetingFormat.Option.InPerson.Label": "In person",
+      "Field.MeetingFormat.Option.VideoCall.Label": "Video call",
+      "Field.MeetingFormat.Option.Telephone.Label": "Telephone",
+      "Field.Agenda.Label": "What would you like to discuss?"
+    },
+    "fr-FR": {
+      "Template.Name": "Conseil et professions libérales",
+      "Service.InitialConsultation.Name": "Premier rendez-vous",
+      "Service.Consultation.Name": "Consultation (1 heure)",
+      "Service.ExtendedMeeting.Name": "Réunion longue (90 minutes)",
+      "Field.CompanyName.Label": "Société",
+      "Field.ClientReference.Label": "Référence client",
+      "Field.MeetingFormat.Label": "Format du rendez-vous",
+      "Field.MeetingFormat.Option.InPerson.Label": "En présentiel",
+      "Field.MeetingFormat.Option.VideoCall.Label": "Visioconférence",
+      "Field.MeetingFormat.Option.Telephone.Label": "Par téléphone",
+      "Field.Agenda.Label": "De quoi souhaitez-vous parler ?"
+    }
+  },
+  "overridable": [
+    "capabilities.OnlineMeetings.linkRequired",
+    "capabilities.LinkedAppointments.defaultFollowUpDays",
+    "capabilities.Buffers.cleanupMinutes",
+    "diary.defaultView",
+    "bookingRules.minNoticeMinutes",
+    "bookingRules.cancellationNoticeMinutes",
+    "terminology.*"
+  ]
+}

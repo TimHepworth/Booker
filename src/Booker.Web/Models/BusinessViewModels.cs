@@ -80,3 +80,7 @@ public sealed class DashboardViewModel
     /// <summary>Onboarding progress; the dashboard offers to continue until the wizard is finished.</summary>
     public Booker.Application.Management.OnboardingState? Onboarding { get; init; }
 }
+
+/// <summary>One category on the public industries page.</summary>
+public sealed record CatalogueCategory(
+    string Anchor, string Name, string? Description, IReadOnlyList<string> Industries, IReadOnlyList<string> CapabilityCodes, IReadOnlyList<string> Terms);

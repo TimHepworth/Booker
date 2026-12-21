@@ -645,6 +645,9 @@ The connection string can come from `BOOKER_DB_CONNECTION` instead. The runner a
 | `security/Grants.sql` | Always | Runs on every update. |
 | `seed/templates/*.json` | Template | Validated and published through the application (`TemplateImporter`); an unchanged published version is skipped. |
 
+Seed data after Phase 7: 12 business categories with names and descriptions (`003`), 64 industries with
+English and French names (`005`, ids category × 100 + n) and 12 platform templates, one per category (ADR-058).
+
 * `KB_SchemaVersions` (created by `runner/journal-ensure.sql`) records each script, its kind, checksum,
   first and last applied time and who applied it.
 * The update stops, with the file name and line, when: an applied migration has been edited or deleted;

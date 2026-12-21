@@ -8,6 +8,10 @@ public sealed class HomeController : Controller
     [HttpGet("/")]
     public IActionResult Index() => View();
 
+    [HttpGet("/industries")]
+    public async Task<IActionResult> Industries([FromServices] Configuration.IndustryCatalogueReader reader, CancellationToken cancellationToken) =>
+        View(await reader.ReadAsync(cancellationToken).ConfigureAwait(false));
+
     [HttpGet("/privacy")]
     public IActionResult Privacy() => View();
 

@@ -616,3 +616,34 @@ Tim's confirmation), **Superseded**.
   package, attendees, waiting list, links) are driven by the diary configuration in the same way.
 * **Reason:** Acceptance: each capability can be enabled or disabled through configuration; web tests cover
   both a business with the capabilities (private tutors) and one without.
+
+### ADR-058: The industry catalogue is configuration only
+
+* **Status:** Accepted (Phase 7)
+* **Decision:** Phase 7 adds ten templates, 51 industries and their texts as seed data, and nothing else to the
+  engine, the procedures or the schema. One template per business category; every industry of a category points
+  at it. Industry ids are category × 100 + n.
+* **Reason:** This is the core architectural test (CLAUDE.md): a new industry must be addable through
+  configuration alone. `IndustryCatalogueTests` books every default service of one industry per template
+  through the same engine; the diff shows no engine file changed.
+
+### ADR-059: Templates use only generic, administrative fields
+
+* **Status:** Accepted (Phase 7)
+* **Decision:** Template fields hold booking and contact information (referral source, insurer, meeting format,
+  access notes, measurements, preferences). No template stores diagnoses, treatment records, prescriptions or
+  other clinical content, and `health.clinical` is not marketed as clinical software (spec §12). Where a
+  category spans several kinds of recipient (vets, garages and computer repairers), the template uses a neutral
+  recipient type (`Patient`, `Item`) and the business renames it through terminology.
+* **Reason:** Spec §12 limits; one template per category keeps the catalogue maintainable while terminology
+  overrides give each business its own words.
+
+### ADR-060: The public industries page is built from the catalogue
+
+* **Status:** Accepted (Phase 7)
+* **Decision:** `/industries` lists each category that has a published template, with its industries, a
+  description (`Category.<Code>.Description` platform text), the capabilities its template enables (one string
+  per capability, `Industries.Feature.<Capability>`) and the template's own words for appointments, customers
+  and staff. The page has no industry-specific markup or code.
+* **Reason:** Adding an industry or template updates the marketing page automatically, and the architecture
+  tests that forbid industry codes in `src` still apply to it.

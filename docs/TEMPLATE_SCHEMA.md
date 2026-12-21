@@ -306,8 +306,31 @@ Every category is a combination of existing capabilities (template codes are ind
 | 11 | Studio & Creative Sessions | `studio.creative` | Resource | ResourceAllocation (`Studio`, `Equipment`), StaffAllocation (Optional), Buffers, VariableDuration, TimeBasedPricing, Deposits |
 | 12 | Fittings & Personal Appointments | `fittings.personal` | Staff | StaffAllocation, ResourceAllocation (`FittingRoom`, optional), LinkedAppointments (repeat fittings), CustomerHistory, custom fields for preferences |
 
-Phase 7 builds and tests these 12 templates. Phase 2 builds two of them (Salon and Education)
-to prove the loader (spec Phase 2 acceptance).
+Phase 2 built two of them (Salon and Education) to prove the loader; Phase 7 built the other ten.
+
+### 7.1 As built (Phase 7)
+
+All 12 are in `database/seed/templates/` and are published by `Booker.DbMigrate`. Differences from the
+indicative table above:
+
+| Template | Column type | Notes |
+|---|---|---|
+| `salon.treatment` | Staff | No `ServiceRecipients` yet (dog groomers rename terms); otherwise as above |
+| `health.clinical` | Staff | `TreatmentRoom` required for every default service; `ServiceRecipients` `Patient` (optional, a vet renames it); Recurrence weekly/fortnightly; follow-up in 14 days; administrative fields only (ADR-059) |
+| `therapy.counselling` | Staff | 50-minute sessions on a 10-minute grid, 10-minute buffer; session format field (in person, online, telephone) |
+| `coaching.personal` | Staff | Group sessions default 4, max 6; small group session service; `Participants` public step |
+| `classes.group` | Resource (`Studio`) | Classes need an instructor and a studio room; capacity 12–20; packages for class passes |
+| `education.lessons` | Staff | Unchanged from Phase 2 |
+| `professional.consultation` | Staff | 15-minute wrap-up buffer, not shown in the diary; meeting format and agenda fields |
+| `mobile.onsite` | Staff | Address required; travel time per service area (30 minutes by default); 30–480 minutes in 30-minute steps; stages `OnTheWay`, `OnSite`, `AwaitingParts`, `ReturnVisitNeeded`; online bookings start as Pending; follow-up visits |
+| `workshop.repairs` | Resource (`Bay`) | Technician and bay required, `Equipment` (pooled) for inspections; stages `AwaitingApproval`, `AwaitingParts`, `ReadyForCollection`; recipient `Item` with make, model and registration or serial number |
+| `property.viewings` | Staff | Address optional (the property is the recipient `Property`); fixed 15-minute travel; open house for up to 10 |
+| `studio.creative` | Resource (`Studio`, `Equipment`) | Optional operator; 60–720 minutes in 30-minute steps; priced per hour; 30-minute turnaround; deposits off until set |
+| `fittings.personal` | Staff | `FittingRoom` optional (booked when free, never blocks); follow-up and collection links; event date, measurements and preferences |
+
+`SeedTemplateTests` checks that the 12 files validate against the seeded categories and industries, that each
+category has exactly one template, that every seeded industry is in the template of its own category, and that
+each template enables the key capabilities in the table above.
 
 ---
 

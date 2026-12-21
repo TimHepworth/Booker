@@ -25,6 +25,7 @@ builder.Services.AddBookerLocalization(builder.Configuration);
 builder.Services.AddSingleton<Booker.Application.Configuration.IPlatformTerminology, Booker.Web.Configuration.ResourcePlatformTerminology>();
 builder.Services.AddScoped<Booker.Web.Configuration.CurrentConfiguration>();
 builder.Services.AddScoped<Booker.Web.Configuration.ConfigurationViewReader>();
+builder.Services.AddScoped<Booker.Web.Configuration.IndustryCatalogueReader>();
 builder.Services.AddMemoryCache();
 builder.Services.AddHostedService<Booker.Web.Infrastructure.BookingMaintenanceWorker>();
 

@@ -1,0 +1,145 @@
+{
+  "$schema": "https://www.keybooker.com/schemas/template/1.0/template.schema.json",
+  "schemaVersion": "1.0",
+  "template": {
+    "code": "mobile.onsite",
+    "version": 1,
+    "category": "MobileOnsite",
+    "industries": ["Plumbers", "Electricians", "Cleaners", "MobileMechanics", "PestControl"]
+  },
+  "diary": {
+    "defaultView": "Day",
+    "columnType": "Staff",
+    "defaultDurationMinutes": 60,
+    "slotIntervalMinutes": 15,
+    "dayStartLocal": "07:00",
+    "dayEndLocal": "19:00",
+    "mobileDefaultView": "Agenda"
+  },
+  "capabilities": {
+    "StaffAllocation": {"enabled": true, "mode": "Required", "allowAnyStaff": true},
+    "CustomerPremises": {"enabled": true, "addressRequired": true},
+    "TravelBuffer": {"enabled": true, "defaultMinutes": 30, "source": "PerServiceArea"},
+    "ServiceAreas": {"enabled": true, "matchBy": "PostalCodePrefix"},
+    "VariableDuration": {"enabled": true, "minMinutes": 30, "maxMinutes": 480, "stepMinutes": 30, "customerSelectable": false},
+    "JobStages": {"enabled": true},
+    "LinkedAppointments": {"enabled": true, "kinds": ["FollowUp"], "defaultFollowUpDays": 7},
+    "CustomerHistory": {"enabled": true}
+  },
+  "bookingRules": {
+    "minNoticeMinutes": 120,
+    "maxAdvanceDays": 60,
+    "cancellationNoticeMinutes": 1440,
+    "defaultInitialStatus": "Confirmed",
+    "publicInitialStatus": "Pending"
+  },
+  "resourceTypes": [],
+  "defaultServices": [
+    {"key": "Quote", "durationMinutes": 30, "pricingMode": "Free", "requirements": [{"kind": "Staff"}]},
+    {"key": "Callout", "durationMinutes": 60, "requirements": [{"kind": "Staff"}]},
+    {"key": "HalfDayJob", "durationMinutes": 240, "requirements": [{"kind": "Staff"}]},
+    {"key": "FullDayJob", "durationMinutes": 480, "requirements": [{"kind": "Staff"}]}
+  ],
+  "fields": [
+    {
+      "key": "PropertyType",
+      "entity": "Customer",
+      "type": "Choice",
+      "options": ["House", "Flat", "Commercial"],
+      "sortOrder": 10
+    },
+    {
+      "key": "JobDescription",
+      "entity": "Appointment",
+      "type": "MultilineText",
+      "maxLength": 2000,
+      "showInDiary": true,
+      "showInPublicBooking": true,
+      "sortOrder": 10
+    },
+    {
+      "key": "AccessNotes",
+      "entity": "Appointment",
+      "type": "MultilineText",
+      "maxLength": 500,
+      "showInPublicBooking": true,
+      "sortOrder": 20
+    }
+  ],
+  "statuses": [
+    {"code": "OnTheWay", "baseStatus": "Confirmed", "colourKey": "teal"},
+    {"code": "OnSite", "baseStatus": "InProgress", "colourKey": "blue"},
+    {"code": "AwaitingParts", "baseStatus": "InProgress", "colourKey": "amber"},
+    {"code": "ReturnVisitNeeded", "baseStatus": "Completed", "colourKey": "purple"}
+  ],
+  "publicBooking": {"steps": ["Service", "DateTime", "Details", "Review"]},
+  "display": {
+    "appointmentLabel": ["customer", "service"],
+    "tooltipFields": ["field:JobDescription", "field:AccessNotes"],
+    "colourBy": "Status",
+    "palette": {"OnTheWay": "teal", "OnSite": "blue", "AwaitingParts": "amber", "ReturnVisitNeeded": "purple"}
+  },
+  "terminology": {
+    "en-GB": {
+      "Term.Appointment": ["Job", "Jobs"],
+      "Term.Customer": ["Customer", "Customers"],
+      "Term.Staff": ["Technician", "Technicians"],
+      "Term.Service": ["Job type", "Job types"],
+      "Term.Location": ["Base", "Bases"]
+    },
+    "fr-FR": {
+      "Term.Appointment": ["Intervention", "Interventions"],
+      "Term.Customer": ["Client", "Clients"],
+      "Term.Staff": ["Technicien", "Techniciens"],
+      "Term.Service": ["Type d'intervention", "Types d'intervention"],
+      "Term.Location": ["Dépôt", "Dépôts"]
+    }
+  },
+  "translations": {
+    "en-GB": {
+      "Template.Name": "Mobile and on-site services",
+      "Service.Quote.Name": "Visit to quote",
+      "Service.Callout.Name": "Call-out (1 hour)",
+      "Service.HalfDayJob.Name": "Half-day job",
+      "Service.FullDayJob.Name": "Full-day job",
+      "Status.OnTheWay.Name": "On the way",
+      "Status.OnSite.Name": "On site",
+      "Status.AwaitingParts.Name": "Awaiting parts",
+      "Status.ReturnVisitNeeded.Name": "Return visit needed",
+      "Field.PropertyType.Label": "Property type",
+      "Field.PropertyType.Option.House.Label": "House",
+      "Field.PropertyType.Option.Flat.Label": "Flat",
+      "Field.PropertyType.Option.Commercial.Label": "Commercial premises",
+      "Field.JobDescription.Label": "What needs doing?",
+      "Field.AccessNotes.Label": "Access and parking"
+    },
+    "fr-FR": {
+      "Template.Name": "Services à domicile et sur site",
+      "Service.Quote.Name": "Visite pour devis",
+      "Service.Callout.Name": "Déplacement (1 heure)",
+      "Service.HalfDayJob.Name": "Intervention d'une demi-journée",
+      "Service.FullDayJob.Name": "Intervention d'une journée",
+      "Status.OnTheWay.Name": "En route",
+      "Status.OnSite.Name": "Sur place",
+      "Status.AwaitingParts.Name": "En attente de pièces",
+      "Status.ReturnVisitNeeded.Name": "Nouveau passage nécessaire",
+      "Field.PropertyType.Label": "Type de logement",
+      "Field.PropertyType.Option.House.Label": "Maison",
+      "Field.PropertyType.Option.Flat.Label": "Appartement",
+      "Field.PropertyType.Option.Commercial.Label": "Local professionnel",
+      "Field.JobDescription.Label": "Description des travaux",
+      "Field.AccessNotes.Label": "Accès et stationnement"
+    }
+  },
+  "overridable": [
+    "capabilities.TravelBuffer.defaultMinutes",
+    "capabilities.TravelBuffer.source",
+    "capabilities.ServiceAreas.enabled",
+    "capabilities.VariableDuration.maxMinutes",
+    "diary.dayStartLocal",
+    "diary.dayEndLocal",
+    "bookingRules.minNoticeMinutes",
+    "bookingRules.publicInitialStatus",
+    "terminology.*"
+  ]
+}

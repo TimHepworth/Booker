@@ -7,8 +7,9 @@ using Microsoft.Extensions.DependencyInjection;
 namespace Booker.IntegrationTests;
 
 /// <summary>
-/// A resource-column template (music rehearsal rooms, from TEMPLATE_SCHEMA §9) for diary tests. Phase 7 adds the real
-/// studio industries; until then a test-only industry in the throwaway test database points at this template.
+/// A resource-column template (music rehearsal rooms, from TEMPLATE_SCHEMA §9) for diary and combination tests, on a
+/// test-only industry in the throwaway test database. Its fixed shape (one room type, a musicians field that counts
+/// attendees) keeps those tests independent of the real <c>studio.creative</c> template, which Phase 7 added.
 /// </summary>
 internal static class StudioTemplate
 {

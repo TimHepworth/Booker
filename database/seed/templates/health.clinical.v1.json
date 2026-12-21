@@ -1,0 +1,149 @@
+{
+  "$schema": "https://www.keybooker.com/schemas/template/1.0/template.schema.json",
+  "schemaVersion": "1.0",
+  "template": {
+    "code": "health.clinical",
+    "version": 1,
+    "category": "HealthcareClinical",
+    "industries": ["Physiotherapists", "Chiropractors", "Dentists", "Osteopaths", "Podiatrists", "VeterinaryPractices"]
+  },
+  "diary": {
+    "defaultView": "Day",
+    "columnType": "Staff",
+    "defaultDurationMinutes": 30,
+    "slotIntervalMinutes": 15,
+    "dayStartLocal": "08:00",
+    "dayEndLocal": "19:00",
+    "mobileDefaultView": "Agenda"
+  },
+  "capabilities": {
+    "StaffAllocation": {"enabled": true, "mode": "Required", "allowAnyStaff": false},
+    "ResourceAllocation": {"enabled": true, "mode": "Required", "resourceTypeKeys": ["TreatmentRoom"], "allowAnyResource": true},
+    "Buffers": {"enabled": true, "preparationMinutes": 0, "cleanupMinutes": 5},
+    "LinkedAppointments": {"enabled": true, "kinds": ["FollowUp"], "defaultFollowUpDays": 14},
+    "ConfidentialDetails": {"enabled": true, "hideServiceNameInNotifications": true},
+    "ServiceRecipients": {"enabled": true, "recipientTypeKey": "Patient", "required": false},
+    "Recurrence": {"enabled": true, "allowedFrequencies": ["Weekly", "Fortnightly"], "maxOccurrences": 12, "horizonWeeks": 12},
+    "CustomerHistory": {"enabled": true}
+  },
+  "bookingRules": {
+    "minNoticeMinutes": 120,
+    "maxAdvanceDays": 90,
+    "cancellationNoticeMinutes": 1440,
+    "defaultInitialStatus": "Confirmed",
+    "publicInitialStatus": "Confirmed"
+  },
+  "resourceTypes": [{"key": "TreatmentRoom", "pooled": false, "defaultCapacity": 1}],
+  "defaultServices": [
+    {
+      "key": "InitialAppointment",
+      "durationMinutes": 45,
+      "cleanupMinutes": 5,
+      "requirements": [{"kind": "Staff"}, {"kind": "Resource", "resourceTypeKey": "TreatmentRoom"}]
+    },
+    {
+      "key": "FollowUpAppointment",
+      "durationMinutes": 30,
+      "cleanupMinutes": 5,
+      "requirements": [{"kind": "Staff"}, {"kind": "Resource", "resourceTypeKey": "TreatmentRoom"}]
+    },
+    {
+      "key": "ReviewAppointment",
+      "durationMinutes": 15,
+      "requirements": [{"kind": "Staff"}, {"kind": "Resource", "resourceTypeKey": "TreatmentRoom"}]
+    }
+  ],
+  "fields": [
+    {
+      "key": "ReferralSource",
+      "entity": "Customer",
+      "type": "Choice",
+      "options": ["SelfReferral", "Doctor", "Insurer", "Other"],
+      "sortOrder": 10
+    },
+    {"key": "InsuranceProvider", "entity": "Customer", "type": "Text", "maxLength": 100, "sortOrder": 20},
+    {"key": "PolicyNumber", "entity": "Customer", "type": "Text", "maxLength": 50, "sortOrder": 30},
+    {"key": "DateOfBirth", "entity": "ServiceRecipient", "type": "Date", "sortOrder": 10},
+    {
+      "key": "ReasonForVisit",
+      "entity": "Appointment",
+      "type": "MultilineText",
+      "maxLength": 500,
+      "showInDiary": true,
+      "showInPublicBooking": true,
+      "sortOrder": 10
+    }
+  ],
+  "statuses": [],
+  "publicBooking": {"steps": ["Service", "Staff", "DateTime", "Details", "Review"]},
+  "display": {
+    "appointmentLabel": ["customer", "service"],
+    "tooltipFields": ["field:ReasonForVisit"],
+    "colourBy": "Service",
+    "palette": {"InitialAppointment": "teal", "FollowUpAppointment": "blue", "ReviewAppointment": "slate"}
+  },
+  "terminology": {
+    "en-GB": {
+      "Term.Appointment": ["Appointment", "Appointments"],
+      "Term.Customer": ["Patient", "Patients"],
+      "Term.Staff": ["Practitioner", "Practitioners"],
+      "Term.Service": ["Appointment type", "Appointment types"],
+      "Term.Location": ["Clinic", "Clinics"],
+      "Term.Resource": ["Room", "Rooms"],
+      "Term.Recipient": ["Patient", "Patients"],
+      "Term.ResourceType.TreatmentRoom": ["Treatment room", "Treatment rooms"]
+    },
+    "fr-FR": {
+      "Term.Appointment": ["Rendez-vous", "Rendez-vous"],
+      "Term.Customer": ["Patient", "Patients"],
+      "Term.Staff": ["Praticien", "Praticiens"],
+      "Term.Service": ["Type de rendez-vous", "Types de rendez-vous"],
+      "Term.Location": ["Cabinet", "Cabinets"],
+      "Term.Resource": ["Salle", "Salles"],
+      "Term.Recipient": ["Patient", "Patients"],
+      "Term.ResourceType.TreatmentRoom": ["Salle de soins", "Salles de soins"]
+    }
+  },
+  "translations": {
+    "en-GB": {
+      "Template.Name": "Healthcare and clinics",
+      "Service.InitialAppointment.Name": "Initial appointment",
+      "Service.FollowUpAppointment.Name": "Follow-up appointment",
+      "Service.ReviewAppointment.Name": "Review appointment",
+      "Field.ReferralSource.Label": "Referred by",
+      "Field.ReferralSource.Option.SelfReferral.Label": "Self-referral",
+      "Field.ReferralSource.Option.Doctor.Label": "Doctor",
+      "Field.ReferralSource.Option.Insurer.Label": "Insurer",
+      "Field.ReferralSource.Option.Other.Label": "Other",
+      "Field.InsuranceProvider.Label": "Insurance provider",
+      "Field.PolicyNumber.Label": "Policy number",
+      "Field.DateOfBirth.Label": "Date of birth",
+      "Field.ReasonForVisit.Label": "Reason for visit"
+    },
+    "fr-FR": {
+      "Template.Name": "Santé et cabinets",
+      "Service.InitialAppointment.Name": "Premier rendez-vous",
+      "Service.FollowUpAppointment.Name": "Rendez-vous de suivi",
+      "Service.ReviewAppointment.Name": "Rendez-vous de contrôle",
+      "Field.ReferralSource.Label": "Adressé par",
+      "Field.ReferralSource.Option.SelfReferral.Label": "De lui-même",
+      "Field.ReferralSource.Option.Doctor.Label": "Médecin",
+      "Field.ReferralSource.Option.Insurer.Label": "Assureur",
+      "Field.ReferralSource.Option.Other.Label": "Autre",
+      "Field.InsuranceProvider.Label": "Mutuelle ou assureur",
+      "Field.PolicyNumber.Label": "Numéro d'adhérent",
+      "Field.DateOfBirth.Label": "Date de naissance",
+      "Field.ReasonForVisit.Label": "Motif de la visite"
+    }
+  },
+  "overridable": [
+    "capabilities.LinkedAppointments.defaultFollowUpDays",
+    "capabilities.Buffers.cleanupMinutes",
+    "diary.slotIntervalMinutes",
+    "diary.dayStartLocal",
+    "diary.dayEndLocal",
+    "bookingRules.minNoticeMinutes",
+    "bookingRules.cancellationNoticeMinutes",
+    "terminology.*"
+  ]
+}
