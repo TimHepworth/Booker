@@ -349,6 +349,27 @@ The tables above are the design. Phase 3 built 20 of them, with these difference
 | `KB_WaitingListEntries` | TenantId, WaitingListEntryId, AppointmentId NULL, ServiceId NULL, CustomerId, PreferredFromUtc, PreferredToUtc, Status, CreatedUtc, OfferedUtc NULL | Waiting lists (Phase 6) |
 | `KB_SchedulePeriods` | TenantId, SchedulePeriodId, Name, StartLocalDate, EndLocalDate, Kind (Term/Season/Holiday) | Term schedules (capability `SchedulePeriods`) |
 
+#### 4.8 as built in Phase 4 (migration `0005_Booking_Engine.sql`)
+
+* **Built:** `KB_AppointmentStatuses` and `KB_AppointmentStatusTransitions` (seeded by
+  `seed/006_AppointmentStatuses.sql`, including the `Reserved` status for holds), `KB_Appointments`,
+  `KB_AppointmentServices`, `KB_AppointmentStaff`, `KB_AppointmentResources`, `KB_AppointmentAttendees`,
+  `KB_AppointmentStatusHistory`, `KB_OutboxEvents`, and `KB_ServiceResources` (§4.7).
+* **Changed:** `KB_ServiceRequirements` gains `OffsetMinutes` and `DurationMinutes` (ADR-041);
+  `KB_StaffServices` gains `PriceOverride` (ADR-044).
+* **Allocations** also store the held span (`StartUtc`, `EndUtc`) as well as the blocked span, and a
+  `SequenceNo` linking them to the service on the appointment. Attendees have `Places`.
+* **Deferred to Phase 6:** `PaymentState`, `RecurrenceRuleId`, `OnlineMeetingUrl` and `IsConfidential` on
+  appointments, `KB_AppointmentRecurrence*`, `KB_AppointmentLinks`, `KB_AppointmentAuditHistory` (the general
+  audit log is used), `KB_WaitingListEntries`, `KB_SchedulePeriods`, `CustomerPackageId` on attendees.
+* **Procedures:** `KB_SP_Appointment_Create`, `_Update` (also used for moves and resizes), `_ChangeStatus`
+  (also confirm, release and cancel), `_Get`, `_CheckConflicts`, `_ReleaseExpiredHolds`,
+  `KB_SP_AppointmentAttendee_Add|Remove`, `KB_SP_AppointmentStatus_List`, `KB_SP_Availability_GetContext`
+  (the context the spec calls `KB_SP_Appointment_GetAvailability`), `KB_SP_OutboxEvent_ListPending`,
+  `KB_SP_ServiceResource_Replace`, `KB_SP_StaffService_SetPrice`. The diary list procedures come with the diary
+  in Phase 5.
+* **Table types:** `KB_TT_AppointmentService`, `KB_TT_Allocation`, `KB_TT_Attendee`, `KB_TT_IdAmount`.
+
 ### 4.9 Subscriptions and entitlements
 
 See [PRICING.md](PRICING.md).

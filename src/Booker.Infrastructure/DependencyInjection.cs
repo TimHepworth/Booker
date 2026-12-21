@@ -1,3 +1,4 @@
+using Booker.Application.Booking;
 using Booker.Application.Abstractions;
 using Booker.Application.Auditing;
 using Booker.Application.Configuration;
@@ -56,6 +57,9 @@ public static class DependencyInjection
         services.AddScoped<IServiceRepository, ServiceRepository>();
         services.AddScoped<ICustomerRepository, CustomerRepository>();
         services.AddScoped<IOnboardingRepository, OnboardingRepository>();
+        services.AddScoped<IAppointmentRepository, AppointmentRepository>();
+        services.AddScoped<IAvailabilityRepository, AvailabilityRepository>();
+        services.AddScoped<IAppointmentStatusRepository, AppointmentStatusRepository>();
 
         services.AddScoped<IUserStore<BookerUser>, BookerUserStore>();
         services.AddScoped<IRoleStore<BookerRole>, BookerRoleStore>();

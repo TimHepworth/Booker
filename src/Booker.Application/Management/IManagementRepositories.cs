@@ -83,6 +83,12 @@ public interface IServiceRepository
 
     Task<byte[]> UpdateAsync(Actor actor, int serviceId, byte[] expectedRowVersion, ServiceInput input, CancellationToken cancellationToken = default);
 
+    /// <summary>Sets or clears a staff member's own price (or hourly rate) for a service they provide.</summary>
+    Task SetStaffPriceAsync(Actor actor, int serviceId, int staffId, decimal? priceOverride, CancellationToken cancellationToken = default);
+
+    /// <summary>Limits the service to these resources, with optional prices; an empty list removes the limit.</summary>
+    Task ReplaceResourcesAsync(Actor actor, int serviceId, IEnumerable<ServiceResourceOption> resources, CancellationToken cancellationToken = default);
+
     Task ReplaceStaffAsync(Actor actor, int serviceId, IEnumerable<int> staffIds, CancellationToken cancellationToken = default);
 }
 

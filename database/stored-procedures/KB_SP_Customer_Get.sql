@@ -11,7 +11,7 @@ AS
 BEGIN
     SET NOCOUNT ON;
 
-    SELECT c.CustomerId, c.PublicId, c.DisplayName, c.GivenName, c.FamilyName, c.Email, c.Phone, c.PreferredCulture, c.SmsReminders, c.EmailReminders, c.IsArchived, c.CreatedUtc, c.RowVersion, a.Line1 AS AddressLine1, a.Line2 AS AddressLine2, a.City, a.Region, a.PostalCode, a.CountryCode
+    SELECT c.CustomerId, c.PublicId, c.DisplayName, c.GivenName, c.FamilyName, c.Email, c.Phone, c.PreferredCulture, c.SmsReminders, c.EmailReminders, c.IsArchived, c.CreatedUtc, c.RowVersion, c.AddressId, a.Line1 AS AddressLine1, a.Line2 AS AddressLine2, a.City, a.Region, a.PostalCode, a.CountryCode
       FROM dbo.KB_Customers AS c
       LEFT JOIN dbo.KB_Addresses AS a ON a.TenantId = c.TenantId AND a.AddressId = c.AddressId
      WHERE c.TenantId = @TenantId AND c.CustomerId = @CustomerId;

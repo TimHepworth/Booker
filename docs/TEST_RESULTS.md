@@ -106,3 +106,41 @@ Failures found during development and fixed before the runs above: dictionary fo
 antiforgery token; custom field inputs had the wrong name prefix; an unhandled not-found error gave a 500
 instead of a 404; integer ids were read as 64-bit.
 
+## Phase 4: Generic booking engine
+
+| | |
+|---|---|
+| Execution date | 21 Dec 2026 |
+| Environment | Cloud workspace, Ubuntu 24.04; .NET SDK 10.0.116; SQL Server 2022 (16.0.4335.5) in Docker; Chromium (Playwright build 1243, pre-installed) |
+| Build command | `dotnet build Booker.sln` |
+| Build result | Succeeded, 0 warnings, 0 errors |
+| Test command | `dotnet test --solution Booker.sln --no-build`, with `BOOKER_TEST_SQL_ADMIN` and `BOOKER_E2E_CHROMIUM` set |
+| Result | **384 passed, 0 failed, 0 skipped** |
+
+| Project | Tests | Result |
+|---|---|---|
+| Booker.UnitTests | 230 | Passed |
+| Booker.ArchitectureTests | 41 | Passed |
+| Booker.IntegrationTests | 103 | Passed |
+| Booker.EndToEndTests | 10 | Passed |
+
+New in Phase 4:
+
+* `BookingEngineTests` (11 integration): a salon with its real template, a workshop (technician and bay) and a
+  studio (rooms with their own hourly rates) through the same engine; **20 simultaneous bookings of one stylist
+  produce exactly one appointment**; 20 identical plans sent straight to the procedure: one succeeds, and a pool
+  of three bikes takes exactly three; moves, resizes, stale row versions, cancellations, status flow and outbox
+  events; reservations that expire and cannot then be confirmed; 10 racing requests for 3 class places; free
+  times around hours, breaks, time off and bookings; command guards rolled back with the booking; another
+  business's ids refused at every step.
+* `BookingEngineUnitTests` (30 unit): clock changes in London and Paris, midnight-crossing hours, processing
+  gaps, buffers and travel, pooled and exclusive capacity, pricing and deposits, notice, durations, capacity,
+  recipients, attendee-count fields, sub-statuses, error translation.
+* `EngineFreezeReviewTests` (16 unit): the 12 categories and rehearsal rooms (ENGINE_FREEZE_REVIEW.md).
+* Architecture: the engine folders may not mention entitlements, plans, industries or templates.
+
+Failures during development, fixed before the run above: two test set-up mistakes (a class booked after the
+instructor's hours; a test that built the booking service with the wrong constructor arguments).
+
+The migration was also applied to a Phase 3 database at compatibility level 130 (upgrade path) on SQL Server 2022.
+

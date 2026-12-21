@@ -58,7 +58,17 @@ public sealed record ResourceInput(
 
 public sealed record ServiceCategory(int ServiceCategoryId, string Name, int SortOrder);
 
-public sealed record ServiceRequirement(RequirementKind Kind, int? ResourceTypeId, int Quantity);
+/// <summary>
+/// What a booking of the service needs: staff, or a number of resources of a type. It is held from
+/// <see cref="OffsetMinutes"/> after the service starts for <see cref="DurationMinutes"/> (null = to the end of the service).
+/// </summary>
+public sealed record ServiceRequirement(RequirementKind Kind, int? ResourceTypeId, int Quantity, int OffsetMinutes = 0, int? DurationMinutes = null);
+
+/// <summary>A staff member who provides the service, with their own price (or hourly rate) when they have one.</summary>
+public sealed record ServiceStaffOption(int StaffId, decimal? PriceOverride);
+
+/// <summary>A resource the service is limited to, with its own price (or hourly rate) when it has one.</summary>
+public sealed record ServiceResourceOption(int ResourceId, decimal? PriceOverride);
 
 public sealed record Service(
     int ServiceId, Guid PublicId, int? ServiceCategoryId, string? CategoryName, string Name, string? Description,
@@ -66,7 +76,14 @@ public sealed record Service(
     int PreparationMinutes, int CleanupMinutes, int Capacity, string ColourKey, bool IsOnlineBookable, bool IsActive,
     int SortOrder, string? SourceServiceKey, int StaffCount, byte[] RowVersion);
 
-public sealed record ServiceDetails(Service Service, IReadOnlyList<ServiceRequirement> Requirements, IReadOnlyList<int> StaffIds);
+public sealed record ServiceDetails(Service Service, IReadOnlyList<ServiceRequirement> Requirements, IReadOnlyList<int> StaffIds)
+{
+    /// <summary>The staff who provide the service, with their price overrides.</summary>
+    public IReadOnlyList<ServiceStaffOption> StaffOptions { get; init; } = [.. StaffIds.Select(id => new ServiceStaffOption(id, null))];
+
+    /// <summary>The resources the service is limited to; empty = any resource of the required type.</summary>
+    public IReadOnlyList<ServiceResourceOption> ResourceOptions { get; init; } = [];
+}
 
 public sealed record ServiceInput(
     int? ServiceCategoryId, string Name, string? Description, int DurationMinutes, PricingMode PricingMode, decimal? PriceAmount,
@@ -80,7 +97,11 @@ public sealed record CustomerSummary(long CustomerId, Guid PublicId, string Disp
 public sealed record Customer(
     long CustomerId, Guid PublicId, string DisplayName, string? GivenName, string? FamilyName, string? Email, string? Phone,
     string? PreferredCulture, bool SmsReminders, bool EmailReminders, bool IsArchived, DateTime CreatedUtc,
-    PostalAddress? Address, byte[] RowVersion);
+    PostalAddress? Address, byte[] RowVersion)
+{
+    /// <summary>The stored address row, used as the place of appointments at the customer's premises.</summary>
+    public long? AddressId { get; init; }
+}
 
 public sealed record CustomerContact(long CustomerContactId, ContactKind Kind, string? Label, string Value);
 

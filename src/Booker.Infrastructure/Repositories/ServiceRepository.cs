@@ -43,9 +43,17 @@ public sealed class ServiceRepository(IDatabaseExecutor db) : IServiceRepository
         {
             var service = await reader.ReadSingleOrDefaultAsync(Map, ct).ConfigureAwait(false);
             var requirements = await reader.ReadAsync(r => new ServiceRequirement(
-                r.GetEnum<RequirementKind>("Kind"), r.GetNullableInt32("ResourceTypeId"), r.GetByte("Quantity")), ct).ConfigureAwait(false);
-            var staff = await reader.ReadAsync(Id32, ct).ConfigureAwait(false);
-            return service is null ? null : new ServiceDetails(service with { StaffCount = staff.Count }, requirements, staff);
+                r.GetEnum<RequirementKind>("Kind"), r.GetNullableInt32("ResourceTypeId"), r.GetByte("Quantity"),
+                r.GetInt16("OffsetMinutes"), r.GetNullableInt16("DurationMinutes")), ct).ConfigureAwait(false);
+            var staff = await reader.ReadAsync(r => new ServiceStaffOption(Id32(r), r.GetNullableDecimal("PriceOverride")), ct).ConfigureAwait(false);
+            var resources = await reader.ReadAsync(r => new ServiceResourceOption(Id32(r), r.GetNullableDecimal("PriceOverride")), ct).ConfigureAwait(false);
+            return service is null
+                ? null
+                : new ServiceDetails(service with { StaffCount = staff.Count }, requirements, [.. staff.Select(s => s.StaffId)])
+                {
+                    StaffOptions = staff,
+                    ResourceOptions = resources,
+                };
         }, new ParameterBuilder().Int("@TenantId", tenantId).Int("@ServiceId", serviceId), cancellationToken);
 
     public async Task<int> CreateAsync(Actor actor, ServiceInput input, CancellationToken cancellationToken = default)
@@ -80,7 +88,16 @@ public sealed class ServiceRepository(IDatabaseExecutor db) : IServiceRepository
         .VarChar("@ColourKey", input.ColourKey, 20)
         .Bit("@IsOnlineBookable", input.IsOnlineBookable)
         .SmallInt("@SortOrder", checked((short)input.SortOrder))
-        .ServiceRequirements("@Requirements", input.Requirements.Select(r => (r.Kind.ToString(), r.ResourceTypeId, r.Quantity)));
+        .ServiceRequirements("@Requirements", input.Requirements);
+
+    public Task SetStaffPriceAsync(Actor actor, int serviceId, int staffId, decimal? priceOverride, CancellationToken cancellationToken = default) =>
+        db.ExecuteNonQueryAsync(KbProcedures.StaffService.SetPrice,
+            ManagementMapping.Actor(actor).Int("@StaffId", staffId).Int("@ServiceId", serviceId).Decimal("@PriceOverride", priceOverride), cancellationToken);
+
+    public Task ReplaceResourcesAsync(Actor actor, int serviceId, IEnumerable<ServiceResourceOption> resources, CancellationToken cancellationToken = default) =>
+        db.ExecuteNonQueryAsync(KbProcedures.ServiceResource.Replace,
+            ManagementMapping.Actor(actor).Int("@ServiceId", serviceId).IdAmounts("@Resources", resources.Select(r => ((long)r.ResourceId, r.PriceOverride))),
+            cancellationToken);
 
     public Task ReplaceStaffAsync(Actor actor, int serviceId, IEnumerable<int> staffIds, CancellationToken cancellationToken = default) =>
         db.ExecuteNonQueryAsync(KbProcedures.StaffService.ReplaceForService,

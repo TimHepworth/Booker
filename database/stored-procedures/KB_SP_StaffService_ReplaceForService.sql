@@ -21,7 +21,11 @@ BEGIN
         THROW 50404, N'Staff member not found.', 1;
 
     BEGIN TRAN;
-    DELETE dbo.KB_StaffServices WHERE TenantId = @TenantId AND ServiceId = @ServiceId;
-    INSERT dbo.KB_StaffServices (TenantId, StaffId, ServiceId) SELECT @TenantId, Id, @ServiceId FROM @StaffIds;
+    -- Rows that stay keep their price override.
+    DELETE ss FROM dbo.KB_StaffServices AS ss
+     WHERE ss.TenantId = @TenantId AND ss.ServiceId = @ServiceId AND NOT EXISTS (SELECT 1 FROM @StaffIds AS i WHERE i.Id = ss.StaffId);
+    INSERT dbo.KB_StaffServices (TenantId, StaffId, ServiceId)
+    SELECT @TenantId, i.Id, @ServiceId FROM @StaffIds AS i
+     WHERE NOT EXISTS (SELECT 1 FROM dbo.KB_StaffServices AS ss WHERE ss.TenantId = @TenantId AND ss.ServiceId = @ServiceId AND ss.StaffId = i.Id);
     COMMIT;
 END

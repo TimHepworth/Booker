@@ -34,7 +34,7 @@ public sealed class CustomerRepository(IDatabaseExecutor db) : ICustomerReposito
                 r.GetInt64("CustomerId"), r.GetGuid("PublicId"), r.GetString("DisplayName"), r.GetNullableString("GivenName"),
                 r.GetNullableString("FamilyName"), r.GetNullableString("Email"), r.GetNullableString("Phone"), r.GetNullableString("PreferredCulture"),
                 r.GetBoolean("SmsReminders"), r.GetBoolean("EmailReminders"), r.GetBoolean("IsArchived"), r.GetUtcDateTime("CreatedUtc"),
-                Address(r), r.GetBytes("RowVersion")), ct).ConfigureAwait(false);
+                Address(r), r.GetBytes("RowVersion")) { AddressId = r.GetNullableInt64("AddressId") }, ct).ConfigureAwait(false);
             var contacts = await reader.ReadAsync(r => new CustomerContact(
                 r.GetInt64("CustomerContactId"), r.GetEnum<ContactKind>("Kind"), r.GetNullableString("Label"), r.GetString("Value")), ct).ConfigureAwait(false);
             var notes = await reader.ReadAsync(r => new CustomerNote(

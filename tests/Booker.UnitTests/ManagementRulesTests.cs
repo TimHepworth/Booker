@@ -124,7 +124,7 @@ public sealed class ManagementRulesTests
     {
         var parameters = new ParameterBuilder()
             .WeeklyIntervals("@Intervals", [new WeeklyInterval(1, Nine, Five)])
-            .ServiceRequirements("@Requirements", [("Staff", null, 1), ("Resource", 7, 2)])
+            .ServiceRequirements("@Requirements", [new ServiceRequirement(RequirementKind.Staff, null, 1), new ServiceRequirement(RequirementKind.Resource, 7, 2, 10, 30)])
             .WeeklyIntervals("@None", []);
 
         Assert.Equal("dbo.KB_TT_WeeklyInterval", parameters.Parameters[0].TypeName);

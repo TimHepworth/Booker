@@ -126,7 +126,8 @@ public sealed class ServicesController(
 
         form.ServiceId = id;
         var page = await PageAsync(form, cancellationToken).ConfigureAwait(false);
-        var input = Validate(page);
+        var current = await services.GetAsync(Tenant.TenantId, id, cancellationToken).ConfigureAwait(false);
+        var input = Validate(page, current?.Requirements);
         if (input is null)
         {
             return View("Edit", page);
@@ -201,8 +202,13 @@ public sealed class ServicesController(
     }
 
     /// <summary>Builds the service from the form and checks it against the business's capabilities.</summary>
-    private ServiceInput? Validate(ServicePageModel page)
+    /// <remarks>
+    /// The form says only whether staff and which resource types are needed. Requirements that stay keep their
+    /// quantity and the part of the service they cover (offsets), which are set outside this form.
+    /// </remarks>
+    private ServiceInput? Validate(ServicePageModel page, IReadOnlyList<ServiceRequirement>? existing = null)
     {
+        existing ??= [];
         var form = page.Form;
         if (!page.Features.UsesBuffers)
         {
@@ -220,10 +226,15 @@ public sealed class ServicesController(
         var requirements = new List<ServiceRequirement>();
         if (page.Features.UsesStaff && form.NeedsStaff)
         {
-            requirements.Add(new ServiceRequirement(RequirementKind.Staff, null, 1));
+            var staffRows = existing.Where(r => r.Kind == RequirementKind.Staff).ToList();
+            requirements.AddRange(staffRows.Count > 0 ? staffRows : [new ServiceRequirement(RequirementKind.Staff, null, 1)]);
         }
 
-        requirements.AddRange(form.ResourceTypeIds.Distinct().Select(t => new ServiceRequirement(RequirementKind.Resource, t, 1)));
+        foreach (var typeId in form.ResourceTypeIds.Distinct())
+        {
+            var typeRows = existing.Where(r => r.Kind == RequirementKind.Resource && r.ResourceTypeId == typeId).ToList();
+            requirements.AddRange(typeRows.Count > 0 ? typeRows : [new ServiceRequirement(RequirementKind.Resource, typeId, 1)]);
+        }
         var input = form.ToInput(requirements);
         foreach (var error in page.Features.Validate(input))
         {

@@ -25,6 +25,10 @@ public static partial class SqlErrorTranslator
         50404 => new NotFoundException(original),
         50409 => new ConcurrencyConflictException(original),
         50410 => new ImmutableRecordException(original),
+        51001 => new BookingConflictException(Part(message, 0), (int)Number(message), original),
+        51002 => new CapacityExceededException(Part(message, 0), Number(message), original),
+        51003 => new InvalidStatusTransitionException(Part(message, 0), Part(message, 1), original),
+        51004 => new ReservationExpiredException(original),
         2601 or 2627 => new DuplicateKeyException(ConstraintName(message), original),
         _ => new DataAccessException(procedure.Name, number, original),
     };
@@ -34,6 +38,16 @@ public static partial class SqlErrorTranslator
         var trimmed = message.Trim();
         return ReasonCodePattern().IsMatch(trimmed) ? trimmed : "ValidationFailed";
     }
+
+    /// <summary>Booking errors carry "&lt;kind&gt;.&lt;id&gt;" or "&lt;from&gt;.&lt;to&gt;" as their message.</summary>
+    private static string Part(string message, int index)
+    {
+        var parts = message.Trim().Split('.', 2);
+        return index < parts.Length ? parts[index] : string.Empty;
+    }
+
+    private static long Number(string message) =>
+        long.TryParse(Part(message, 1), System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var id) ? id : 0;
 
     private static string ConstraintName(string message)
     {

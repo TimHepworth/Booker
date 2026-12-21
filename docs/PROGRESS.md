@@ -4,13 +4,49 @@ _Last updated: 21 Dec 2026_
 
 ## Current phase
 
-**Phase 3: Core business management**, implemented and tested, **awaiting Tim's review**.
-Phases 0–2 are merged (PR #1, #2, #3). PR #4 fixes migration `0003` for SQL Server 2019.
+**Phase 4: Generic booking engine**, implemented and tested, **awaiting Tim's review**. The engine is now
+frozen under change control (ADR-046, [ENGINE_FREEZE_REVIEW.md](ENGINE_FREEZE_REVIEW.md)).
+Phases 0–3 are merged (PR #1, #2, #3, #5), with the SQL Server 2019 fix (PR #4).
 
 ## Build status
 
-`dotnet build Booker.sln`: succeeded, 0 warnings, 0 errors (21 Dec 2026). All 326 tests pass.
+`dotnet build Booker.sln`: succeeded, 0 warnings, 0 errors (21 Dec 2026). All 384 tests pass.
 See [TEST_RESULTS.md](TEST_RESULTS.md).
+
+## Phase 4 completion report (spec §45)
+
+| | |
+|---|---|
+| **PHASE** | 4: Generic booking engine |
+| **STATUS** | Complete, pending review |
+| **IMPLEMENTED** | Requirement model with offsets (staff, resources, attendees); allocations with preparation, clean-up and travel; availability context in one round trip and free-time search; rules (notice, advance, durations, variable durations, capacity, places, recipients, appointment fields including `countsAsAttendees`, sub-statuses); allocation of named or "any" staff and resources (qualification, locations, hours, breaks, time off, closures, pooled units, room size); pricing (Fixed, PerHour with per-resource and per-staff rates, deposits); create, update, move, resize, cancel, status changes with transitions and history; temporary reservations with expiry, confirmation and release; places on group sessions; `IBookingCommandGuard` extension point inside the transaction; outbox events; authoritative conflict check in SQL; time-zone and clock-change handling |
+| **DATABASE OBJECTS CREATED** | Migration `0005_Booking_Engine.sql`: 9 tables (`KB_ServiceResources`, `KB_AppointmentStatuses`, `KB_AppointmentStatusTransitions`, `KB_Appointments`, `KB_AppointmentServices`, `KB_AppointmentStaff`, `KB_AppointmentResources`, `KB_AppointmentAttendees`, `KB_AppointmentStatusHistory`, `KB_OutboxEvents`), new columns on `KB_ServiceRequirements` and `KB_StaffServices`, 4 new table types (and the requirement type recreated); seed `006_AppointmentStatuses.sql`; 13 new procedures (121 in total) and 6 changed |
+| **FILES CREATED OR MODIFIED** | `database/migrations/0005_*`, `database/seed/006_*`, `database/stored-procedures/**`; `src/Booker.Domain/Booking/**` and booking exceptions; `src/Booker.Application/Booking/**`; `AppointmentRepository.cs` (appointments, availability, statuses), `KbProcedures`, `ParameterBuilder`, `SqlErrorTranslator` (51001–51004); service repository and service screen (keeps requirement offsets); tests in unit, integration and architecture projects; docs: ENGINE_FREEZE_REVIEW (new), DECISIONS (ADR-040 to 046), DATABASE, PROGRESS, TEST_RESULTS |
+| **TESTS EXECUTED** | 384: unit 230, architecture 41, integration 103, end-to-end 10. All passed |
+| **BUILD RESULT** | Succeeded, 0 warnings |
+| **ARCHITECTURAL COMPLIANCE** | Pass: no inline SQL; every procedure catalogued; engine folders free of entitlements, plans, industries and templates (new architecture test) |
+| **STORED PROCEDURE COMPLIANCE** | Pass: naming, no dynamic SQL, every write re-checks tenancy and conflicts inside its own transaction |
+| **TENANT ISOLATION** | Pass: another business's services, staff, customers and appointments are refused by the engine and by the procedures (integration test) |
+| **CONCURRENCY** | Pass: 20 simultaneous bookings of one stylist give exactly one appointment; 20 identical plans to the procedure give one (three for a pool of three); 10 requests for 3 class places give three |
+| **THEME / LOCALISATION COMPLIANCE** | No screens in this phase. Reason codes (`Booking.*`) get their English and French messages with the diary (Phase 5) |
+| **INDUSTRY INDEPENDENCE** | Pass: the 12 categories and rehearsal rooms all book through the same planner (ENGINE_FREEZE_REVIEW.md) |
+| **KNOWN ISSUES** | See below |
+| **NEXT PHASE** | Phase 5: Universal diary interface, after review |
+
+### Phase 4 notes and known limitations
+
+* There are no booking screens yet; the diary (Phase 5) is the first user of the engine. The engine's reason
+  codes (`Booking.*`) need English and French messages then.
+* There is no screen yet for requirement offsets, per-resource prices or per-staff prices; they can be set through
+  the repositories (and are kept when a service is saved).
+* Staff working hours are read in the appointment's location time zone. Staff who work at locations in
+  different time zones are not supported yet.
+* Travel time is a fixed number of minutes per business (open question Q5); service areas are Phase 6.
+* Group-session prices are stored per appointment; per-place pricing and payment come with Phases 6 and 10.
+* Recurrence, waiting lists, attendance, packages and linked appointments are Phase 6, on top of the frozen engine.
+* `KB_SP_Appointment_ReleaseExpiredHolds` exists but nothing runs it on a schedule yet (the background job host
+  arrives with notifications). Expired holds already stop blocking time without it.
+* The diary list procedures (`KB_SP_Appointment_ListForDiary`) come with the diary in Phase 5.
 
 ## Phase 3 completion report (spec §45)
 
@@ -195,11 +231,12 @@ Tim's Phase 0 focus points:
 * Phase 0 architecture documentation (merged).
 * Phase 1 foundation.
 * Phase 2 template configuration and SQL script migrations.
-* Phase 3 core business management (this report).
+* Phase 3 core business management.
+* Phase 4 generic booking engine (this report).
 
 ## Outstanding requirements
 
-* Phases 4–15 (see DEVELOPMENT_PLAN.md).
+* Phases 5–15 (see DEVELOPMENT_PLAN.md).
 * Phase 1 follow-ups listed under known issues.
 * Commit DEPLOYMENT.md in Phase 15.
 
@@ -215,4 +252,4 @@ Tim's Phase 0 focus points:
 
 ## Next action
 
-Tim reviews the Phase 3 pull request and PR #4. After approval, Phase 4 (Generic booking engine) starts.
+Tim reviews the Phase 4 pull request. After approval, Phase 5 (Universal diary interface) starts.
