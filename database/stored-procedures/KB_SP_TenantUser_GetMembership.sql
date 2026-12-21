@@ -1,4 +1,4 @@
-CREATE PROCEDURE dbo.KB_SP_TenantUser_GetMembership
+CREATE OR ALTER PROCEDURE dbo.KB_SP_TenantUser_GetMembership
     @TenantId  INT,
     @UserId    BIGINT
 AS

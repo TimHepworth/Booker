@@ -1,4 +1,4 @@
-CREATE PROCEDURE dbo.KB_SP_TenantUser_ListForUser
+CREATE OR ALTER PROCEDURE dbo.KB_SP_TenantUser_ListForUser
     @UserId BIGINT
 AS
 /*  Purpose : List the businesses a user can switch to. Result: membership rows. */

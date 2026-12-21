@@ -1,0 +1,68 @@
+
+// Booker database updater: applies the SQL command files in /database, then imports and publishes the
+// platform templates in /database/seed/templates.
+//   dotnet run --project tools/Booker.DbMigrate -- [--connection "<connection string>"] [--create] [--dry-run] [--database-folder <path>] [--skip-templates]
+// The connection string can also come from the BOOKER_DB_CONNECTION environment variable, which keeps
+// passwords out of shell history. Use a deployment login (db_owner), never the application login.
+namespace Booker.DbMigrate;
+
+internal static class Program
+{
+    public static async Task<int> Main(string[] args)
+    {
+        var arguments = args.ToList();
+        string? Option(string name)
+        {
+            var index = arguments.IndexOf(name);
+            return index >= 0 && index + 1 < arguments.Count ? arguments[index + 1] : null;
+        }
+
+        if (arguments.Contains("--help") || arguments.Contains("-h"))
+        {
+            Console.WriteLine("Usage: Booker.DbMigrate [--connection <cs>] [--create] [--dry-run] [--database-folder <path>] [--skip-templates]");
+            Console.WriteLine("  --connection       Deployment connection string (or set BOOKER_DB_CONNECTION).");
+            Console.WriteLine("  --create           Create the database if it does not exist.");
+            Console.WriteLine("  --dry-run          List the scripts that would run, and change nothing.");
+            Console.WriteLine("  --database-folder  The /database folder (found automatically from the current folder).");
+            Console.WriteLine("  --skip-templates   Apply the scripts only; do not import the template files.");
+            return 0;
+        }
+
+        var connection = Option("--connection") ?? Environment.GetEnvironmentVariable("BOOKER_DB_CONNECTION");
+        if (string.IsNullOrWhiteSpace(connection))
+        {
+            await Console.Error.WriteLineAsync("No connection string. Pass --connection or set BOOKER_DB_CONNECTION.");
+            return 2;
+        }
+
+        try
+        {
+            var folder = Option("--database-folder") ?? ScriptCatalog.FindDatabaseFolder(Directory.GetCurrentDirectory());
+            var migrator = new DatabaseMigrator(folder, Console.Out);
+            if (arguments.Contains("--create"))
+            {
+                await migrator.CreateDatabaseIfMissingAsync(connection);
+            }
+
+            var dryRun = arguments.Contains("--dry-run");
+            await migrator.MigrateAsync(connection, dryRun);
+
+            var seeder = new TemplateSeeder(folder, Console.Out);
+            if (dryRun)
+            {
+                Console.WriteLine($"{seeder.TemplateFiles().Count} template file(s) would be checked and published if new.");
+            }
+            else if (!arguments.Contains("--skip-templates"))
+            {
+                await seeder.SeedAsync(connection);
+            }
+
+            return 0;
+        }
+        catch (Exception ex) when (ex is MigrationException or DirectoryNotFoundException or InvalidOperationException or Microsoft.Data.SqlClient.SqlException)
+        {
+            await Console.Error.WriteLineAsync("Database update failed: " + ex.Message);
+            return 1;
+        }
+    }
+}

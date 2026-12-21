@@ -1,6 +1,6 @@
 -- Grants EXECUTE on every KB_SP_ procedure, and on every KB_TT_ table type (needed to pass
 -- table-valued parameters), to the application role, and nothing else.
--- Deployment-time script (run from Script.PostDeployment.sql under the deployment identity).
+-- Deployment-time script, run by tools/Booker.DbMigrate on every update under the deployment identity.
 -- Dynamic SQL is used here only because GRANT cannot take a variable object name; runtime
 -- procedures never use dynamic SQL (ADR-010).
 DECLARE @ProcName SYSNAME;

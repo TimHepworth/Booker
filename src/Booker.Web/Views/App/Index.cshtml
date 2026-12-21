@@ -28,12 +28,42 @@
         </div>
     </div>
     <div class="col-lg-5">
-        <div class="card kb-card h-100 kb-empty">
-            <div class="card-body text-center d-flex flex-column justify-content-center">
-                <i class="bi bi-calendar2-week display-6 kb-accent" aria-hidden="true"></i>
-                <h2 class="h6 mt-3">@L["Dashboard.Empty.Title"]</h2>
-                <p class="text-body-secondary small mb-0">@L["Dashboard.Empty.Body"]</p>
+        @if (Model.DiarySetup is { } setup)
+        {
+            <div class="card kb-card h-100" data-kb-diary-setup>
+                <div class="card-body">
+                    <h2 class="h6 mb-3">@L["Dashboard.Setup"]</h2>
+                    <dl class="row mb-0 kb-details">
+                        <dt class="col-sm-5">@L["Dashboard.Setup.Industry"]</dt>
+                        <dd class="col-sm-7" data-kb-industry>@setup.IndustryName</dd>
+                        <dt class="col-sm-5">@L["Dashboard.Setup.Template"]</dt>
+                        <dd class="col-sm-7" data-kb-template>@setup.TemplateName</dd>
+                        <dt class="col-sm-5">@L["Dashboard.Setup.Terms"]</dt>
+                        <dd class="col-sm-7">
+                            <ul class="list-unstyled mb-0">
+                                @foreach (var (key, plural) in setup.Terms)
+                                {
+                                    <li data-kb-term="@key">@plural</li>
+                                }
+                            </ul>
+                        </dd>
+                    </dl>
+                </div>
             </div>
-        </div>
+        }
+        else
+        {
+            <div class="card kb-card h-100 kb-empty" data-kb-diary-setup-missing>
+                <div class="card-body text-center d-flex flex-column justify-content-center">
+                    <i class="bi bi-calendar2-week display-6 kb-accent" aria-hidden="true"></i>
+                    <h2 class="h6 mt-3">@L["Dashboard.Setup"]</h2>
+                    <p class="text-body-secondary small">@L["Dashboard.Setup.None"]</p>
+                    @if (Model.CanManageBusiness)
+                    {
+                        <a class="btn btn-primary btn-sm align-self-center" href="/app/settings">@L["Dashboard.Setup.Choose"]</a>
+                    }
+                </div>
+            </div>
+        }
     </div>
 </div>

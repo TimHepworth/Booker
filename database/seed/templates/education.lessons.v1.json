@@ -1,0 +1,102 @@
+{
+  "$schema": "https://www.keybooker.com/schemas/template/1.0/template.schema.json",
+  "schemaVersion": "1.0",
+  "template": {
+    "code": "education.lessons",
+    "version": 1,
+    "category": "EducationLessons",
+    "industries": ["DrivingInstructors", "PrivateTutors", "MusicTeachers", "LanguageTutors", "ComputerTutors"]
+  },
+  "diary": {
+    "defaultView": "Week",
+    "columnType": "Staff",
+    "defaultDurationMinutes": 60,
+    "slotIntervalMinutes": 15,
+    "dayStartLocal": "07:00",
+    "dayEndLocal": "21:00",
+    "mobileDefaultView": "Agenda"
+  },
+  "capabilities": {
+    "StaffAllocation": { "enabled": true, "mode": "Required", "allowAnyStaff": false },
+    "Recurrence": { "enabled": true, "allowedFrequencies": ["Weekly", "Fortnightly"], "maxOccurrences": 40, "horizonWeeks": 14 },
+    "SessionPackages": { "enabled": true },
+    "SchedulePeriods": { "enabled": true, "kinds": ["Term"] },
+    "ServiceRecipients": { "enabled": true, "recipientTypeKey": "Student", "required": false },
+    "CustomerPremises": { "enabled": true, "addressRequired": false },
+    "CustomerHistory": { "enabled": true }
+  },
+  "bookingRules": {
+    "minNoticeMinutes": 720,
+    "maxAdvanceDays": 120,
+    "cancellationNoticeMinutes": 2880,
+    "defaultInitialStatus": "Confirmed",
+    "publicInitialStatus": "Pending"
+  },
+  "resourceTypes": [],
+  "defaultServices": [
+    { "key": "TrialLesson", "durationMinutes": 30, "requirements": [ { "kind": "Staff" } ] },
+    { "key": "StandardLesson", "durationMinutes": 60, "requirements": [ { "kind": "Staff" } ] },
+    { "key": "ExtendedLesson", "durationMinutes": 90, "requirements": [ { "kind": "Staff" } ] }
+  ],
+  "fields": [
+    { "key": "Level", "entity": "ServiceRecipient", "type": "Choice", "required": true, "options": ["Beginner", "Intermediate", "Advanced"], "sortOrder": 10 },
+    { "key": "DateOfBirth", "entity": "ServiceRecipient", "type": "Date", "sortOrder": 20 },
+    { "key": "LessonPlan", "entity": "Appointment", "type": "MultilineText", "maxLength": 2000, "showInDiary": true, "sortOrder": 10 },
+    { "key": "PickUpPoint", "entity": "Appointment", "type": "Text", "maxLength": 200, "showInDiary": true, "showInPublicBooking": true, "sortOrder": 20 }
+  ],
+  "statuses": [],
+  "publicBooking": { "steps": ["Service", "Staff", "Recipient", "DateTime", "Details", "Review"] },
+  "display": {
+    "appointmentLabel": ["customer", "service"],
+    "tooltipFields": ["field:PickUpPoint", "field:LessonPlan"],
+    "colourBy": "Service",
+    "palette": { "TrialLesson": "amber", "StandardLesson": "blue", "ExtendedLesson": "green" }
+  },
+  "terminology": {
+    "en-GB": {
+      "Term.Appointment": ["Lesson", "Lessons"],
+      "Term.Customer": ["Client", "Clients"],
+      "Term.Staff": ["Instructor", "Instructors"],
+      "Term.Service": ["Lesson type", "Lesson types"],
+      "Term.Location": ["Location", "Locations"],
+      "Term.Recipient": ["Student", "Students"]
+    },
+    "fr-FR": {
+      "Term.Appointment": ["Cours", "Cours"],
+      "Term.Customer": ["Client", "Clients"],
+      "Term.Staff": ["Enseignant", "Enseignants"],
+      "Term.Service": ["Type de cours", "Types de cours"],
+      "Term.Location": ["Lieu", "Lieux"],
+      "Term.Recipient": ["Élève", "Élèves"]
+    }
+  },
+  "translations": {
+    "en-GB": {
+      "Template.Name": "Education and lessons",
+      "Service.TrialLesson.Name": "Trial lesson",
+      "Service.StandardLesson.Name": "Lesson (1 hour)",
+      "Service.ExtendedLesson.Name": "Extended lesson (90 minutes)",
+      "Field.Level.Label": "Level",
+      "Field.Level.Option.Beginner.Label": "Beginner",
+      "Field.Level.Option.Intermediate.Label": "Intermediate",
+      "Field.Level.Option.Advanced.Label": "Advanced",
+      "Field.DateOfBirth.Label": "Date of birth",
+      "Field.LessonPlan.Label": "Lesson plan",
+      "Field.PickUpPoint.Label": "Pick-up point"
+    },
+    "fr-FR": {
+      "Template.Name": "Enseignement et cours",
+      "Service.TrialLesson.Name": "Cours d'essai",
+      "Service.StandardLesson.Name": "Cours (1 heure)",
+      "Service.ExtendedLesson.Name": "Cours long (90 minutes)",
+      "Field.Level.Label": "Niveau",
+      "Field.Level.Option.Beginner.Label": "Débutant",
+      "Field.Level.Option.Intermediate.Label": "Intermédiaire",
+      "Field.Level.Option.Advanced.Label": "Avancé",
+      "Field.DateOfBirth.Label": "Date de naissance",
+      "Field.LessonPlan.Label": "Plan du cours",
+      "Field.PickUpPoint.Label": "Point de rendez-vous"
+    }
+  },
+  "overridable": ["capabilities.Recurrence.maxOccurrences", "diary.defaultView", "bookingRules.cancellationNoticeMinutes", "bookingRules.minNoticeMinutes", "terminology.*"]
+}

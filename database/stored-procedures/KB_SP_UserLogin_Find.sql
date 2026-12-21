@@ -1,4 +1,4 @@
-CREATE PROCEDURE dbo.KB_SP_UserLogin_Find
+CREATE OR ALTER PROCEDURE dbo.KB_SP_UserLogin_Find
     @LoginProvider  NVARCHAR (128),
     @ProviderKey    NVARCHAR (256)
 AS

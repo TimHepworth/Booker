@@ -30,6 +30,12 @@
   <data name="Dashboard.Business" xml:space="preserve"><value>Votre établissement</value></data>
   <data name="Dashboard.Empty.Body" xml:space="preserve"><value>Les rendez-vous, le personnel et les prestations apparaîtront ici dans les prochaines versions.</value></data>
   <data name="Dashboard.Empty.Title" xml:space="preserve"><value>Votre agenda arrive bientôt</value></data>
+  <data name="Dashboard.Setup" xml:space="preserve"><value>Configuration de votre agenda</value></data>
+  <data name="Dashboard.Setup.Choose" xml:space="preserve"><value>Choisir votre secteur</value></data>
+  <data name="Dashboard.Setup.Industry" xml:space="preserve"><value>Secteur</value></data>
+  <data name="Dashboard.Setup.None" xml:space="preserve"><value>Choisissez votre secteur pour que nous configurions votre agenda.</value></data>
+  <data name="Dashboard.Setup.Template" xml:space="preserve"><value>Modèle d’agenda</value></data>
+  <data name="Dashboard.Setup.Terms" xml:space="preserve"><value>Vocabulaire utilisé</value></data>
   <data name="Dashboard.Welcome" xml:space="preserve"><value>Bienvenue, {0}</value></data>
   <data name="Email.Confirm.Html" xml:space="preserve"><value>&lt;p&gt;Bonjour {0},&lt;/p&gt;&lt;p&gt;Veuillez confirmer votre adresse e-mail pour terminer la configuration de KeyBooker :&lt;/p&gt;&lt;p&gt;&lt;a href="{1}"&gt;Confirmer mon adresse e-mail&lt;/a&gt;&lt;/p&gt;</value></data>
   <data name="Email.Confirm.Subject" xml:space="preserve"><value>Confirmez votre compte KeyBooker</value></data>
@@ -47,6 +53,7 @@ Si ce n’est pas vous, ignorez cet e-mail.</value></data>
   <data name="Error.ConcurrencyConflict" xml:space="preserve"><value>Quelqu’un d’autre a modifié ces informations pendant que vous les éditiez. Rechargez la page pour voir la dernière version.</value></data>
   <data name="Error.CultureNotSupported" xml:space="preserve"><value>Choisissez une langue prise en charge.</value></data>
   <data name="Error.CurrencyNotSupported" xml:space="preserve"><value>Choisissez GBP ou EUR.</value></data>
+  <data name="Error.IndustryNotAvailable" xml:space="preserve"><value>Ce secteur n’est pas encore disponible. Veuillez en choisir un autre.</value></data>
   <data name="Error.SlugInvalid" xml:space="preserve"><value>Cette adresse de page de réservation n’est pas valide.</value></data>
   <data name="Error.SlugUnavailable" xml:space="preserve"><value>Cette adresse de page de réservation est déjà utilisée.</value></data>
   <data name="Error.TimeZoneInvalid" xml:space="preserve"><value>Choisissez un fuseau horaire dans la liste.</value></data>
@@ -133,6 +140,12 @@ Si ce n’est pas vous, ignorez cet e-mail.</value></data>
   <data name="Role.StaffMember" xml:space="preserve"><value>Membre du personnel</value></data>
   <data name="Security.ChangePassword" xml:space="preserve"><value>Changer de mot de passe</value></data>
   <data name="Settings.Business" xml:space="preserve"><value>Informations de l’établissement</value></data>
+  <data name="Settings.Industry" xml:space="preserve"><value>Votre secteur d’activité</value></data>
+  <data name="Settings.Industry.Choose" xml:space="preserve"><value>Choisissez votre secteur</value></data>
+  <data name="Settings.Industry.Current" xml:space="preserve"><value>Secteur actuel : {0}</value></data>
+  <data name="Settings.Industry.Help" xml:space="preserve"><value>Votre secteur configure votre agenda, vos règles de réservation et le vocabulaire utilisé par KeyBooker. Si vous le changez plus tard, les champs du nouveau secteur sont ajoutés et vos données sont conservées.</value></data>
+  <data name="Settings.Industry.Save" xml:space="preserve"><value>Utiliser ce secteur</value></data>
+  <data name="Settings.Industry.Saved" xml:space="preserve"><value>Secteur enregistré. Votre agenda a été configuré en conséquence.</value></data>
   <data name="Settings.Saved" xml:space="preserve"><value>Informations de l’établissement enregistrées.</value></data>
   <data name="Status.403" xml:space="preserve"><value>Vous n’avez pas accès à cette page.</value></data>
   <data name="Status.404" xml:space="preserve"><value>Page introuvable.</value></data>
@@ -140,6 +153,22 @@ Si ce n’est pas vous, ignorez cet e-mail.</value></data>
   <data name="Status.500" xml:space="preserve"><value>Un problème est survenu de notre côté. Veuillez réessayer.</value></data>
   <data name="Status.Other" xml:space="preserve"><value>Cette demande n’a pas pu aboutir.</value></data>
   <data name="Status.Title" xml:space="preserve"><value>Un problème est survenu</value></data>
+  <data name="Term.Appointment.Plural" xml:space="preserve"><value>Rendez-vous</value></data>
+  <data name="Term.Appointment.Singular" xml:space="preserve"><value>Rendez-vous</value></data>
+  <data name="Term.Customer.Plural" xml:space="preserve"><value>Clients</value></data>
+  <data name="Term.Customer.Singular" xml:space="preserve"><value>Client</value></data>
+  <data name="Term.Location.Plural" xml:space="preserve"><value>Lieux</value></data>
+  <data name="Term.Location.Singular" xml:space="preserve"><value>Lieu</value></data>
+  <data name="Term.Recipient.Plural" xml:space="preserve"><value>Bénéficiaires</value></data>
+  <data name="Term.Recipient.Singular" xml:space="preserve"><value>Bénéficiaire</value></data>
+  <data name="Term.Resource.Plural" xml:space="preserve"><value>Ressources</value></data>
+  <data name="Term.Resource.Singular" xml:space="preserve"><value>Ressource</value></data>
+  <data name="Term.Service.Plural" xml:space="preserve"><value>Prestations</value></data>
+  <data name="Term.Service.Singular" xml:space="preserve"><value>Prestation</value></data>
+  <data name="Term.Session.Plural" xml:space="preserve"><value>Séances</value></data>
+  <data name="Term.Session.Singular" xml:space="preserve"><value>Séance</value></data>
+  <data name="Term.Staff.Plural" xml:space="preserve"><value>Personnel</value></data>
+  <data name="Term.Staff.Singular" xml:space="preserve"><value>Membre du personnel</value></data>
   <data name="Terms.Intro" xml:space="preserve"><value>Ces conditions régissent votre utilisation de KeyBooker.</value></data>
   <data name="Terms.Title" xml:space="preserve"><value>Conditions d’utilisation</value></data>
   <data name="Theme.Dark" xml:space="preserve"><value>Sombre</value></data>

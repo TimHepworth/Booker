@@ -1,4 +1,4 @@
-CREATE PROCEDURE dbo.KB_SP_Role_GetByNormalizedName
+CREATE OR ALTER PROCEDURE dbo.KB_SP_Role_GetByNormalizedName
     @NormalizedName NVARCHAR (256)
 AS
 /*  Purpose : Find a platform role by normalised name. */

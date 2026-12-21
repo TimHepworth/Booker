@@ -49,8 +49,7 @@ are re-checked at the start of each phase.
 | Web | ASP.NET Core MVC + Razor views and partials | 10.0.x | No Blazor, React, Angular or Vue |
 | Database | Microsoft SQL Server | 2022+ (compat level 160) | Works on SQL Server 2025 and Azure SQL Database (ADR-004) |
 | Data access | Microsoft.Data.SqlClient | 8.0.x | Has a `net10.0` target |
-| Database project | Microsoft.Build.Sql (SDK-style `.sqlproj`) | 2.4.x | Build-time validation of every SQL object, dacpac output (ADR-005) |
-| Deployment | SqlPackage | 170.x | Runs under the deployment identity only |
+| Database changes | SQL command files + `tools/Booker.DbMigrate` | n/a | Numbered migrations, re-runnable procedures and seeds, checksum journal (ADR-005) |
 | Identity | ASP.NET Core Identity (core only), custom ADO.NET stores | 10.0.x | No EF stores (ADR-008) |
 | Payments | Stripe.net | 53.x | Pinned API version (ADR-016) |
 | SMS | Twilio | 8.x | Behind `ISmsProvider` |
@@ -81,9 +80,11 @@ Booker.sln
   /Booker.Infrastructure   ADO.NET executor, repositories, Identity stores, Stripe adapter,
                            Twilio adapter, email adapter, data-protection key store
 /database
-  Booker.Database.sqlproj  SDK-style SQL project (builds a dacpac)
-  /tables  /stored-procedures  /functions  /types  /indexes  /seed  /migrations
-  /security                Database roles and EXECUTE grants
+  /migrations              Numbered schema migrations (tables, indexes, types, roles), run once each
+  /stored-procedures  /functions   Re-runnable CREATE OR ALTER files
+  /seed                    Re-runnable reference data; /seed/templates holds the industry templates
+  /security                EXECUTE grants, applied on every update
+  /runner                  The migration runner's own SQL (create database, journal)
 /tests
   /Booker.UnitTests
   /Booker.IntegrationTests     Real SQL Server via Testcontainers
@@ -873,10 +874,9 @@ Rules (spec §40, §44):
 Detailed in `DEPLOYMENT.md` (Phase 15). Architectural constraints decided now:
 
 * Environments: Development (local SQL Server or container), Staging, Production.
-* Database deployment: build `Booker.Database.sqlproj` → dacpac → SqlPackage publish under the
-  deployment identity, with pre/post-deployment scripts for data migrations and seed data
-  journalled in `KB_SchemaVersions`. Never at application start-up and never from a web
-  request (spec §43).
+* Database deployment: `tools/Booker.DbMigrate` applies the SQL files in `/database` under the
+  deployment identity, journalled in `KB_SchemaVersions` (DATABASE §9). Never at application
+  start-up and never from a web request (spec §43).
 * The application is a single ASP.NET Core process hosting web and workers. Hosting target
   (Azure App Service, a VM or another host) is an open question for Tim; nothing in the
   design depends on it.

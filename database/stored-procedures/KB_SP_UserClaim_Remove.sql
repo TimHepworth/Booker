@@ -1,4 +1,4 @@
-CREATE PROCEDURE dbo.KB_SP_UserClaim_Remove
+CREATE OR ALTER PROCEDURE dbo.KB_SP_UserClaim_Remove
     @UserId      BIGINT,
     @ClaimType   NVARCHAR (256),
     @ClaimValue  NVARCHAR (1024)

@@ -1,4 +1,4 @@
-CREATE PROCEDURE dbo.KB_SP_Tenant_Update
+CREATE OR ALTER PROCEDURE dbo.KB_SP_Tenant_Update
     @TenantId            INT,
     @ActorUserId         BIGINT,
     @ExpectedRowVersion  BINARY (8),

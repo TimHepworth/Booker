@@ -1,4 +1,4 @@
-CREATE PROCEDURE dbo.KB_SP_User_Create
+CREATE OR ALTER PROCEDURE dbo.KB_SP_User_Create
     @UserName              NVARCHAR (256),
     @NormalizedUserName    NVARCHAR (256),
     @Email                 NVARCHAR (256),

@@ -8,13 +8,12 @@
     <PackageReference Include="xunit.v3" />
     <PackageReference Include="xunit.runner.visualstudio" />
     <PackageReference Include="Testcontainers.MsSql" />
-    <PackageReference Include="Microsoft.SqlServer.DacFx" />
     <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
     <PackageReference Include="Microsoft.Playwright" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\Booker.Web\Booker.Web.csproj" />
-    <ProjectReference Include="..\..\database\Booker.Database.sqlproj" ReferenceOutputAssembly="false" SkipGetTargetFrameworkProperties="true" Private="false" />
+    <ProjectReference Include="..\..\tools\Booker.DbMigrate\Booker.DbMigrate.csproj" />
   </ItemGroup>
   <ItemGroup>
     <!-- Same database and app set-up as the integration tests. -->

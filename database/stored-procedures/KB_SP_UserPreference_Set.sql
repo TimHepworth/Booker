@@ -1,4 +1,4 @@
-CREATE PROCEDURE dbo.KB_SP_UserPreference_Set
+CREATE OR ALTER PROCEDURE dbo.KB_SP_UserPreference_Set
     @UserId            BIGINT,
     @PreferredCulture  VARCHAR (10),
     @PreferredTheme    VARCHAR (10),

@@ -25,3 +25,6 @@ public sealed class DuplicateKeyException(string constraintName, Exception? inne
 {
     public string ConstraintName { get; } = constraintName;
 }
+
+/// <summary>A published record (such as a template version) cannot be changed (SQL error 50410).</summary>
+public sealed class ImmutableRecordException(Exception? inner = null) : BookerException("ImmutableRecord", inner);

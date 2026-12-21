@@ -1,4 +1,4 @@
-CREATE PROCEDURE dbo.KB_SP_Role_Create
+CREATE OR ALTER PROCEDURE dbo.KB_SP_Role_Create
     @Name              NVARCHAR (256),
     @NormalizedName    NVARCHAR (256),
     @ConcurrencyStamp  NVARCHAR (256),

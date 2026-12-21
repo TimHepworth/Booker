@@ -6,16 +6,19 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 namespace Booker.ArchitectureTests;
 
 /// <summary>
-/// "No inline SQL in application code" (CLAUDE.md, spec §7, ADR-002), enforced by parsing every C# file under /src.
+/// "No inline SQL in application code" (CLAUDE.md, spec §7, ADR-002), enforced by parsing every C# file under /src and /tools.
 /// </summary>
 public sealed partial class NoInlineSqlTests
 {
     private const string ExecutorFile = "src/Booker.Infrastructure/Data/SqlDatabaseExecutor.cs";
+
+    // The database migrator executes the SQL command files in /database; it holds no SQL itself.
+    private const string MigratorFile = "tools/Booker.DbMigrate/DatabaseMigrator.cs";
     private const string CatalogueFile = "src/Booker.Infrastructure/Data/KbProcedures.cs";
     private const string NameValidatorFile = "src/Booker.Infrastructure/Data/StoredProcedure.cs";
 
     private static readonly Lazy<IReadOnlyList<(string File, SyntaxNode Root)>> Trees = new(() =>
-        Source.Files("src", "*.cs")
+        Source.Files("src", "*.cs").Concat(Source.Files("tools", "*.cs"))
             .Select(f => (Source.Relative(f), CSharpSyntaxTree.ParseText(File.ReadAllText(f), path: f).GetRoot()))
             .ToList());
 
@@ -62,7 +65,7 @@ public sealed partial class NoInlineSqlTests
                     offenders.Add($"{file}:{line}: {id}");
                 }
 
-                if (id == "CommandText" && file != ExecutorFile)
+                if (id == "CommandText" && file is not (ExecutorFile or MigratorFile))
                 {
                     offenders.Add($"{file}:{line}: CommandText outside the executor");
                 }

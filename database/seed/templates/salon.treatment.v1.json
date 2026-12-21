@@ -1,0 +1,93 @@
+{
+  "$schema": "https://www.keybooker.com/schemas/template/1.0/template.schema.json",
+  "schemaVersion": "1.0",
+  "template": {
+    "code": "salon.treatment",
+    "version": 1,
+    "category": "SalonTreatment",
+    "industries": ["Hairdressers", "Barbers", "NailSalons", "BeautyTherapists", "MassageTherapists", "TattooStudios", "DogGroomers", "AestheticClinics"]
+  },
+  "diary": {
+    "defaultView": "Day",
+    "columnType": "Staff",
+    "defaultDurationMinutes": 30,
+    "slotIntervalMinutes": 15,
+    "dayStartLocal": "08:00",
+    "dayEndLocal": "20:00",
+    "mobileDefaultView": "Agenda"
+  },
+  "capabilities": {
+    "StaffAllocation": { "enabled": true, "mode": "Required", "allowAnyStaff": true },
+    "MultipleServices": { "enabled": true, "maxServicesPerBooking": 3 },
+    "Buffers": { "enabled": true, "preparationMinutes": 0, "cleanupMinutes": 5 },
+    "Deposits": { "enabled": true, "defaultMode": "None" },
+    "Recurrence": { "enabled": true, "allowedFrequencies": ["Weekly", "Fortnightly", "Monthly"] },
+    "CustomerHistory": { "enabled": true }
+  },
+  "bookingRules": {
+    "minNoticeMinutes": 60,
+    "maxAdvanceDays": 90,
+    "cancellationNoticeMinutes": 1440,
+    "defaultInitialStatus": "Confirmed",
+    "publicInitialStatus": "Confirmed"
+  },
+  "resourceTypes": [],
+  "defaultServices": [
+    { "key": "Consultation", "durationMinutes": 15, "pricingMode": "Free", "requirements": [ { "kind": "Staff" } ] },
+    { "key": "CutAndFinish", "durationMinutes": 45, "cleanupMinutes": 5, "requirements": [ { "kind": "Staff" } ] },
+    { "key": "Colour", "durationMinutes": 90, "preparationMinutes": 10, "cleanupMinutes": 10, "requirements": [ { "kind": "Staff" } ] },
+    { "key": "Treatment", "durationMinutes": 60, "cleanupMinutes": 10, "requirements": [ { "kind": "Staff" } ] }
+  ],
+  "fields": [
+    { "key": "Allergies", "entity": "Customer", "type": "MultilineText", "maxLength": 1000, "showInDiary": false, "sortOrder": 10 },
+    { "key": "PatchTestDate", "entity": "Customer", "type": "Date", "showInDiary": false, "sortOrder": 20 },
+    { "key": "Notes", "entity": "Appointment", "type": "MultilineText", "maxLength": 2000, "showInDiary": true, "showInPublicBooking": true, "sortOrder": 10 }
+  ],
+  "statuses": [],
+  "publicBooking": { "steps": ["Service", "Staff", "DateTime", "Details", "Review"] },
+  "display": {
+    "appointmentLabel": ["customer", "service"],
+    "tooltipFields": ["field:Notes"],
+    "colourBy": "Staff",
+    "palette": { "Consultation": "slate", "CutAndFinish": "blue", "Colour": "purple", "Treatment": "teal" }
+  },
+  "terminology": {
+    "en-GB": {
+      "Term.Appointment": ["Appointment", "Appointments"],
+      "Term.Customer": ["Client", "Clients"],
+      "Term.Staff": ["Stylist", "Stylists"],
+      "Term.Service": ["Treatment", "Treatments"],
+      "Term.Location": ["Salon", "Salons"]
+    },
+    "fr-FR": {
+      "Term.Appointment": ["Rendez-vous", "Rendez-vous"],
+      "Term.Customer": ["Client", "Clients"],
+      "Term.Staff": ["Coiffeur", "Coiffeurs"],
+      "Term.Service": ["Prestation", "Prestations"],
+      "Term.Location": ["Salon", "Salons"]
+    }
+  },
+  "translations": {
+    "en-GB": {
+      "Template.Name": "Salon and treatments",
+      "Service.Consultation.Name": "Consultation",
+      "Service.CutAndFinish.Name": "Cut and finish",
+      "Service.Colour.Name": "Colour",
+      "Service.Treatment.Name": "Treatment",
+      "Field.Allergies.Label": "Allergies and sensitivities",
+      "Field.PatchTestDate.Label": "Last patch test",
+      "Field.Notes.Label": "Notes"
+    },
+    "fr-FR": {
+      "Template.Name": "Salons et soins",
+      "Service.Consultation.Name": "Consultation",
+      "Service.CutAndFinish.Name": "Coupe et brushing",
+      "Service.Colour.Name": "Coloration",
+      "Service.Treatment.Name": "Soin",
+      "Field.Allergies.Label": "Allergies et sensibilités",
+      "Field.PatchTestDate.Label": "Dernier test d'allergie",
+      "Field.Notes.Label": "Remarques"
+    }
+  },
+  "overridable": ["capabilities.Buffers.cleanupMinutes", "diary.slotIntervalMinutes", "bookingRules.minNoticeMinutes", "terminology.*"]
+}

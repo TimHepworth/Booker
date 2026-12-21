@@ -24,6 +24,7 @@ public static partial class SqlErrorTranslator
         50403 => new TenantAccessDeniedException(original),
         50404 => new NotFoundException(original),
         50409 => new ConcurrencyConflictException(original),
+        50410 => new ImmutableRecordException(original),
         2601 or 2627 => new DuplicateKeyException(ConstraintName(message), original),
         _ => new DataAccessException(procedure.Name, number, original),
     };

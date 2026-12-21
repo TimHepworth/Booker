@@ -1,4 +1,6 @@
 using Booker.Application.Abstractions;
+using Booker.Application.Configuration;
+using Booker.Web.Configuration;
 using Booker.Application.Tenancy;
 using Booker.Domain.Exceptions;
 using Booker.Domain.Tenancy;
@@ -22,6 +24,9 @@ public sealed class SettingsController(
     ITenantRepository tenants,
     IOptions<TenancyOptions> tenancyOptions,
     IMemoryCache cache,
+    TenantConfigurationService configurationService,
+    ConfigurationViewReader configurationView,
+    CurrentConfiguration currentConfiguration,
     IStringLocalizer<SharedResource> localizer) : Controller
 {
     [HttpGet("/app/settings")]
@@ -29,7 +34,7 @@ public sealed class SettingsController(
     {
         var current = await tenants.GetAsync(tenant.TenantId, cancellationToken).ConfigureAwait(false)
                       ?? throw new NotFoundException();
-        return View(new BusinessSettingsViewModel
+        var model = new BusinessSettingsViewModel
         {
             DisplayName = current.DisplayName,
             TimeZoneId = current.TimeZoneId,
@@ -37,7 +42,35 @@ public sealed class SettingsController(
             CurrencyCode = current.CurrencyCode,
             RowVersion = Convert.ToBase64String(current.RowVersion),
             Slug = current.Slug,
-        });
+        };
+        await AddIndustryChoicesAsync(model, cancellationToken).ConfigureAwait(false);
+        return View(model);
+    }
+
+    [HttpPost("/app/settings/industry")]
+    public async Task<IActionResult> Industry([FromForm] short industryId, CancellationToken cancellationToken)
+    {
+        try
+        {
+            // The tenant and actor come from the verified server-side context, never from the form.
+            await configurationService.ApplyIndustryAsync(tenant.TenantId, tenant.UserId, industryId, cancellationToken).ConfigureAwait(false);
+        }
+        catch (DomainValidationException ex) when (ex.ReasonCode == "IndustryNotAvailable")
+        {
+            TempData["Toast"] = localizer["Error.IndustryNotAvailable"].Value;
+            return RedirectToAction(nameof(Index));
+        }
+
+        TempData["Toast"] = localizer["Settings.Industry.Saved"].Value;
+        return RedirectToAction(nameof(Index));
+    }
+
+    private async Task AddIndustryChoicesAsync(BusinessSettingsViewModel model, CancellationToken cancellationToken)
+    {
+        model.IndustryGroups = await configurationView.IndustryGroupsAsync(cancellationToken).ConfigureAwait(false);
+        var setup = await configurationView.DiarySetupAsync(cancellationToken).ConfigureAwait(false);
+        model.CurrentIndustryName = setup?.IndustryName;
+        model.CurrentIndustryId = (await currentConfiguration.GetAsync(cancellationToken).ConfigureAwait(false))?.IndustryId;
     }
 
     [HttpPost("/app/settings")]
@@ -61,6 +94,7 @@ public sealed class SettingsController(
 
         if (!ModelState.IsValid)
         {
+            await AddIndustryChoicesAsync(model, cancellationToken).ConfigureAwait(false);
             return View(model);
         }
 
@@ -87,6 +121,7 @@ public sealed class SettingsController(
         catch (ConcurrencyConflictException)
         {
             ModelState.AddModelError(string.Empty, localizer["Error.ConcurrencyConflict"]);
+            await AddIndustryChoicesAsync(model, cancellationToken).ConfigureAwait(false);
             return View(model);
         }
 

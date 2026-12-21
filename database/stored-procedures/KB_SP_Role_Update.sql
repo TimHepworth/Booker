@@ -1,4 +1,4 @@
-CREATE PROCEDURE dbo.KB_SP_Role_Update
+CREATE OR ALTER PROCEDURE dbo.KB_SP_Role_Update
     @RoleId                    INT,
     @ExpectedConcurrencyStamp  NVARCHAR (256),
     @Name                      NVARCHAR (256),

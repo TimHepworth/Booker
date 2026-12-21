@@ -1,4 +1,4 @@
-CREATE PROCEDURE dbo.KB_SP_Role_Delete
+CREATE OR ALTER PROCEDURE dbo.KB_SP_Role_Delete
     @RoleId                    INT,
     @ExpectedConcurrencyStamp  NVARCHAR (256)
 AS

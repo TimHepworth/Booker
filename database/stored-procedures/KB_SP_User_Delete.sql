@@ -1,4 +1,4 @@
-CREATE PROCEDURE dbo.KB_SP_User_Delete
+CREATE OR ALTER PROCEDURE dbo.KB_SP_User_Delete
     @UserId                    BIGINT,
     @ExpectedConcurrencyStamp  NVARCHAR (256)
 AS

@@ -1,4 +1,4 @@
-CREATE PROCEDURE dbo.KB_SP_User_GetByNormalizedEmail
+CREATE OR ALTER PROCEDURE dbo.KB_SP_User_GetByNormalizedEmail
     @NormalizedEmail NVARCHAR (256)
 AS
 /*  Purpose : Find an Identity user. Result: zero or one user row. */

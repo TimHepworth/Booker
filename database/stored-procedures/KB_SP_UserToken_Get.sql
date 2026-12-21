@@ -1,4 +1,4 @@
-CREATE PROCEDURE dbo.KB_SP_UserToken_Get
+CREATE OR ALTER PROCEDURE dbo.KB_SP_UserToken_Get
     @UserId         BIGINT,
     @LoginProvider  NVARCHAR (128),
     @Name           NVARCHAR (128)

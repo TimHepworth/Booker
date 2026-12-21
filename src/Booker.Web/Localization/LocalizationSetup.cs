@@ -9,7 +9,7 @@ public static class LocalizationSetup
 {
     public static IServiceCollection AddBookerLocalization(this IServiceCollection services, IConfiguration configuration)
     {
-        var cultures = configuration.GetSection("Localization:SupportedCultures").Get<string[]>() ?? ["en-GB", "fr-FR"];
+        var cultures = configuration.GetSection("Localization:SupportedCultures").Get<string[]>() ?? [.. TenancyOptions.DefaultSupportedCultures];
 
         services.Configure<TenancyOptions>(o =>
         {

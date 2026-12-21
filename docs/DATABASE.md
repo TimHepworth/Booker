@@ -25,8 +25,8 @@ the phase that introduces each table (see [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN
    chaining and the permission model (ADR-010). Optional filters use
    `(@Param IS NULL OR Column = @Param)` with `OPTION (RECOMPILE)` where plans would otherwise
    suffer.
-7. Every database change is a version-controlled script in `/database`, built by the SQL
-   project and deployed by SqlPackage under the deployment identity.
+7. Every database change is a version-controlled SQL file in `/database`, applied by
+   `tools/Booker.DbMigrate` under the deployment identity (§9, ADR-005).
 
 ---
 
@@ -526,12 +526,11 @@ CREATE ROLE kb_app_reporting;     -- optional read-only reporting procedures (fu
 
 * The application login maps to a user that is a member of `kb_app_executor` only. It has no
   `SELECT/INSERT/UPDATE/DELETE` on any table and is not `db_owner`.
-* `GRANT EXECUTE ON dbo.KB_SP_<name> TO kb_app_executor` is generated in the post-deployment
-  script for every procedure listed in `/database/security/app-procedures.txt`. Procedures not
-  on the list (deployment and seed helpers) are not executable by the app. An architecture test
-  checks the list against the `KbProcedures` catalogue in C#.
+* `security/Grants.sql` runs on every update and grants EXECUTE on every `KB_SP_` procedure and
+  every `KB_TT_` table type to `kb_app_executor`. An architecture test checks that the procedure
+  files and the `KbProcedures` catalogue in C# match.
 * Ownership chaining (all objects owned by `dbo`) allows procedures to access tables.
-* The deployment login (`db_owner` or `db_ddladmin` + grant rights) is used only by SqlPackage.
+* The deployment login (`db_owner` or `db_ddladmin` + grant rights) is used only by the migration runner.
 * Integration tests run as a login with the same `kb_app_executor` membership, so a missing
   grant fails a test instead of production.
 
@@ -539,22 +538,31 @@ CREATE ROLE kb_app_reporting;     -- optional read-only reporting procedures (fu
 
 ## 9. Deployment and change control
 
-* `/database/Booker.Database.sqlproj` (Microsoft.Build.Sql SDK) contains every table, type,
-  function, procedure, index, role and grant. `dotnet build` validates references (a procedure
-  using a missing column fails the build) and produces `Booker.Database.dacpac`.
-* `/database/migrations/NNNN_description.sql` holds data-motion scripts that a state-based
-  dacpac cannot infer (column splits, backfills). They run from the pre- or post-deployment
-  script, are idempotent and are journalled in `KB_SchemaVersions`.
-* `/database/seed/` holds reference data (statuses, capabilities, roles, permissions,
-  categories, plans, features, SMS packages, notification templates, industry templates).
-  Seed scripts use `MERGE`-style idempotent upserts or call import procedures.
-* Publish profile settings: `BlockOnPossibleDataLoss=True`, `DropObjectsNotInSource=False`
-  for tables, script generation for review before Production.
-* Failures are detectable: SqlPackage exits non-zero; the pipeline stops; `KB_SchemaVersions`
-  records each migration with a checksum.
-* **Recovery**: take a backup (or point-in-time restore point) before every Production publish.
-  Rollback is "restore from backup" for destructive failures, or deploy the previous dacpac for
-  procedure-only changes. Each migration documents its own recovery note.
-* Local development: SQL Server Developer edition or the `mcr.microsoft.com/mssql/server`
-  container. Publish with the Visual Studio SQL project tools or `dotnet build` +
-  `sqlpackage /Action:Publish`.
+Every change is a SQL file in `/database`, applied by `tools/Booker.DbMigrate` (ADR-005):
+
+```
+dotnet run --project tools/Booker.DbMigrate -- --connection "<deployment connection string>" [--create] [--dry-run]
+```
+
+The connection string can come from `BOOKER_DB_CONNECTION` instead. The runner applies, in order:
+
+| Folder | Kind | Rule |
+|---|---|---|
+| `migrations/NNNN_Description.sql` | Migration | Runs once, in number order, in a transaction (unless the file contains `-- kb:no-transaction`). Journalled with a SHA-256 checksum. |
+| `functions/`, `stored-procedures/`, `seed/` | Repeatable | `CREATE OR ALTER` / `MERGE`. Re-run when the file's checksum changes. |
+| `security/Grants.sql` | Always | Runs on every update. |
+| `seed/templates/*.json` | Template | Validated and published through the application (`TemplateImporter`); an unchanged published version is skipped. |
+
+* `KB_SchemaVersions` (created by `runner/journal-ensure.sql`) records each script, its kind, checksum,
+  first and last applied time and who applied it.
+* The update stops, with the file name and line, when: an applied migration has been edited or deleted;
+  a new migration is numbered below an applied one; two migrations share a number; a script fails (that
+  script's transaction is rolled back and it is not journalled); or a published template file has changed.
+* `--dry-run` lists what would run and changes nothing. `--create` creates the database (UTF-8 collation)
+  if it is missing. `--skip-templates` applies the scripts only.
+* Writing a migration: new number, `KB_` names, no procedures or functions (an architecture test checks
+  this), and a recovery note in the header comment. Never edit a migration that has run anywhere.
+* **Recovery**: take a backup (or point-in-time restore point) before every Production update. Roll back a
+  destructive change by restoring; roll back a procedure-only change by deploying the previous files.
+* Local development: SQL Server Developer edition or the `mcr.microsoft.com/mssql/server` container.
+  The integration tests build every test database with the same runner.

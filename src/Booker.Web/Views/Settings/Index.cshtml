@@ -54,4 +54,44 @@
         </form>
     </div>
 </div>
+<div class="card kb-card kb-form-card mt-3" data-kb-industry-settings>
+    <div class="card-body">
+        <h2 class="h6">@L["Settings.Industry"]</h2>
+        @if (Model.CurrentIndustryName is not null)
+        {
+            <p class="mb-2" data-kb-current-industry>@L["Settings.Industry.Current", Model.CurrentIndustryName]</p>
+        }
+        <p class="form-text mt-0">@L["Settings.Industry.Help"]</p>
+        <form method="post" asp-antiforgery="true" action="/app/settings/industry" class="row g-2 align-items-end">
+            <div class="col-md-8">
+                <label for="industryId" class="form-label">@L["Settings.Industry.Choose"]</label>
+                <select id="industryId" name="industryId" class="form-select" required>
+                    @if (Model.CurrentIndustryId is null)
+                    {
+                        <option value="" selected disabled>@L["Settings.Industry.Choose"]</option>
+                    }
+                    @foreach (var group in Model.IndustryGroups)
+                    {
+                        <optgroup label="@group.CategoryName">
+                            @foreach (var industry in group.Industries)
+                            {
+                                if (industry.IndustryId == Model.CurrentIndustryId)
+                                {
+                                    <option value="@industry.IndustryId" selected>@industry.Name</option>
+                                }
+                                else
+                                {
+                                    <option value="@industry.IndustryId">@industry.Name</option>
+                                }
+                            }
+                        </optgroup>
+                    }
+                </select>
+            </div>
+            <div class="col-md-4">
+                <button type="submit" class="btn btn-outline-primary w-100">@L["Settings.Industry.Save"]</button>
+            </div>
+        </form>
+    </div>
+</div>
 @section Scripts { <partial name="_ValidationScriptsPartial" /> }
