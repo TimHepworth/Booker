@@ -1,0 +1,142 @@
+{
+  "$schema": "https://www.keybooker.com/schemas/template/1.0/template.schema.json",
+  "schemaVersion": "1.0",
+  "template": {
+    "code": "fittings.personal",
+    "version": 1,
+    "category": "FittingsPersonal",
+    "industries": ["BridalBoutiques", "Tailors", "Dressmakers", "PersonalShoppers", "Jewellers", "InteriorDesigners"]
+  },
+  "diary": {
+    "defaultView": "Day",
+    "columnType": "Staff",
+    "defaultDurationMinutes": 60,
+    "slotIntervalMinutes": 15,
+    "dayStartLocal": "09:00",
+    "dayEndLocal": "19:00",
+    "mobileDefaultView": "Agenda"
+  },
+  "capabilities": {
+    "StaffAllocation": {"enabled": true, "mode": "Required", "allowAnyStaff": true},
+    "ResourceAllocation": {"enabled": true, "mode": "Optional", "resourceTypeKeys": ["FittingRoom"], "allowAnyResource": true},
+    "LinkedAppointments": {"enabled": true, "kinds": ["FollowUp", "Collection"], "defaultFollowUpDays": 28},
+    "Deposits": {"enabled": true, "defaultMode": "None"},
+    "CustomerHistory": {"enabled": true}
+  },
+  "bookingRules": {
+    "minNoticeMinutes": 1440,
+    "maxAdvanceDays": 365,
+    "cancellationNoticeMinutes": 2880,
+    "defaultInitialStatus": "Confirmed",
+    "publicInitialStatus": "Confirmed"
+  },
+  "resourceTypes": [{"key": "FittingRoom", "pooled": false, "defaultCapacity": 4}],
+  "defaultServices": [
+    {
+      "key": "Consultation",
+      "durationMinutes": 60,
+      "requirements": [{"kind": "Staff"}, {"kind": "Resource", "resourceTypeKey": "FittingRoom"}]
+    },
+    {
+      "key": "Fitting",
+      "durationMinutes": 45,
+      "requirements": [{"kind": "Staff"}, {"kind": "Resource", "resourceTypeKey": "FittingRoom"}]
+    },
+    {
+      "key": "FinalFitting",
+      "durationMinutes": 60,
+      "requirements": [{"kind": "Staff"}, {"kind": "Resource", "resourceTypeKey": "FittingRoom"}]
+    },
+    {"key": "Collection", "durationMinutes": 30, "pricingMode": "Free", "requirements": [{"kind": "Staff"}]}
+  ],
+  "fields": [
+    {"key": "EventDate", "entity": "Customer", "type": "Date", "showInDiary": true, "sortOrder": 10},
+    {"key": "Measurements", "entity": "Customer", "type": "MultilineText", "maxLength": 2000, "sortOrder": 20},
+    {"key": "Preferences", "entity": "Customer", "type": "MultilineText", "maxLength": 2000, "sortOrder": 30},
+    {
+      "key": "Guests",
+      "entity": "Appointment",
+      "type": "Number",
+      "min": 0,
+      "max": 10,
+      "showInDiary": true,
+      "showInPublicBooking": true,
+      "sortOrder": 10
+    },
+    {
+      "key": "Notes",
+      "entity": "Appointment",
+      "type": "MultilineText",
+      "maxLength": 2000,
+      "showInDiary": true,
+      "showInPublicBooking": true,
+      "sortOrder": 20
+    }
+  ],
+  "statuses": [],
+  "publicBooking": {"steps": ["Service", "Staff", "DateTime", "Details", "Review"]},
+  "display": {
+    "appointmentLabel": ["customer", "service"],
+    "tooltipFields": ["field:EventDate", "field:Guests", "field:Notes"],
+    "colourBy": "Service",
+    "palette": {"Consultation": "pink", "Fitting": "purple", "FinalFitting": "teal", "Collection": "green"}
+  },
+  "terminology": {
+    "en-GB": {
+      "Term.Appointment": ["Appointment", "Appointments"],
+      "Term.Customer": ["Client", "Clients"],
+      "Term.Staff": ["Consultant", "Consultants"],
+      "Term.Service": ["Appointment type", "Appointment types"],
+      "Term.Location": ["Boutique", "Boutiques"],
+      "Term.Resource": ["Room", "Rooms"],
+      "Term.ResourceType.FittingRoom": ["Fitting room", "Fitting rooms"]
+    },
+    "fr-FR": {
+      "Term.Appointment": ["Rendez-vous", "Rendez-vous"],
+      "Term.Customer": ["Client", "Clients"],
+      "Term.Staff": ["Conseiller", "Conseillers"],
+      "Term.Service": ["Type de rendez-vous", "Types de rendez-vous"],
+      "Term.Location": ["Boutique", "Boutiques"],
+      "Term.Resource": ["Salon", "Salons"],
+      "Term.ResourceType.FittingRoom": ["Salon d'essayage", "Salons d'essayage"]
+    }
+  },
+  "translations": {
+    "en-GB": {
+      "Template.Name": "Fittings and personal appointments",
+      "Service.Consultation.Name": "Consultation",
+      "Service.Fitting.Name": "Fitting",
+      "Service.FinalFitting.Name": "Final fitting",
+      "Service.Collection.Name": "Collection",
+      "Field.EventDate.Label": "Event date",
+      "Field.Measurements.Label": "Measurements",
+      "Field.Preferences.Label": "Style preferences",
+      "Field.Guests.Label": "Guests coming along",
+      "Field.Notes.Label": "Notes"
+    },
+    "fr-FR": {
+      "Template.Name": "Essayages et rendez-vous personnalisés",
+      "Service.Consultation.Name": "Consultation",
+      "Service.Fitting.Name": "Essayage",
+      "Service.FinalFitting.Name": "Dernier essayage",
+      "Service.Collection.Name": "Retrait",
+      "Field.EventDate.Label": "Date de l'événement",
+      "Field.Measurements.Label": "Mesures",
+      "Field.Preferences.Label": "Préférences de style",
+      "Field.Guests.Label": "Accompagnants",
+      "Field.Notes.Label": "Remarques"
+    }
+  },
+  "overridable": [
+    "capabilities.ResourceAllocation.mode",
+    "capabilities.LinkedAppointments.defaultFollowUpDays",
+    "capabilities.Deposits.defaultMode",
+    "capabilities.Deposits.defaultValue",
+    "diary.dayStartLocal",
+    "diary.dayEndLocal",
+    "bookingRules.minNoticeMinutes",
+    "bookingRules.maxAdvanceDays",
+    "bookingRules.cancellationNoticeMinutes",
+    "terminology.*"
+  ]
+}

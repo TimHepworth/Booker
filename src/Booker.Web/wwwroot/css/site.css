@@ -98,6 +98,31 @@ body {
     font-size: 1.25rem;
 }
 
+.kb-measure {
+    max-width: 46rem;
+}
+
+.kb-industry-jump .btn-outline-secondary {
+    --bs-btn-color: var(--bs-secondary-text-emphasis);
+}
+
+.kb-industry-card {
+    background: var(--kb-surface-raised);
+    border-color: var(--kb-border);
+    scroll-margin-top: 1rem;
+}
+
+.kb-industry-badge {
+    background: var(--kb-accent-subtle);
+    color: var(--kb-text);
+    font-weight: 500;
+}
+
+.kb-industry-features {
+    padding-left: 1.1rem;
+    color: var(--kb-text);
+}
+
 /* Application shell: left sidebar, top toolbar, content (spec §34). */
 .kb-shell {
     display: flex;

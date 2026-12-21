@@ -710,4 +710,37 @@ Si ce n’est pas vous, ignorez cet e-mail.</value></data>
   <data name="Packages.SellButton" xml:space="preserve"><value>Enregistrer la vente</value></data>
   <data name="Packages.SellHelp" xml:space="preserve"><value>Encaissez sur place. Le paiement en ligne arrivera avec le paiement par carte.</value></data>
   <data name="Packages.Sold" xml:space="preserve"><value>Forfait ajouté.</value></data>
+  <data name="Nav.Industries" xml:space="preserve"><value>Secteurs</value></data>
+  <data name="Industries.Title" xml:space="preserve"><value>Secteurs d'activité</value></data>
+  <data name="Industries.Eyebrow" xml:space="preserve"><value>Un seul outil de réservation pour tous les métiers</value></data>
+  <data name="Industries.Headline" xml:space="preserve"><value>Configuré pour votre façon de prendre rendez-vous</value></data>
+  <data name="Industries.Lead" xml:space="preserve"><value>Choisissez votre secteur à l'inscription : KeyBooker prépare votre agenda, vos prestations, votre vocabulaire et vos règles de réservation. Vous pourrez les modifier ensuite.</value></data>
+  <data name="Industries.Jump" xml:space="preserve"><value>Aller à une catégorie</value></data>
+  <data name="Industries.ForWho" xml:space="preserve"><value>Pour</value></data>
+  <data name="Industries.Features" xml:space="preserve"><value>Prêt à l’emploi</value></data>
+  <data name="Industries.Terms" xml:space="preserve"><value>Votre agenda parle de {0}.</value></data>
+  <data name="Industries.CtaHeadline" xml:space="preserve"><value>Votre secteur n'est pas listé ?</value></data>
+  <data name="Industries.CtaLead" xml:space="preserve"><value>Choisissez le plus proche. Tout ce qu'il prépare peut être renommé et ajusté.</value></data>
+  <data name="Industries.Feature.StaffAllocation" xml:space="preserve"><value>Réservation avec un membre de l'équipe choisi ou disponible</value></data>
+  <data name="Industries.Feature.ResourceAllocation" xml:space="preserve"><value>Salles, postes, studios et matériel réservés avec chaque rendez-vous</value></data>
+  <data name="Industries.Feature.GroupSessions" xml:space="preserve"><value>Séances collectives avec un nombre de places défini</value></data>
+  <data name="Industries.Feature.AttendanceTracking" xml:space="preserve"><value>Feuilles de présence</value></data>
+  <data name="Industries.Feature.WaitingList" xml:space="preserve"><value>Listes d'attente qui proposent automatiquement les places libérées</value></data>
+  <data name="Industries.Feature.MultipleServices" xml:space="preserve"><value>Plusieurs prestations dans une même réservation</value></data>
+  <data name="Industries.Feature.Buffers" xml:space="preserve"><value>Temps de préparation et de rangement</value></data>
+  <data name="Industries.Feature.TravelBuffer" xml:space="preserve"><value>Temps de trajet entre les rendez-vous</value></data>
+  <data name="Industries.Feature.CustomerPremises" xml:space="preserve"><value>Rendez-vous à l'adresse du client</value></data>
+  <data name="Industries.Feature.ServiceAreas" xml:space="preserve"><value>Zones desservies par code postal</value></data>
+  <data name="Industries.Feature.VariableDuration" xml:space="preserve"><value>Réservations de la durée que vous autorisez</value></data>
+  <data name="Industries.Feature.TimeBasedPricing" xml:space="preserve"><value>Tarifs à l'heure</value></data>
+  <data name="Industries.Feature.Deposits" xml:space="preserve"><value>Acomptes à la réservation en ligne</value></data>
+  <data name="Industries.Feature.Recurrence" xml:space="preserve"><value>Réservations récurrentes</value></data>
+  <data name="Industries.Feature.SessionPackages" xml:space="preserve"><value>Forfaits de séances</value></data>
+  <data name="Industries.Feature.ServiceRecipients" xml:space="preserve"><value>Réservations pour une autre personne ou un bien : un enfant, un animal, un véhicule, un logement</value></data>
+  <data name="Industries.Feature.ConfidentialDetails" xml:space="preserve"><value>Rappels discrets et notes confidentielles</value></data>
+  <data name="Industries.Feature.OnlineMeetings" xml:space="preserve"><value>Liens de réunion en ligne</value></data>
+  <data name="Industries.Feature.LinkedAppointments" xml:space="preserve"><value>Rendez-vous de suivi et de retrait</value></data>
+  <data name="Industries.Feature.JobStages" xml:space="preserve"><value>Étapes d'intervention visibles dans l'agenda</value></data>
+  <data name="Industries.Feature.SchedulePeriods" xml:space="preserve"><value>Trimestres et saisons</value></data>
+  <data name="Industries.Feature.CustomerHistory" xml:space="preserve"><value>Historique client</value></data>
 </root>

@@ -1,0 +1,64 @@
+@model IReadOnlyList<Booker.Web.Models.CatalogueCategory>
+@{
+    ViewData["Title"] = L["Industries.Title"];
+}
+<section class="kb-hero py-5">
+    <div class="container py-lg-3">
+        <p class="text-uppercase small fw-semibold kb-eyebrow mb-2">@L["Industries.Eyebrow"]</p>
+        <h1 class="display-6 fw-semibold mb-3">@L["Industries.Headline"]</h1>
+        <p class="lead text-body-secondary mb-4 kb-measure">@L["Industries.Lead"]</p>
+        <nav aria-label="@L["Industries.Jump"]">
+            <ul class="list-inline mb-0 kb-industry-jump">
+                @foreach (var category in Model)
+                {
+                    <li class="list-inline-item mb-2"><a class="btn btn-sm btn-outline-secondary" href="#@category.Anchor">@category.Name</a></li>
+                }
+            </ul>
+        </nav>
+    </div>
+</section>
+<section class="py-5">
+    <div class="container">
+        <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4">
+            @foreach (var category in Model)
+            {
+                <div class="col">
+                    <article class="card h-100 kb-industry-card" id="@category.Anchor" aria-labelledby="@(category.Anchor)-title">
+                        <div class="card-body d-flex flex-column">
+                            <h2 class="h5 card-title" id="@(category.Anchor)-title">@category.Name</h2>
+                            @if (category.Description is not null)
+                            {
+                                <p class="text-body-secondary">@category.Description</p>
+                            }
+                            <h3 class="h6 mt-1">@L["Industries.ForWho"]</h3>
+                            <ul class="list-unstyled d-flex flex-wrap gap-1 mb-3">
+                                @foreach (var industry in category.Industries)
+                                {
+                                    <li class="badge rounded-pill kb-industry-badge">@industry</li>
+                                }
+                            </ul>
+                            <h3 class="h6">@L["Industries.Features"]</h3>
+                            <ul class="kb-industry-features small mb-3">
+                                @foreach (var code in category.CapabilityCodes)
+                                {
+                                    <li>@L[$"Industries.Feature.{code}"]</li>
+                                }
+                            </ul>
+                            @if (category.Terms.Count > 0)
+                            {
+                                <p class="small text-body-secondary mt-auto mb-0">
+                                    <i class="bi bi-chat-square-text me-1" aria-hidden="true"></i>@L["Industries.Terms", string.Join(" · ", category.Terms)]
+                                </p>
+                            }
+                        </div>
+                    </article>
+                </div>
+            }
+        </div>
+        <div class="text-center mt-5">
+            <h2 class="h4">@L["Industries.CtaHeadline"]</h2>
+            <p class="text-body-secondary">@L["Industries.CtaLead"]</p>
+            <a class="btn btn-primary btn-lg" href="/register">@L["Home.Cta"]</a>
+        </div>
+    </div>
+</section>

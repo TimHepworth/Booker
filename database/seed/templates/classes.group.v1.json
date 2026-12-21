@@ -1,0 +1,150 @@
+{
+  "$schema": "https://www.keybooker.com/schemas/template/1.0/template.schema.json",
+  "schemaVersion": "1.0",
+  "template": {
+    "code": "classes.group",
+    "version": 1,
+    "category": "ClassesGroupSessions",
+    "industries": ["YogaStudios", "PilatesStudios", "DanceSchools", "MartialArtsSchools", "FitnessStudios"]
+  },
+  "diary": {
+    "defaultView": "Week",
+    "columnType": "Resource",
+    "defaultDurationMinutes": 60,
+    "slotIntervalMinutes": 15,
+    "dayStartLocal": "06:00",
+    "dayEndLocal": "22:00",
+    "mobileDefaultView": "Agenda"
+  },
+  "capabilities": {
+    "GroupSessions": {"enabled": true, "defaultCapacity": 12, "maxCapacity": 60, "allowCustomerToBookMultiplePlaces": true},
+    "Recurrence": {"enabled": true, "allowedFrequencies": ["Weekly"], "maxOccurrences": 52, "horizonWeeks": 26},
+    "WaitingList": {"enabled": true, "autoOffer": true, "offerExpiryMinutes": 120},
+    "AttendanceTracking": {"enabled": true, "statuses": ["Attended", "Absent", "Late"]},
+    "StaffAllocation": {"enabled": true, "mode": "Required", "allowAnyStaff": false},
+    "ResourceAllocation": {"enabled": true, "mode": "Required", "resourceTypeKeys": ["Studio"], "allowAnyResource": true},
+    "SessionPackages": {"enabled": true, "allowPackageRedemptionOnline": true},
+    "CustomerHistory": {"enabled": true}
+  },
+  "bookingRules": {
+    "minNoticeMinutes": 30,
+    "maxAdvanceDays": 60,
+    "cancellationNoticeMinutes": 720,
+    "defaultInitialStatus": "Confirmed",
+    "publicInitialStatus": "Confirmed"
+  },
+  "resourceTypes": [{"key": "Studio", "pooled": false, "defaultCapacity": 20}],
+  "defaultServices": [
+    {
+      "key": "BeginnersClass",
+      "durationMinutes": 60,
+      "capacity": 12,
+      "requirements": [{"kind": "Staff"}, {"kind": "Resource", "resourceTypeKey": "Studio"}]
+    },
+    {
+      "key": "OpenClass",
+      "durationMinutes": 60,
+      "capacity": 15,
+      "requirements": [{"kind": "Staff"}, {"kind": "Resource", "resourceTypeKey": "Studio"}]
+    },
+    {
+      "key": "Workshop",
+      "durationMinutes": 120,
+      "capacity": 20,
+      "requirements": [{"kind": "Staff"}, {"kind": "Resource", "resourceTypeKey": "Studio"}]
+    },
+    {
+      "key": "PrivateLesson",
+      "durationMinutes": 60,
+      "requirements": [{"kind": "Staff"}, {"kind": "Resource", "resourceTypeKey": "Studio"}]
+    }
+  ],
+  "fields": [
+    {
+      "key": "Experience",
+      "entity": "Customer",
+      "type": "Choice",
+      "options": ["New", "SomeExperience", "Regular"],
+      "sortOrder": 10
+    },
+    {"key": "EmergencyContact", "entity": "Customer", "type": "Text", "maxLength": 200, "sortOrder": 20},
+    {
+      "key": "ClassNotes",
+      "entity": "Appointment",
+      "type": "MultilineText",
+      "maxLength": 1000,
+      "showInDiary": true,
+      "sortOrder": 10
+    }
+  ],
+  "statuses": [],
+  "publicBooking": {"steps": ["Class", "DateTime", "Participants", "Details", "Review"]},
+  "display": {
+    "appointmentLabel": ["service", "staff"],
+    "tooltipFields": ["field:ClassNotes"],
+    "colourBy": "Service",
+    "palette": {"BeginnersClass": "green", "OpenClass": "blue", "Workshop": "purple", "PrivateLesson": "amber"}
+  },
+  "terminology": {
+    "en-GB": {
+      "Term.Appointment": ["Class", "Classes"],
+      "Term.Customer": ["Member", "Members"],
+      "Term.Staff": ["Instructor", "Instructors"],
+      "Term.Service": ["Class type", "Class types"],
+      "Term.Location": ["Studio", "Studios"],
+      "Term.Resource": ["Room", "Rooms"],
+      "Term.Session": ["Class", "Classes"],
+      "Term.ResourceType.Studio": ["Studio room", "Studio rooms"]
+    },
+    "fr-FR": {
+      "Term.Appointment": ["Cours", "Cours"],
+      "Term.Customer": ["Adhérent", "Adhérents"],
+      "Term.Staff": ["Professeur", "Professeurs"],
+      "Term.Service": ["Type de cours", "Types de cours"],
+      "Term.Location": ["Studio", "Studios"],
+      "Term.Resource": ["Salle", "Salles"],
+      "Term.Session": ["Cours collectif", "Cours collectifs"],
+      "Term.ResourceType.Studio": ["Salle de cours", "Salles de cours"]
+    }
+  },
+  "translations": {
+    "en-GB": {
+      "Template.Name": "Classes and group sessions",
+      "Service.BeginnersClass.Name": "Beginners class",
+      "Service.OpenClass.Name": "Open class",
+      "Service.Workshop.Name": "Workshop",
+      "Service.PrivateLesson.Name": "Private lesson",
+      "Field.Experience.Label": "Experience",
+      "Field.Experience.Option.New.Label": "New to this",
+      "Field.Experience.Option.SomeExperience.Label": "Some experience",
+      "Field.Experience.Option.Regular.Label": "Regular",
+      "Field.EmergencyContact.Label": "Emergency contact",
+      "Field.ClassNotes.Label": "Class notes"
+    },
+    "fr-FR": {
+      "Template.Name": "Cours et activités en groupe",
+      "Service.BeginnersClass.Name": "Cours débutants",
+      "Service.OpenClass.Name": "Cours tous niveaux",
+      "Service.Workshop.Name": "Stage",
+      "Service.PrivateLesson.Name": "Cours particulier",
+      "Field.Experience.Label": "Expérience",
+      "Field.Experience.Option.New.Label": "Débutant complet",
+      "Field.Experience.Option.SomeExperience.Label": "Un peu d'expérience",
+      "Field.Experience.Option.Regular.Label": "Pratiquant régulier",
+      "Field.EmergencyContact.Label": "Personne à prévenir",
+      "Field.ClassNotes.Label": "Notes du cours"
+    }
+  },
+  "overridable": [
+    "capabilities.GroupSessions.defaultCapacity",
+    "capabilities.GroupSessions.maxCapacity",
+    "capabilities.WaitingList.enabled",
+    "capabilities.WaitingList.offerExpiryMinutes",
+    "diary.defaultView",
+    "diary.dayStartLocal",
+    "diary.dayEndLocal",
+    "bookingRules.minNoticeMinutes",
+    "bookingRules.cancellationNoticeMinutes",
+    "terminology.*"
+  ]
+}

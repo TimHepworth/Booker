@@ -1,0 +1,122 @@
+{
+  "$schema": "https://www.keybooker.com/schemas/template/1.0/template.schema.json",
+  "schemaVersion": "1.0",
+  "template": {
+    "code": "coaching.personal",
+    "version": 1,
+    "category": "PersonalTrainingCoaching",
+    "industries": ["PersonalTrainers", "GolfInstructors", "TennisCoaches", "SwimmingInstructors", "SportsCoaches"]
+  },
+  "diary": {
+    "defaultView": "Week",
+    "columnType": "Staff",
+    "defaultDurationMinutes": 60,
+    "slotIntervalMinutes": 15,
+    "dayStartLocal": "06:00",
+    "dayEndLocal": "21:00",
+    "mobileDefaultView": "Agenda"
+  },
+  "capabilities": {
+    "StaffAllocation": {"enabled": true, "mode": "Required", "allowAnyStaff": false},
+    "Recurrence": {"enabled": true, "allowedFrequencies": ["Weekly", "Fortnightly"], "maxOccurrences": 26, "horizonWeeks": 12},
+    "SessionPackages": {"enabled": true, "allowPackageRedemptionOnline": true},
+    "GroupSessions": {"enabled": true, "defaultCapacity": 4, "maxCapacity": 6, "allowCustomerToBookMultiplePlaces": true},
+    "CustomerPremises": {"enabled": true, "addressRequired": false},
+    "CustomerHistory": {"enabled": true}
+  },
+  "bookingRules": {
+    "minNoticeMinutes": 240,
+    "maxAdvanceDays": 60,
+    "cancellationNoticeMinutes": 1440,
+    "defaultInitialStatus": "Confirmed",
+    "publicInitialStatus": "Confirmed"
+  },
+  "resourceTypes": [],
+  "defaultServices": [
+    {"key": "TasterSession", "durationMinutes": 30, "pricingMode": "Free", "requirements": [{"kind": "Staff"}]},
+    {"key": "PersonalSession", "durationMinutes": 60, "requirements": [{"kind": "Staff"}]},
+    {"key": "SmallGroupSession", "durationMinutes": 60, "capacity": 4, "requirements": [{"kind": "Staff"}]}
+  ],
+  "fields": [
+    {"key": "Goals", "entity": "Customer", "type": "MultilineText", "maxLength": 1000, "sortOrder": 10},
+    {
+      "key": "Experience",
+      "entity": "Customer",
+      "type": "Choice",
+      "options": ["Beginner", "Intermediate", "Advanced"],
+      "sortOrder": 20
+    },
+    {
+      "key": "MeetingPoint",
+      "entity": "Appointment",
+      "type": "Text",
+      "maxLength": 200,
+      "showInDiary": true,
+      "showInPublicBooking": true,
+      "sortOrder": 10
+    }
+  ],
+  "statuses": [],
+  "publicBooking": {"steps": ["Service", "Staff", "DateTime", "Participants", "Details", "Review"]},
+  "display": {
+    "appointmentLabel": ["customer", "service"],
+    "tooltipFields": ["field:MeetingPoint"],
+    "colourBy": "Service",
+    "palette": {"TasterSession": "amber", "PersonalSession": "green", "SmallGroupSession": "blue"}
+  },
+  "terminology": {
+    "en-GB": {
+      "Term.Appointment": ["Session", "Sessions"],
+      "Term.Customer": ["Client", "Clients"],
+      "Term.Staff": ["Coach", "Coaches"],
+      "Term.Service": ["Session type", "Session types"],
+      "Term.Location": ["Venue", "Venues"],
+      "Term.Session": ["Group session", "Group sessions"]
+    },
+    "fr-FR": {
+      "Term.Appointment": ["Séance", "Séances"],
+      "Term.Customer": ["Client", "Clients"],
+      "Term.Staff": ["Coach", "Coachs"],
+      "Term.Service": ["Type de séance", "Types de séance"],
+      "Term.Location": ["Lieu", "Lieux"],
+      "Term.Session": ["Séance collective", "Séances collectives"]
+    }
+  },
+  "translations": {
+    "en-GB": {
+      "Template.Name": "Personal training and coaching",
+      "Service.TasterSession.Name": "Taster session",
+      "Service.PersonalSession.Name": "One-to-one session",
+      "Service.SmallGroupSession.Name": "Small group session",
+      "Field.Goals.Label": "Goals",
+      "Field.Experience.Label": "Experience",
+      "Field.Experience.Option.Beginner.Label": "Beginner",
+      "Field.Experience.Option.Intermediate.Label": "Intermediate",
+      "Field.Experience.Option.Advanced.Label": "Advanced",
+      "Field.MeetingPoint.Label": "Meeting point"
+    },
+    "fr-FR": {
+      "Template.Name": "Coaching et entraînement personnel",
+      "Service.TasterSession.Name": "Séance découverte",
+      "Service.PersonalSession.Name": "Séance individuelle",
+      "Service.SmallGroupSession.Name": "Séance en petit groupe",
+      "Field.Goals.Label": "Objectifs",
+      "Field.Experience.Label": "Niveau",
+      "Field.Experience.Option.Beginner.Label": "Débutant",
+      "Field.Experience.Option.Intermediate.Label": "Intermédiaire",
+      "Field.Experience.Option.Advanced.Label": "Confirmé",
+      "Field.MeetingPoint.Label": "Point de rendez-vous"
+    }
+  },
+  "overridable": [
+    "capabilities.GroupSessions.maxCapacity",
+    "capabilities.GroupSessions.defaultCapacity",
+    "capabilities.Recurrence.maxOccurrences",
+    "diary.defaultView",
+    "diary.dayStartLocal",
+    "diary.dayEndLocal",
+    "bookingRules.minNoticeMinutes",
+    "bookingRules.cancellationNoticeMinutes",
+    "terminology.*"
+  ]
+}

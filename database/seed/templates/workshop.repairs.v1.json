@@ -1,0 +1,154 @@
+{
+  "$schema": "https://www.keybooker.com/schemas/template/1.0/template.schema.json",
+  "schemaVersion": "1.0",
+  "template": {
+    "code": "workshop.repairs",
+    "version": 1,
+    "category": "WorkshopRepairs",
+    "industries": ["CarGarages", "MotCentres", "BicycleRepair", "ComputerRepair", "ApplianceRepair"]
+  },
+  "diary": {
+    "defaultView": "Day",
+    "columnType": "Resource",
+    "defaultDurationMinutes": 60,
+    "slotIntervalMinutes": 15,
+    "dayStartLocal": "08:00",
+    "dayEndLocal": "18:00",
+    "mobileDefaultView": "Day"
+  },
+  "capabilities": {
+    "StaffAllocation": {"enabled": true, "mode": "Required", "allowAnyStaff": true},
+    "ResourceAllocation": {"enabled": true, "mode": "Required", "resourceTypeKeys": ["Bay", "Equipment"], "allowAnyResource": true},
+    "VariableDuration": {"enabled": true, "minMinutes": 30, "maxMinutes": 480, "stepMinutes": 30, "customerSelectable": false},
+    "JobStages": {"enabled": true},
+    "LinkedAppointments": {"enabled": true, "kinds": ["Collection"]},
+    "ServiceRecipients": {"enabled": true, "recipientTypeKey": "Item", "required": false},
+    "CustomerHistory": {"enabled": true}
+  },
+  "bookingRules": {
+    "minNoticeMinutes": 240,
+    "maxAdvanceDays": 60,
+    "cancellationNoticeMinutes": 1440,
+    "defaultInitialStatus": "Confirmed",
+    "publicInitialStatus": "Pending"
+  },
+  "resourceTypes": [{"key": "Bay", "pooled": false, "defaultCapacity": 1}, {"key": "Equipment", "pooled": true, "defaultCapacity": 1}],
+  "defaultServices": [
+    {
+      "key": "Inspection",
+      "durationMinutes": 60,
+      "requirements": [
+        {"kind": "Staff"},
+        {"kind": "Resource", "resourceTypeKey": "Bay"},
+        {"kind": "Resource", "resourceTypeKey": "Equipment"}
+      ]
+    },
+    {
+      "key": "Repair",
+      "durationMinutes": 120,
+      "requirements": [{"kind": "Staff"}, {"kind": "Resource", "resourceTypeKey": "Bay"}]
+    },
+    {
+      "key": "FullService",
+      "durationMinutes": 180,
+      "requirements": [{"kind": "Staff"}, {"kind": "Resource", "resourceTypeKey": "Bay"}]
+    }
+  ],
+  "fields": [
+    {"key": "Make", "entity": "ServiceRecipient", "type": "Text", "maxLength": 100, "sortOrder": 10},
+    {"key": "Model", "entity": "ServiceRecipient", "type": "Text", "maxLength": 100, "sortOrder": 20},
+    {"key": "Identifier", "entity": "ServiceRecipient", "type": "Text", "maxLength": 50, "sortOrder": 30},
+    {
+      "key": "FaultDescription",
+      "entity": "Appointment",
+      "type": "MultilineText",
+      "maxLength": 2000,
+      "showInDiary": true,
+      "showInPublicBooking": true,
+      "sortOrder": 10
+    },
+    {
+      "key": "CourtesyVehicle",
+      "entity": "Appointment",
+      "type": "Boolean",
+      "showInDiary": true,
+      "showInPublicBooking": true,
+      "sortOrder": 20
+    }
+  ],
+  "statuses": [
+    {"code": "AwaitingApproval", "baseStatus": "InProgress", "colourKey": "purple"},
+    {"code": "AwaitingParts", "baseStatus": "InProgress", "colourKey": "amber"},
+    {"code": "ReadyForCollection", "baseStatus": "Completed", "colourKey": "green"}
+  ],
+  "publicBooking": {"steps": ["Service", "Recipient", "DateTime", "Details", "Review"]},
+  "display": {
+    "appointmentLabel": ["customer", "service"],
+    "tooltipFields": ["field:FaultDescription", "field:CourtesyVehicle"],
+    "colourBy": "Status",
+    "palette": {"AwaitingApproval": "purple", "AwaitingParts": "amber", "ReadyForCollection": "green"}
+  },
+  "terminology": {
+    "en-GB": {
+      "Term.Appointment": ["Job", "Jobs"],
+      "Term.Customer": ["Customer", "Customers"],
+      "Term.Staff": ["Technician", "Technicians"],
+      "Term.Service": ["Job type", "Job types"],
+      "Term.Location": ["Workshop", "Workshops"],
+      "Term.Resource": ["Bay", "Bays"],
+      "Term.Recipient": ["Vehicle or item", "Vehicles or items"],
+      "Term.ResourceType.Bay": ["Workshop bay", "Workshop bays"],
+      "Term.ResourceType.Equipment": ["Equipment", "Equipment"]
+    },
+    "fr-FR": {
+      "Term.Appointment": ["Intervention", "Interventions"],
+      "Term.Customer": ["Client", "Clients"],
+      "Term.Staff": ["Technicien", "Techniciens"],
+      "Term.Service": ["Type d'intervention", "Types d'intervention"],
+      "Term.Location": ["Atelier", "Ateliers"],
+      "Term.Resource": ["Poste", "Postes"],
+      "Term.Recipient": ["Véhicule ou appareil", "Véhicules ou appareils"],
+      "Term.ResourceType.Bay": ["Poste de travail", "Postes de travail"],
+      "Term.ResourceType.Equipment": ["Équipement", "Équipements"]
+    }
+  },
+  "translations": {
+    "en-GB": {
+      "Template.Name": "Workshops and repairs",
+      "Service.Inspection.Name": "Inspection and diagnosis",
+      "Service.Repair.Name": "Repair",
+      "Service.FullService.Name": "Full service",
+      "Status.AwaitingApproval.Name": "Awaiting approval",
+      "Status.AwaitingParts.Name": "Awaiting parts",
+      "Status.ReadyForCollection.Name": "Ready for collection",
+      "Field.Make.Label": "Make",
+      "Field.Model.Label": "Model",
+      "Field.Identifier.Label": "Registration or serial number",
+      "Field.FaultDescription.Label": "Describe the problem",
+      "Field.CourtesyVehicle.Label": "Courtesy vehicle or loan item needed"
+    },
+    "fr-FR": {
+      "Template.Name": "Ateliers et réparations",
+      "Service.Inspection.Name": "Contrôle et diagnostic",
+      "Service.Repair.Name": "Réparation",
+      "Service.FullService.Name": "Révision complète",
+      "Status.AwaitingApproval.Name": "En attente d'accord",
+      "Status.AwaitingParts.Name": "En attente de pièces",
+      "Status.ReadyForCollection.Name": "Prêt à être récupéré",
+      "Field.Make.Label": "Marque",
+      "Field.Model.Label": "Modèle",
+      "Field.Identifier.Label": "Immatriculation ou numéro de série",
+      "Field.FaultDescription.Label": "Décrivez le problème",
+      "Field.CourtesyVehicle.Label": "Véhicule ou appareil de prêt souhaité"
+    }
+  },
+  "overridable": [
+    "capabilities.VariableDuration.maxMinutes",
+    "diary.slotIntervalMinutes",
+    "diary.dayStartLocal",
+    "diary.dayEndLocal",
+    "bookingRules.minNoticeMinutes",
+    "bookingRules.publicInitialStatus",
+    "terminology.*"
+  ]
+}

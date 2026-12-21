@@ -1,0 +1,152 @@
+{
+  "$schema": "https://www.keybooker.com/schemas/template/1.0/template.schema.json",
+  "schemaVersion": "1.0",
+  "template": {
+    "code": "studio.creative",
+    "version": 1,
+    "category": "StudioCreative",
+    "industries": ["Photographers", "RecordingStudios", "PodcastStudios", "Videographers"]
+  },
+  "diary": {
+    "defaultView": "Day",
+    "columnType": "Resource",
+    "defaultDurationMinutes": 120,
+    "slotIntervalMinutes": 30,
+    "dayStartLocal": "08:00",
+    "dayEndLocal": "23:00",
+    "mobileDefaultView": "Day"
+  },
+  "capabilities": {
+    "ResourceAllocation": {"enabled": true, "mode": "Required", "resourceTypeKeys": ["Studio", "Equipment"], "allowAnyResource": true},
+    "StaffAllocation": {"enabled": true, "mode": "Optional", "allowAnyStaff": false},
+    "Buffers": {"enabled": true, "preparationMinutes": 0, "cleanupMinutes": 30, "showInDiary": true},
+    "VariableDuration": {"enabled": true, "minMinutes": 60, "maxMinutes": 720, "stepMinutes": 30, "customerSelectable": true},
+    "TimeBasedPricing": {"enabled": true, "unitMinutes": 60, "roundUp": true},
+    "Deposits": {"enabled": true, "defaultMode": "None"},
+    "CustomerHistory": {"enabled": true}
+  },
+  "bookingRules": {
+    "minNoticeMinutes": 120,
+    "maxAdvanceDays": 180,
+    "cancellationNoticeMinutes": 2880,
+    "defaultInitialStatus": "Confirmed",
+    "publicInitialStatus": "Confirmed"
+  },
+  "resourceTypes": [
+    {"key": "Studio", "pooled": false, "defaultCapacity": 6},
+    {"key": "Equipment", "pooled": true, "defaultCapacity": 1}
+  ],
+  "defaultServices": [
+    {
+      "key": "StudioHire",
+      "durationMinutes": 120,
+      "pricingMode": "PerHour",
+      "cleanupMinutes": 30,
+      "requirements": [{"kind": "Resource", "resourceTypeKey": "Studio"}]
+    },
+    {
+      "key": "StudioWithOperator",
+      "durationMinutes": 180,
+      "pricingMode": "PerHour",
+      "cleanupMinutes": 30,
+      "requirements": [{"kind": "Resource", "resourceTypeKey": "Studio"}, {"kind": "Staff"}]
+    },
+    {
+      "key": "EquipmentHire",
+      "durationMinutes": 240,
+      "pricingMode": "PerHour",
+      "requirements": [{"kind": "Resource", "resourceTypeKey": "Equipment"}]
+    }
+  ],
+  "fields": [
+    {
+      "key": "ProjectName",
+      "entity": "Appointment",
+      "type": "Text",
+      "maxLength": 100,
+      "showInDiary": true,
+      "showInPublicBooking": true,
+      "sortOrder": 10
+    },
+    {
+      "key": "People",
+      "entity": "Appointment",
+      "type": "Number",
+      "min": 1,
+      "max": 50,
+      "countsAsAttendees": true,
+      "showInPublicBooking": true,
+      "sortOrder": 20
+    },
+    {
+      "key": "SessionBrief",
+      "entity": "Appointment",
+      "type": "MultilineText",
+      "maxLength": 2000,
+      "showInPublicBooking": true,
+      "sortOrder": 30
+    }
+  ],
+  "statuses": [],
+  "publicBooking": {"steps": ["Service", "Resource", "Duration", "DateTime", "Details", "Review"]},
+  "display": {
+    "appointmentLabel": ["field:ProjectName", "customer"],
+    "tooltipFields": ["field:People", "field:SessionBrief"],
+    "colourBy": "Resource",
+    "palette": {"StudioHire": "purple", "StudioWithOperator": "pink", "EquipmentHire": "slate"}
+  },
+  "terminology": {
+    "en-GB": {
+      "Term.Appointment": ["Session", "Sessions"],
+      "Term.Customer": ["Client", "Clients"],
+      "Term.Staff": ["Operator", "Operators"],
+      "Term.Service": ["Booking type", "Booking types"],
+      "Term.Location": ["Studio", "Studios"],
+      "Term.Resource": ["Space or kit", "Spaces and kit"],
+      "Term.ResourceType.Studio": ["Studio space", "Studio spaces"],
+      "Term.ResourceType.Equipment": ["Equipment", "Equipment"]
+    },
+    "fr-FR": {
+      "Term.Appointment": ["Séance", "Séances"],
+      "Term.Customer": ["Client", "Clients"],
+      "Term.Staff": ["Opérateur", "Opérateurs"],
+      "Term.Service": ["Type de réservation", "Types de réservation"],
+      "Term.Location": ["Studio", "Studios"],
+      "Term.Resource": ["Espace ou matériel", "Espaces et matériel"],
+      "Term.ResourceType.Studio": ["Plateau", "Plateaux"],
+      "Term.ResourceType.Equipment": ["Matériel", "Matériel"]
+    }
+  },
+  "translations": {
+    "en-GB": {
+      "Template.Name": "Studios and creative sessions",
+      "Service.StudioHire.Name": "Studio hire",
+      "Service.StudioWithOperator.Name": "Studio with engineer or photographer",
+      "Service.EquipmentHire.Name": "Equipment hire",
+      "Field.ProjectName.Label": "Project or band name",
+      "Field.People.Label": "Number of people",
+      "Field.SessionBrief.Label": "Session brief"
+    },
+    "fr-FR": {
+      "Template.Name": "Studios et séances créatives",
+      "Service.StudioHire.Name": "Location de studio",
+      "Service.StudioWithOperator.Name": "Studio avec ingénieur ou photographe",
+      "Service.EquipmentHire.Name": "Location de matériel",
+      "Field.ProjectName.Label": "Nom du projet ou du groupe",
+      "Field.People.Label": "Nombre de personnes",
+      "Field.SessionBrief.Label": "Brief de la séance"
+    }
+  },
+  "overridable": [
+    "capabilities.Buffers.cleanupMinutes",
+    "capabilities.VariableDuration.minMinutes",
+    "capabilities.VariableDuration.maxMinutes",
+    "capabilities.Deposits.defaultMode",
+    "capabilities.Deposits.defaultValue",
+    "diary.dayStartLocal",
+    "diary.dayEndLocal",
+    "bookingRules.minNoticeMinutes",
+    "bookingRules.cancellationNoticeMinutes",
+    "terminology.*"
+  ]
+}

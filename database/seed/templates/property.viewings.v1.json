@@ -1,0 +1,153 @@
+{
+  "$schema": "https://www.keybooker.com/schemas/template/1.0/template.schema.json",
+  "schemaVersion": "1.0",
+  "template": {
+    "code": "property.viewings",
+    "version": 1,
+    "category": "PropertyViewings",
+    "industries": ["EstateAgents", "LettingAgents", "Surveyors", "PropertyValuers", "EpcAssessors"]
+  },
+  "diary": {
+    "defaultView": "Day",
+    "columnType": "Staff",
+    "defaultDurationMinutes": 30,
+    "slotIntervalMinutes": 15,
+    "dayStartLocal": "08:00",
+    "dayEndLocal": "20:00",
+    "mobileDefaultView": "Agenda"
+  },
+  "capabilities": {
+    "StaffAllocation": {"enabled": true, "mode": "Required", "allowAnyStaff": true},
+    "CustomerPremises": {"enabled": true, "addressRequired": false},
+    "TravelBuffer": {"enabled": true, "defaultMinutes": 15, "source": "Fixed"},
+    "GroupSessions": {"enabled": true, "defaultCapacity": 6, "maxCapacity": 30, "allowCustomerToBookMultiplePlaces": true},
+    "ServiceRecipients": {"enabled": true, "recipientTypeKey": "Property", "required": false},
+    "LinkedAppointments": {"enabled": true, "kinds": ["FollowUp"], "defaultFollowUpDays": 7},
+    "CustomerHistory": {"enabled": true}
+  },
+  "bookingRules": {
+    "minNoticeMinutes": 120,
+    "maxAdvanceDays": 60,
+    "cancellationNoticeMinutes": 240,
+    "defaultInitialStatus": "Confirmed",
+    "publicInitialStatus": "Confirmed"
+  },
+  "resourceTypes": [],
+  "defaultServices": [
+    {"key": "Viewing", "durationMinutes": 30, "requirements": [{"kind": "Staff"}]},
+    {"key": "OpenHouse", "durationMinutes": 60, "capacity": 10, "requirements": [{"kind": "Staff"}]},
+    {"key": "Valuation", "durationMinutes": 60, "pricingMode": "Free", "requirements": [{"kind": "Staff"}]},
+    {"key": "PropertyAssessment", "durationMinutes": 120, "requirements": [{"kind": "Staff"}]}
+  ],
+  "fields": [
+    {
+      "key": "BuyerPosition",
+      "entity": "Customer",
+      "type": "Choice",
+      "options": ["FirstTimeBuyer", "NothingToSell", "SaleAgreed", "NeedToSell", "Renting", "Investor"],
+      "sortOrder": 10
+    },
+    {"key": "PropertyReference", "entity": "ServiceRecipient", "type": "Text", "maxLength": 50, "sortOrder": 10},
+    {
+      "key": "PropertyType",
+      "entity": "ServiceRecipient",
+      "type": "Choice",
+      "options": ["House", "Flat", "Bungalow", "Commercial", "Land"],
+      "sortOrder": 20
+    },
+    {"key": "Bedrooms", "entity": "ServiceRecipient", "type": "Number", "min": 0, "max": 50, "sortOrder": 30},
+    {
+      "key": "AccessArrangements",
+      "entity": "Appointment",
+      "type": "MultilineText",
+      "maxLength": 1000,
+      "showInDiary": true,
+      "sortOrder": 10
+    }
+  ],
+  "statuses": [],
+  "publicBooking": {"steps": ["Service", "Recipient", "DateTime", "Participants", "Details", "Review"]},
+  "display": {
+    "appointmentLabel": ["service", "customer"],
+    "tooltipFields": ["field:AccessArrangements"],
+    "colourBy": "Service",
+    "palette": {"Viewing": "blue", "OpenHouse": "green", "Valuation": "amber", "PropertyAssessment": "purple"}
+  },
+  "terminology": {
+    "en-GB": {
+      "Term.Appointment": ["Appointment", "Appointments"],
+      "Term.Customer": ["Applicant", "Applicants"],
+      "Term.Staff": ["Negotiator", "Negotiators"],
+      "Term.Service": ["Appointment type", "Appointment types"],
+      "Term.Location": ["Branch", "Branches"],
+      "Term.Session": ["Group viewing", "Group viewings"],
+      "Term.Recipient": ["Property", "Properties"]
+    },
+    "fr-FR": {
+      "Term.Appointment": ["Rendez-vous", "Rendez-vous"],
+      "Term.Customer": ["Candidat", "Candidats"],
+      "Term.Staff": ["Négociateur", "Négociateurs"],
+      "Term.Service": ["Type de rendez-vous", "Types de rendez-vous"],
+      "Term.Location": ["Agence", "Agences"],
+      "Term.Session": ["Visite groupée", "Visites groupées"],
+      "Term.Recipient": ["Bien", "Biens"]
+    }
+  },
+  "translations": {
+    "en-GB": {
+      "Template.Name": "Property and viewings",
+      "Service.Viewing.Name": "Viewing",
+      "Service.OpenHouse.Name": "Open house",
+      "Service.Valuation.Name": "Valuation",
+      "Service.PropertyAssessment.Name": "Survey or assessment",
+      "Field.BuyerPosition.Label": "Position",
+      "Field.BuyerPosition.Option.FirstTimeBuyer.Label": "First-time buyer",
+      "Field.BuyerPosition.Option.NothingToSell.Label": "Nothing to sell",
+      "Field.BuyerPosition.Option.SaleAgreed.Label": "Sale agreed",
+      "Field.BuyerPosition.Option.NeedToSell.Label": "Need to sell",
+      "Field.BuyerPosition.Option.Renting.Label": "Looking to rent",
+      "Field.BuyerPosition.Option.Investor.Label": "Investor",
+      "Field.PropertyReference.Label": "Property reference",
+      "Field.PropertyType.Label": "Property type",
+      "Field.PropertyType.Option.House.Label": "House",
+      "Field.PropertyType.Option.Flat.Label": "Flat",
+      "Field.PropertyType.Option.Bungalow.Label": "Bungalow",
+      "Field.PropertyType.Option.Commercial.Label": "Commercial",
+      "Field.PropertyType.Option.Land.Label": "Land",
+      "Field.Bedrooms.Label": "Bedrooms",
+      "Field.AccessArrangements.Label": "Access arrangements"
+    },
+    "fr-FR": {
+      "Template.Name": "Immobilier et visites",
+      "Service.Viewing.Name": "Visite",
+      "Service.OpenHouse.Name": "Journée portes ouvertes",
+      "Service.Valuation.Name": "Estimation",
+      "Service.PropertyAssessment.Name": "Expertise ou diagnostic",
+      "Field.BuyerPosition.Label": "Situation",
+      "Field.BuyerPosition.Option.FirstTimeBuyer.Label": "Primo-accédant",
+      "Field.BuyerPosition.Option.NothingToSell.Label": "Rien à vendre",
+      "Field.BuyerPosition.Option.SaleAgreed.Label": "Vente conclue",
+      "Field.BuyerPosition.Option.NeedToSell.Label": "Doit vendre",
+      "Field.BuyerPosition.Option.Renting.Label": "Recherche une location",
+      "Field.BuyerPosition.Option.Investor.Label": "Investisseur",
+      "Field.PropertyReference.Label": "Référence du bien",
+      "Field.PropertyType.Label": "Type de bien",
+      "Field.PropertyType.Option.House.Label": "Maison",
+      "Field.PropertyType.Option.Flat.Label": "Appartement",
+      "Field.PropertyType.Option.Bungalow.Label": "Plain-pied",
+      "Field.PropertyType.Option.Commercial.Label": "Local commercial",
+      "Field.PropertyType.Option.Land.Label": "Terrain",
+      "Field.Bedrooms.Label": "Chambres",
+      "Field.AccessArrangements.Label": "Modalités d'accès"
+    }
+  },
+  "overridable": [
+    "capabilities.TravelBuffer.defaultMinutes",
+    "capabilities.GroupSessions.maxCapacity",
+    "diary.slotIntervalMinutes",
+    "diary.dayStartLocal",
+    "diary.dayEndLocal",
+    "bookingRules.minNoticeMinutes",
+    "terminology.*"
+  ]
+}

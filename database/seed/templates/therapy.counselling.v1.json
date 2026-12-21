@@ -1,0 +1,138 @@
+{
+  "$schema": "https://www.keybooker.com/schemas/template/1.0/template.schema.json",
+  "schemaVersion": "1.0",
+  "template": {
+    "code": "therapy.counselling",
+    "version": 1,
+    "category": "TherapyCounselling",
+    "industries": ["Counsellors", "Psychotherapists", "Psychologists", "Hypnotherapists", "LifeCoaches"]
+  },
+  "diary": {
+    "defaultView": "Week",
+    "columnType": "Staff",
+    "defaultDurationMinutes": 50,
+    "slotIntervalMinutes": 10,
+    "dayStartLocal": "07:00",
+    "dayEndLocal": "21:00",
+    "mobileDefaultView": "Agenda"
+  },
+  "capabilities": {
+    "StaffAllocation": {"enabled": true, "mode": "Required", "allowAnyStaff": false},
+    "Recurrence": {
+      "enabled": true,
+      "allowedFrequencies": ["Weekly", "Fortnightly", "Monthly"],
+      "maxOccurrences": 52,
+      "horizonWeeks": 12
+    },
+    "ConfidentialDetails": {"enabled": true, "hideServiceNameInNotifications": true},
+    "OnlineMeetings": {"enabled": true, "linkRequired": false},
+    "SessionPackages": {"enabled": true, "allowPackageRedemptionOnline": true},
+    "Buffers": {"enabled": true, "preparationMinutes": 0, "cleanupMinutes": 10, "showInDiary": true},
+    "CustomerHistory": {"enabled": true}
+  },
+  "bookingRules": {
+    "minNoticeMinutes": 1440,
+    "maxAdvanceDays": 90,
+    "cancellationNoticeMinutes": 2880,
+    "defaultInitialStatus": "Confirmed",
+    "publicInitialStatus": "Confirmed"
+  },
+  "resourceTypes": [],
+  "defaultServices": [
+    {"key": "InitialConsultation", "durationMinutes": 30, "pricingMode": "Free", "requirements": [{"kind": "Staff"}]},
+    {"key": "Session", "durationMinutes": 50, "cleanupMinutes": 10, "requirements": [{"kind": "Staff"}]},
+    {"key": "ExtendedSession", "durationMinutes": 80, "cleanupMinutes": 10, "requirements": [{"kind": "Staff"}]}
+  ],
+  "fields": [
+    {"key": "EmergencyContactName", "entity": "Customer", "type": "Text", "maxLength": 100, "sortOrder": 10},
+    {"key": "EmergencyContactPhone", "entity": "Customer", "type": "Text", "maxLength": 30, "sortOrder": 20},
+    {
+      "key": "ReferralSource",
+      "entity": "Customer",
+      "type": "Choice",
+      "options": ["SelfReferral", "Doctor", "Employer", "Insurer", "Other"],
+      "sortOrder": 30
+    },
+    {
+      "key": "SessionFormat",
+      "entity": "Appointment",
+      "type": "Choice",
+      "options": ["InPerson", "Online", "Telephone"],
+      "showInDiary": true,
+      "showInPublicBooking": true,
+      "sortOrder": 10
+    }
+  ],
+  "statuses": [],
+  "publicBooking": {"steps": ["Service", "Staff", "DateTime", "Details", "Review"]},
+  "display": {
+    "appointmentLabel": ["customer"],
+    "tooltipFields": ["field:SessionFormat"],
+    "colourBy": "Staff",
+    "palette": {"InitialConsultation": "amber", "Session": "teal", "ExtendedSession": "purple"}
+  },
+  "terminology": {
+    "en-GB": {
+      "Term.Appointment": ["Session", "Sessions"],
+      "Term.Customer": ["Client", "Clients"],
+      "Term.Staff": ["Therapist", "Therapists"],
+      "Term.Service": ["Session type", "Session types"],
+      "Term.Location": ["Practice", "Practices"]
+    },
+    "fr-FR": {
+      "Term.Appointment": ["Séance", "Séances"],
+      "Term.Customer": ["Client", "Clients"],
+      "Term.Staff": ["Thérapeute", "Thérapeutes"],
+      "Term.Service": ["Type de séance", "Types de séance"],
+      "Term.Location": ["Cabinet", "Cabinets"]
+    }
+  },
+  "translations": {
+    "en-GB": {
+      "Template.Name": "Therapy and counselling",
+      "Service.InitialConsultation.Name": "Initial consultation",
+      "Service.Session.Name": "Session (50 minutes)",
+      "Service.ExtendedSession.Name": "Extended session (80 minutes)",
+      "Field.EmergencyContactName.Label": "Emergency contact",
+      "Field.EmergencyContactPhone.Label": "Emergency contact phone",
+      "Field.ReferralSource.Label": "Referred by",
+      "Field.ReferralSource.Option.SelfReferral.Label": "Self-referral",
+      "Field.ReferralSource.Option.Doctor.Label": "Doctor",
+      "Field.ReferralSource.Option.Employer.Label": "Employer",
+      "Field.ReferralSource.Option.Insurer.Label": "Insurer",
+      "Field.ReferralSource.Option.Other.Label": "Other",
+      "Field.SessionFormat.Label": "Session format",
+      "Field.SessionFormat.Option.InPerson.Label": "In person",
+      "Field.SessionFormat.Option.Online.Label": "Online",
+      "Field.SessionFormat.Option.Telephone.Label": "Telephone"
+    },
+    "fr-FR": {
+      "Template.Name": "Thérapie et accompagnement",
+      "Service.InitialConsultation.Name": "Premier entretien",
+      "Service.Session.Name": "Séance (50 minutes)",
+      "Service.ExtendedSession.Name": "Séance longue (80 minutes)",
+      "Field.EmergencyContactName.Label": "Personne à prévenir",
+      "Field.EmergencyContactPhone.Label": "Téléphone de la personne à prévenir",
+      "Field.ReferralSource.Label": "Adressé par",
+      "Field.ReferralSource.Option.SelfReferral.Label": "De lui-même",
+      "Field.ReferralSource.Option.Doctor.Label": "Médecin",
+      "Field.ReferralSource.Option.Employer.Label": "Employeur",
+      "Field.ReferralSource.Option.Insurer.Label": "Assureur",
+      "Field.ReferralSource.Option.Other.Label": "Autre",
+      "Field.SessionFormat.Label": "Format de la séance",
+      "Field.SessionFormat.Option.InPerson.Label": "En présentiel",
+      "Field.SessionFormat.Option.Online.Label": "En ligne",
+      "Field.SessionFormat.Option.Telephone.Label": "Par téléphone"
+    }
+  },
+  "overridable": [
+    "capabilities.OnlineMeetings.linkRequired",
+    "capabilities.Buffers.cleanupMinutes",
+    "capabilities.Recurrence.maxOccurrences",
+    "diary.slotIntervalMinutes",
+    "diary.defaultDurationMinutes",
+    "bookingRules.minNoticeMinutes",
+    "bookingRules.cancellationNoticeMinutes",
+    "terminology.*"
+  ]
+}

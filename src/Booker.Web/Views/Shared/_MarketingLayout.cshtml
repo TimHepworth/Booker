@@ -18,6 +18,7 @@
                 </button>
                 <div class="collapse navbar-collapse" id="kb-marketing-nav">
                     <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-1">
+                        <li class="nav-item"><a class="nav-link" href="/industries">@L["Nav.Industries"]</a></li>
                         <li class="nav-item"><partial name="_LanguageSelector" /></li>
                         <li class="nav-item"><partial name="_ThemeSelector" /></li>
                         @if (User.Identity?.IsAuthenticated == true)
@@ -40,7 +41,7 @@
     <footer class="border-top py-4 kb-surface">
         <div class="container d-flex flex-column flex-sm-row justify-content-between gap-2 small text-body-secondary">
             <span>© @DateTime.UtcNow.Year KeyBooker</span>
-            <span class="d-flex gap-3"><a href="/privacy">@L["Nav.Privacy"]</a><a href="/terms">@L["Nav.Terms"]</a></span>
+            <span class="d-flex gap-3"><a href="/industries">@L["Nav.Industries"]</a><a href="/privacy">@L["Nav.Privacy"]</a><a href="/terms">@L["Nav.Terms"]</a></span>
         </div>
     </footer>
     <partial name="_Toast" />

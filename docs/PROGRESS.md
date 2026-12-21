@@ -4,22 +4,53 @@ _Last updated: 21 Dec 2026_
 
 ## Current phase
 
-**Phase 6: Advanced booking**, implemented and tested, **awaiting Tim's review**.
-Phases 0–5 are merged (PR #1, #2, #3, #5, #6, #7), with the SQL Server 2019 fix (PR #4). The engine is frozen
-under change control (ADR-046); Phase 6 made four recorded, configuration-driven changes to it (ADR-056) and
-used the existing `Recurrence` booking source for the horizon job (ADR-053).
+**Phase 7: Industry catalogue**, implemented and tested, **awaiting Tim's review**.
+Phases 0–6 are merged (PR #1–#3, #5–#8), with the SQL Server 2019 fix (PR #4). Phase 7 is configuration only:
+no engine, procedure or migration change (ADR-058).
 
 ## Build status
 
-`dotnet build Booker.sln`: succeeded, 0 warnings, 0 errors (21 Dec 2026). All 431 tests pass.
+`dotnet build Booker.sln`: succeeded, 0 warnings, 0 errors (21 Dec 2026). All 459 tests pass.
 See [TEST_RESULTS.md](TEST_RESULTS.md).
+
+## Phase 7 completion report (spec §45)
+
+| | |
+|---|---|
+| **PHASE** | 7: Industry catalogue |
+| **STATUS** | Complete, pending review |
+| **IMPLEMENTED** | Ten new platform templates, so every one of the 12 categories has one (TEMPLATE_SCHEMA §7 "as built"): `health.clinical`, `therapy.counselling`, `coaching.personal`, `classes.group`, `professional.consultation`, `mobile.onsite`, `workshop.repairs`, `property.viewings`, `studio.creative`, `fittings.personal`, each with diary layout, capabilities and parameters, booking rules, resource types, default services with requirements, fields, job stages where used, public booking steps, display and palette, terminology and translations in English and French, and overridable settings. 51 new industries (64 in total, 4–8 per category, all of spec §12) with English and French names. Category descriptions in English and French. Public `/industries` page built from the catalogue and the templates (categories, industries, what each template switches on, the words its diary uses), linked from the marketing header and footer |
+| **DATABASE OBJECTS CREATED** | None. Seed data only: `seed/005_Industries.sql` (51 industries and 102 names), `seed/003_BusinessCategories.sql` (24 category descriptions), 10 files in `seed/templates/` |
+| **FILES CREATED OR MODIFIED** | Templates and seeds above; `IndustryCatalogueReader`, `HomeController.Industries`, `Views/Home/Industries.cshtml`, marketing layout links, `CatalogueCategory` model, styles, 33 English and French strings; tests (`SeedTemplateTests`, `IndustryCatalogueTests`, `Phase7IndustriesTests`, wider industry-term check); docs (TEMPLATE_SCHEMA, DECISIONS ADR-058 to 060, DATABASE, TEST_RESULTS, PROGRESS) |
+| **TESTS EXECUTED** | 459: unit 263 (including 15 Node tests run as one), architecture 42, integration 135, end-to-end 19. All passed |
+| **BUILD RESULT** | Succeeded, 0 warnings |
+| **ARCHITECTURAL COMPLIANCE** | Pass: no code in Domain, Application, Infrastructure or the database changed; no inline SQL |
+| **STORED PROCEDURE COMPLIANCE** | Pass: unchanged |
+| **TENANT ISOLATION** | Pass: unchanged; existing isolation tests pass |
+| **THEME / LOCALISATION COMPLIANCE** | Pass: every template validates for en-GB and fr-FR; `/industries` tested in English and French, light and dark, desktop and phone, with axe |
+| **INDUSTRY INDEPENDENCE** | Pass (acceptance): one industry of each of the 12 templates books every default service through the same `AppointmentBookingService` with its own configuration (`IndustryCatalogueTests`); `IndustryIndependenceTests` read the 64 industry and 12 template codes from the seed files and find none in code; the engine industry-term list now also covers the new industries; the diff touches no engine file |
+| **KNOWN ISSUES** | See below |
+| **NEXT PHASE** | Phase 8: Public online booking, after review |
+
+### Phase 7 notes and known limitations
+
+* One template per category. Industries in a category share its template and differ only by name; a business
+  renames terms (for example "Patient" to "Animal" for a vet, or "Vehicle or item" to "Vehicle" for a garage)
+  and adjusts overridable settings. Per-industry terminology (`KB_IndustryTerminology`) exists in the schema
+  but is not seeded yet.
+* Templates that take deposits (salon, studio, fittings) default to no deposit until online payment
+  (Stripe, Phase 10) is built; the business sets the amount.
+* The healthcare template is for booking only: its fields are administrative (referral, insurer, reason for
+  visit). It holds no diagnosis, treatment record or prescription, and the marketing copy says so.
+* Public booking steps are stored and validated but the public booking pages come in Phase 8.
+* The test-only rehearsal-rooms template (industry 9901) stays in the test database for the diary tests.
 
 ## Phase 6 completion report (spec §45)
 
 | | |
 |---|---|
 | **PHASE** | 6: Advanced booking |
-| **STATUS** | Complete, pending review |
+| **STATUS** | Complete, merged (PR #8) |
 | **IMPLEMENTED** | Recurrence (daily, weekly on chosen days, fortnightly, monthly; count, end date or term; conflicts reported and skipped or booked at another time; "this and following" changes and cancellations; horizon job); group sessions with attendees, attendance and places; waiting lists for a session or a service and time, offered on cancellation or attendee removal, accepted through the engine, expiring and passing on; several services per booking, back to back or side by side; session packages (set up, sold in person, redeemed per attendee, returned on cancellation); travel time per service area; service areas by postcode prefix with their staff; resource combinations; linked appointments (follow-up, collection); terms and seasons. Diary editor: extra services, package, repeat, "this and following", series conflicts, attendees with attendance and packages, add to waiting list, waiting-list actions, links and "book follow-up". Set-up screens for packages, service areas, terms and combinations, and packages on the customer page, each only when its capability is on. Background worker for holds, offers and series |
 | **DATABASE OBJECTS CREATED** | Migration `0006_Advanced_Booking.sql` (13 tables, 3 columns, table type `KB_TT_Text`); 29 procedures (151 in total), 4 changed. See DATABASE §4.8 |
 | **FILES CREATED OR MODIFIED** | `RecurrencePattern` (Domain); `RecurrenceService`, `WaitingListService`, `PackageService`, `AppointmentExtrasService` (with `BookingMaintenanceService`), guards, models, `UnitOfWorkExtensions`; engine changes in `BookingPlanner`, `BookingRequirements`, `ResourceAllocationService`, `AppointmentBookingService`, `BookingRulesService`, `BookingConfiguration`, `CapabilityCatalog`; repositories and `KbProcedures`; `DiaryController(.Extras)`, `BookingSetupController`, `CustomersController`, `BookingMaintenanceWorker`; views (diary editor, four set-up screens, customer packages, navigation); `editor.js`, new `extras.js`, `diary.js`; styles; 161 English and French strings; tests; docs (DECISIONS ADR-051 to 057, DATABASE, ARCHITECTURE, TEMPLATE_SCHEMA, ENGINE_FREEZE_REVIEW, TEST_RESULTS, PROGRESS) |
@@ -327,4 +358,4 @@ Tim's Phase 0 focus points:
 
 ## Next action
 
-Tim reviews the Phase 6 pull request. After approval, Phase 7 (Industry catalogue) starts.
+Tim reviews the Phase 7 pull request. After approval, Phase 8 (Public online booking) starts.

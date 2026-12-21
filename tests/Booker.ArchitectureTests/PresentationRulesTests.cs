@@ -114,6 +114,6 @@ public sealed partial class PresentationRulesTests
     [GeneratedRegex(@"#[0-9a-fA-F]{3,8}\b(?![\w-])|\brgba?\s*\(|\bhsla?\s*\(")]
     private static partial Regex LiteralColour();
 
-    [GeneratedRegex(@"\b(salon|barber|hairdress\w*|dentist|dental|physio\w*|garage|mechanic|veterinar\w*|vet|clinic|patient|tutor\w*|massage|beauty|spa)\b", RegexOptions.IgnoreCase)]
+    [GeneratedRegex(@"\b(salon|barber|hairdress\w*|dentist|dental|physio\w*|garage|mechanic|veterinar\w*|vet|clinic|patient|tutor\w*|massage|beauty|spa|chiropract\w*|osteopath\w*|podiatr\w*|counsell\w*|psycho\w*|hypno\w*|yoga|pilates|dance|martial|accountant\w*|solicitor\w*|mortgage\w*|plumb\w*|electrician\w*|pest|bicycle|estate|letting|surveyor\w*|viewing\w*|photograph\w*|podcast\w*|recording|bridal|tailor\w*|dressmak\w*|jewell\w*)\b", RegexOptions.IgnoreCase)]
     private static partial Regex IndustryTerm();
 }
