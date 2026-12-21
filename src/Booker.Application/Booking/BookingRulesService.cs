@@ -137,7 +137,9 @@ public static class BookingRulesService
     }
 
     /// <summary>Places on the appointment: one, or more for a group session when the business runs them.</summary>
-    public static int Capacity(BookingConfiguration configuration, int? requested, IReadOnlyList<PlanLine> lines, IReadOnlyList<BookingAttendee> attendees)
+    /// <param name="probe">An availability search before the customer is known: no attendee is needed yet.</param>
+    public static int Capacity(
+        BookingConfiguration configuration, int? requested, IReadOnlyList<PlanLine> lines, IReadOnlyList<BookingAttendee> attendees, bool probe = false)
     {
         ArgumentNullException.ThrowIfNull(configuration);
         ArgumentNullException.ThrowIfNull(lines);
@@ -160,7 +162,7 @@ public static class BookingRulesService
         }
 
         // A one-to-one appointment is always for someone; a group session can be created empty and filled later.
-        if (capacity == 1 && attendees.Count == 0)
+        if (capacity == 1 && attendees.Count == 0 && !probe)
         {
             throw new DomainValidationException("Booking.CustomerRequired");
         }

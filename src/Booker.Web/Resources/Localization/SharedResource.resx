@@ -743,4 +743,79 @@ If it wasn’t you, you can ignore this email.</value></data>
   <data name="Industries.Feature.JobStages" xml:space="preserve"><value>Job stages shown in the diary</value></data>
   <data name="Industries.Feature.SchedulePeriods" xml:space="preserve"><value>Terms and seasons</value></data>
   <data name="Industries.Feature.CustomerHistory" xml:space="preserve"><value>Customer history</value></data>
+  <data name="Public.Nav" xml:space="preserve"><value>Business</value></data>
+  <data name="Public.PoweredBy" xml:space="preserve"><value>Online booking by</value></data>
+  <data name="Public.BookWith" xml:space="preserve"><value>Book with {0}</value></data>
+  <data name="Public.Step.Service" xml:space="preserve"><value>Choose a {0}</value></data>
+  <data name="Public.Step.Class" xml:space="preserve"><value>Choose a {0}</value></data>
+  <data name="Public.Step.Resource" xml:space="preserve"><value>Choose a {0}</value></data>
+  <data name="Public.Step.Staff" xml:space="preserve"><value>Choose a {0}</value></data>
+  <data name="Public.Step.Duration" xml:space="preserve"><value>How long do you need?</value></data>
+  <data name="Public.Step.Time" xml:space="preserve"><value>Choose a time</value></data>
+  <data name="Public.Step.Participants" xml:space="preserve"><value>How many places?</value></data>
+  <data name="Public.Step.Recipient" xml:space="preserve"><value>Who or what is it for? ({0})</value></data>
+  <data name="Public.Step.Details" xml:space="preserve"><value>Your details</value></data>
+  <data name="Public.Step.Review" xml:space="preserve"><value>Check and confirm</value></data>
+  <data name="Public.NothingOnline" xml:space="preserve"><value>Nothing can be booked online at the moment.</value></data>
+  <data name="Public.Group" xml:space="preserve"><value>group</value></data>
+  <data name="Public.Free" xml:space="preserve"><value>Free</value></data>
+  <data name="Public.PerHour" xml:space="preserve"><value>{0} per hour</value></data>
+  <data name="Public.Minutes" xml:space="preserve"><value>{0} min</value></data>
+  <data name="Public.Hours" xml:space="preserve"><value>{0} h</value></data>
+  <data name="Public.HoursMinutes" xml:space="preserve"><value>{0} h {1} min</value></data>
+  <data name="Public.AnyStaff" xml:space="preserve"><value>Any available {0}</value></data>
+  <data name="Public.AnyResource" xml:space="preserve"><value>Any available {0}</value></data>
+  <data name="Public.UpTo" xml:space="preserve"><value>Up to {0}</value></data>
+  <data name="Public.EarlierDates" xml:space="preserve"><value>Earlier</value></data>
+  <data name="Public.LaterDates" xml:space="preserve"><value>Later</value></data>
+  <data name="Public.TimesIn" xml:space="preserve"><value>Times in {0}</value></data>
+  <data name="Public.NoTimes" xml:space="preserve"><value>No times are free in these days. Try later dates.</value></data>
+  <data name="Public.PlacesLeft" xml:space="preserve"><value>{0} left</value></data>
+  <data name="Public.HowManyPlaces" xml:space="preserve"><value>How many places would you like?</value></data>
+  <data name="Public.RecipientName" xml:space="preserve"><value>Name of the {0}</value></data>
+  <data name="Public.Continue" xml:space="preserve"><value>Continue</value></data>
+  <data name="Public.Name" xml:space="preserve"><value>Your name</value></data>
+  <data name="Public.Email" xml:space="preserve"><value>Email</value></data>
+  <data name="Public.Optional" xml:space="preserve"><value>(optional)</value></data>
+  <data name="Public.Address" xml:space="preserve"><value>Address for the appointment</value></data>
+  <data name="Public.When" xml:space="preserve"><value>When</value></data>
+  <data name="Public.Length" xml:space="preserve"><value>Length</value></data>
+  <data name="Public.Places" xml:space="preserve"><value>Places</value></data>
+  <data name="Public.Price" xml:space="preserve"><value>Price</value></data>
+  <data name="Public.YourBooking" xml:space="preserve"><value>Your booking</value></data>
+  <data name="Public.Change" xml:space="preserve"><value>Change</value></data>
+  <data name="Public.ChangeItem" xml:space="preserve"><value>Change {0}</value></data>
+  <data name="Public.Agree" xml:space="preserve"><value>I'm booking with {0} and agree to its cancellation rules.</value></data>
+  <data name="Public.PrivacyNotice" xml:space="preserve"><value>{0} receives your details to manage this booking and contact you about it. KeyBooker stores them on its behalf.</value></data>
+  <data name="Public.Confirm" xml:space="preserve"><value>Confirm booking</value></data>
+  <data name="Public.Booked" xml:space="preserve"><value>You're booked</value></data>
+  <data name="Public.BookedLead" xml:space="preserve"><value>{0} has your booking. Keep the link below to see or cancel it.</value></data>
+  <data name="Public.Requested" xml:space="preserve"><value>Booking requested</value></data>
+  <data name="Public.RequestedLead" xml:space="preserve"><value>{0} will confirm your booking. Keep the link below to see or cancel it.</value></data>
+  <data name="Public.CancelledTitle" xml:space="preserve"><value>Your booking is cancelled</value></data>
+  <data name="Public.ManageTitle" xml:space="preserve"><value>Your booking</value></data>
+  <data name="Public.Reference" xml:space="preserve"><value>Reference</value></data>
+  <data name="Public.Status" xml:space="preserve"><value>Status</value></data>
+  <data name="Public.Status.Confirmed" xml:space="preserve"><value>Confirmed</value></data>
+  <data name="Public.Status.Pending" xml:space="preserve"><value>Waiting for confirmation</value></data>
+  <data name="Public.Status.CheckedIn" xml:space="preserve"><value>Checked in</value></data>
+  <data name="Public.Status.InProgress" xml:space="preserve"><value>In progress</value></data>
+  <data name="Public.Status.Completed" xml:space="preserve"><value>Completed</value></data>
+  <data name="Public.Status.NoShow" xml:space="preserve"><value>Missed</value></data>
+  <data name="Public.Status.Cancelled" xml:space="preserve"><value>Cancelled</value></data>
+  <data name="Public.KeepLink" xml:space="preserve"><value>Your link to this booking</value></data>
+  <data name="Public.KeepLinkLead" xml:space="preserve"><value>Anyone with this link can see and cancel the booking, so keep it to yourself.</value></data>
+  <data name="Public.CancelBy" xml:space="preserve"><value>You can cancel online until {0}.</value></data>
+  <data name="Public.Cancel" xml:space="preserve"><value>Cancel booking</value></data>
+  <data name="Public.TooLateToCancel" xml:space="preserve"><value>It's too late to cancel online. Please contact {0}.</value></data>
+  <data name="Public.BookAnother" xml:space="preserve"><value>Make another booking</value></data>
+  <data name="Error.PublicBooking.PaymentUnavailable" xml:space="preserve"><value>This needs a payment, which can't be taken online yet. Please contact the business to book.</value></data>
+  <data name="Error.PublicBooking.AgreeRequired" xml:space="preserve"><value>Please tick the box to confirm.</value></data>
+  <data name="Error.PublicBooking.NotAccepted" xml:space="preserve"><value>We couldn't take this booking. Please try again.</value></data>
+  <data name="Error.PublicBooking.TimeTaken" xml:space="preserve"><value>Sorry, that time has just gone. Please choose another.</value></data>
+  <data name="Error.PublicBooking.ChooseService" xml:space="preserve"><value>Please choose what to book.</value></data>
+  <data name="Error.PublicBooking.ChooseSession" xml:space="preserve"><value>Please choose a session.</value></data>
+  <data name="Error.PublicBooking.ChooseStaff" xml:space="preserve"><value>Please choose who you'd like to see.</value></data>
+  <data name="Error.PublicBooking.ChooseTime" xml:space="preserve"><value>Please choose a time.</value></data>
+  <data name="Public.Honeypot" xml:space="preserve"><value>Leave this field empty</value></data>
 </root>

@@ -16,6 +16,7 @@ resources are refused. A category that needed code of its own could not be writt
 
 | # | Category | Requirements generated | Capabilities used | Result |
 |---|---|---|---|---|
+| 8 | Availability probe: `FindSlotsAsync` with no attendees prepares the request as a probe (`BookingPlanner.PrepareAsync(probe)`), which needs no customer (`BookingRulesService.Capacity(probe)`), address or field answers; fields given are still validated. Bookings are never probes. | ADR-062 | Unit test; `PublicBookingTests` across the 12 templates; `EngineFreezeReviewTests` and all engine tests unchanged and passing |
 | 1 | Salon & treatment | Staff (one stylist for every service); a colour holds the stylist 0–30 and 70–90 minutes, freeing them while it develops | StaffAllocation, MultipleServices, Buffers, Deposits | Fits. Needed **requirement offsets** (added) |
 | 2 | Healthcare & clinical | Staff + Resource (treatment room) | StaffAllocation, ResourceAllocation, ConfidentialDetails, LinkedAppointments | Fits |
 | 3 | Therapy & counselling | Staff; no location for online sessions | StaffAllocation, Recurrence, OnlineMeetings, SessionPackages | Fits |

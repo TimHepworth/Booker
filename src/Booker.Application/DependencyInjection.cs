@@ -31,6 +31,7 @@ public static class DependencyInjection
         services.AddScoped<BookingPlanner>();
         services.AddScoped<AppointmentBookingService>();
         services.AddScoped<AvailabilityService>();
+        services.AddScoped<PublicBooking.PublicBookingService>();
 
         // Advanced booking (Phase 6): built on the engine; the two guards return package sessions and offer freed
         // places to waiting lists inside the cancelling transaction.

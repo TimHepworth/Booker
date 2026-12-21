@@ -5,6 +5,7 @@ using Booker.Application.Management;
 using Booker.Domain.Configuration;
 using Booker.Domain.Exceptions;
 using Booker.Web.Configuration;
+using Booker.Web.Infrastructure;
 using Booker.Web.Localization;
 using Booker.Web.Models;
 using Booker.Web.Tenancy;
@@ -114,75 +115,8 @@ public abstract class ManagementControllerBase(
         CustomFieldsModel.FromValues(await customFields.ListValuesAsync(Tenant.TenantId, entity, entityId, cancellationToken).ConfigureAwait(false));
 
     /// <summary>Checks posted custom field values against their definitions and adds errors to the model state.</summary>
-    protected IReadOnlyList<CustomFieldValue> ReadFields(IReadOnlyList<CustomFieldDefinition> definitions, Dictionary<string, string?> posted)
-    {
-        ArgumentNullException.ThrowIfNull(definitions);
-        ArgumentNullException.ThrowIfNull(posted);
-        var values = new List<CustomFieldValue>();
-        foreach (var definition in definitions)
-        {
-            var key = "Form.Fields[" + definition.FieldKey + "]";
-            var raw = posted.GetValueOrDefault(definition.FieldKey)?.Trim();
-            if (string.IsNullOrEmpty(raw) || (definition.DataType == FieldDataType.Boolean && raw == "false"))
-            {
-                if (definition.IsRequired && definition.DataType != FieldDataType.Boolean)
-                {
-                    AddError("FieldRequired", key);
-                }
-
-                values.Add(definition.DataType == FieldDataType.Boolean
-                    ? new CustomFieldValue(definition.CustomFieldDefinitionId, Flag: false)
-                    : new CustomFieldValue(definition.CustomFieldDefinitionId));
-                continue;
-            }
-
-            switch (definition.DataType)
-            {
-                case FieldDataType.Text or FieldDataType.MultilineText:
-                    if (raw.Length > (definition.MaxLength ?? 4000))
-                    {
-                        AddError("FieldTooLong", key);
-                    }
-
-                    values.Add(new CustomFieldValue(definition.CustomFieldDefinitionId, Text: raw));
-                    break;
-                case FieldDataType.Number:
-                    if (!decimal.TryParse(raw, NumberStyles.Number, CultureInfo.InvariantCulture, out var number)
-                        && !decimal.TryParse(raw, NumberStyles.Number, CultureInfo.CurrentCulture, out number))
-                    {
-                        AddError("FieldNumber", key);
-                    }
-                    else if ((definition.MinValue is { } min && number < min) || (definition.MaxValue is { } max && number > max))
-                    {
-                        AddError("FieldRange", key);
-                    }
-
-                    values.Add(new CustomFieldValue(definition.CustomFieldDefinitionId, Number: number));
-                    break;
-                case FieldDataType.Date:
-                    if (!DateOnly.TryParseExact(raw, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date))
-                    {
-                        AddError("FieldDate", key);
-                    }
-
-                    values.Add(new CustomFieldValue(definition.CustomFieldDefinitionId, Date: date));
-                    break;
-                case FieldDataType.Boolean:
-                    values.Add(new CustomFieldValue(definition.CustomFieldDefinitionId, Flag: raw == "true"));
-                    break;
-                case FieldDataType.Choice:
-                    if (!definition.Options.Any(o => o.IsActive && o.OptionKey == raw))
-                    {
-                        AddError("FieldChoice", key);
-                    }
-
-                    values.Add(new CustomFieldValue(definition.CustomFieldDefinitionId, OptionKey: raw));
-                    break;
-            }
-        }
-
-        return values;
-    }
+    protected IReadOnlyList<CustomFieldValue> ReadFields(IReadOnlyList<CustomFieldDefinition> definitions, Dictionary<string, string?> posted) =>
+        CustomFieldReader.Read(definitions, posted, "Form.Fields", (code, key) => AddError(code, key));
 
     /// <summary>Saves values for a record that has just been confirmed to belong to this business.</summary>
     protected async Task SaveFieldsAsync(long entityId, IReadOnlyList<CustomFieldValue> values, CancellationToken cancellationToken)

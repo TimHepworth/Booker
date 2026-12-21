@@ -1,0 +1,247 @@
+@model PublicBookingPage
+@using Booker.Domain.Configuration
+@{
+    var c = Model.Catalogue;
+    var currency = c.Business.CurrencyCode;
+    var tz = c.Configuration.TimeZoneId;
+    string Price(Booker.Application.PublicBooking.PublicService s) =>
+        Money.ServicePrice(s.PricingMode, s.Price, s.CurrencyCode, L["Public.Free"], L["Public.PerHour"]);
+    string Length(int minutes) => minutes % 60 == 0 ? L["Public.Hours", minutes / 60].Value
+        : minutes > 60 ? L["Public.HoursMinutes", minutes / 60, minutes % 60].Value : L["Public.Minutes", minutes].Value;
+    var heading = Model.Step switch
+    {
+        PublicStep.Service => L["Public.Step.Service", Model.Term("Term.Service", false)].Value,
+        PublicStep.Class => L["Public.Step.Class", Model.Term("Term.Session", false)].Value,
+        PublicStep.Resource => L["Public.Step.Resource", Model.Term("Term.Resource", false)].Value,
+        PublicStep.Staff => L["Public.Step.Staff", Model.Term("Term.Staff", false)].Value,
+        PublicStep.Duration => L["Public.Step.Duration"].Value,
+        PublicStep.Time => L["Public.Step.Time"].Value,
+        PublicStep.Participants => L["Public.Step.Participants"].Value,
+        PublicStep.Recipient => L["Public.Step.Recipient", Model.Term("Term.Recipient", false)].Value,
+        PublicStep.Details => L["Public.Step.Details"].Value,
+        _ => L["Public.Step.Review"].Value,
+    };
+}
+<div class="row g-4">
+    <div class="col-lg-8 order-2 order-lg-1">
+        <p class="small text-uppercase fw-semibold kb-eyebrow mb-1">@L["Public.BookWith", c.Business.DisplayName]</p>
+        <h1 class="h3 mb-3" id="kb-step-title" data-kb-step="@Model.Step">@heading</h1>
+
+        @if (ViewData["PublicError"] is string publicError)
+        {
+            <div class="alert alert-danger" role="alert">@publicError</div>
+        }
+        @if (Model.Error is not null)
+        {
+            <div class="alert alert-warning" role="alert" data-kb-public-error>@Model.Error</div>
+        }
+
+        @switch (Model.Step)
+        {
+            case PublicStep.Service or PublicStep.Class:
+                if (Model.Services.Count == 0)
+                {
+                    <p class="text-body-secondary">@L["Public.NothingOnline"]</p>
+                }
+                <div class="list-group kb-public-options">
+                    @foreach (var s in Model.Services)
+                    {
+                        var choice = Model.Choice.Clone();
+                        choice.Service = s.PublicId;
+                        <a class="list-group-item list-group-item-action d-flex justify-content-between align-items-start gap-3 py-3" href="@Model.Url(choice)" data-kb-option>
+                            <span>
+                                <span class="fw-semibold d-block">@s.Name</span>
+                                @if (!string.IsNullOrWhiteSpace(s.Description))
+                                {
+                                    <span class="small text-body-secondary d-block">@s.Description</span>
+                                }
+                                <span class="small text-body-secondary">@Length(s.DurationMinutes)@(s.IsSession ? " · " + L["Public.Group"].Value : null)</span>
+                            </span>
+                            <span class="text-nowrap fw-semibold">@Price(s)</span>
+                        </a>
+                    }
+                </div>
+                break;
+
+            case PublicStep.Staff:
+                <div class="list-group kb-public-options">
+                    @foreach (var (url, name) in Model.StaffOptions)
+                    {
+                        <a class="list-group-item list-group-item-action py-3" href="@url" data-kb-option>@name</a>
+                    }
+                </div>
+                break;
+
+            case PublicStep.Resource:
+                <div class="list-group kb-public-options">
+                    @foreach (var (url, name, detail) in Model.ResourceOptions)
+                    {
+                        <a class="list-group-item list-group-item-action d-flex justify-content-between py-3" href="@url" data-kb-option>
+                            <span>@name</span>@if (detail is not null) { <span class="small text-body-secondary">@detail</span> }
+                        </a>
+                    }
+                </div>
+                break;
+
+            case PublicStep.Duration:
+                <div class="d-flex flex-wrap gap-2">
+                    @foreach (var (url, minutes) in Model.DurationOptions)
+                    {
+                        <a class="btn btn-outline-primary" href="@url" data-kb-option>@Length(minutes)</a>
+                    }
+                </div>
+                break;
+
+            case PublicStep.Time:
+                <div class="d-flex justify-content-between align-items-center mb-3 gap-2">
+                    @if (Model.PreviousUrl is not null)
+                    {
+                        <a class="btn btn-sm btn-outline-secondary" href="@Model.PreviousUrl"><i class="bi bi-chevron-left" aria-hidden="true"></i> @L["Public.EarlierDates"]</a>
+                    }
+                    else
+                    {
+                        <span></span>
+                    }
+                    <span class="small text-body-secondary">@L["Public.TimesIn", tz]</span>
+                    @if (Model.NextUrl is not null)
+                    {
+                        <a class="btn btn-sm btn-outline-secondary" href="@Model.NextUrl" data-kb-next-dates>@L["Public.LaterDates"] <i class="bi bi-chevron-right" aria-hidden="true"></i></a>
+                    }
+                    else
+                    {
+                        <span></span>
+                    }
+                </div>
+                if (Model.Days.Count == 0)
+                {
+                    <p class="text-body-secondary" data-kb-no-times>@L["Public.NoTimes"]</p>
+                }
+                @foreach (var day in Model.Days)
+                {
+                    <section class="mb-3" aria-labelledby="day-@day.Date.DayNumber">
+                        <h2 class="h6 mb-2" id="day-@day.Date.DayNumber">@day.Date.ToString("dddd d MMMM", System.Globalization.CultureInfo.CurrentCulture)</h2>
+                        <div class="d-flex flex-wrap gap-2 kb-public-times">
+                            @foreach (var time in day.Times)
+                            {
+                                <a class="btn btn-outline-primary kb-public-time" href="@time.Url" data-kb-time>
+                                    @time.Label@if (time.Detail is not null) { <span class="d-block small">@time.Detail</span> }
+                                </a>
+                            }
+                        </div>
+                    </section>
+                }
+                break;
+
+            case PublicStep.Participants:
+                <p>@L["Public.HowManyPlaces"]</p>
+                <div class="d-flex flex-wrap gap-2">
+                    @foreach (var (url, places) in Model.PlaceOptions)
+                    {
+                        <a class="btn btn-outline-primary" href="@url" data-kb-option>@places</a>
+                    }
+                </div>
+                break;
+
+            case PublicStep.Recipient:
+                <form method="get" action="@Model.BaseUrl" class="kb-public-form">
+                    @foreach (var (name, value) in Hidden(Model.Choice, "recipient"))
+                    {
+                        <input type="hidden" name="@name" value="@value" />
+                    }
+                    <label class="form-label" for="recipient">@L["Public.RecipientName", Model.Term("Term.Recipient", false)]</label>
+                    <input class="form-control mb-3" id="recipient" name="recipient" maxlength="200" required="@c.Configuration.RecipientRequired" autocomplete="off" />
+                    <button class="btn btn-primary" type="submit">@L["Public.Continue"]</button>
+                </form>
+                break;
+
+            case PublicStep.Details:
+                <form method="post" action="@(Model.BaseUrl)/review" class="kb-public-form" novalidate asp-antiforgery="true">
+                    <partial name="_PublicChoiceFields" model="Model.Choice" />
+                    <input type="hidden" name="Details.Issued" value="@Model.Details.Issued" />
+                    <div asp-validation-summary="ModelOnly" class="text-danger small"></div>
+                    <partial name="_PublicDetailsFields" model="Model" />
+                    <button class="btn btn-primary" type="submit">@L["Public.Continue"]</button>
+                </form>
+                break;
+
+            case PublicStep.Review:
+                var q = Model.Quote!;
+                <dl class="row kb-public-review mb-4" data-kb-review>
+                    <dt class="col-sm-4">@Model.Term("Term.Service", false)</dt><dd class="col-sm-8">@q.Service.Name</dd>
+                    <dt class="col-sm-4">@L["Public.When"]</dt>
+                    <dd class="col-sm-8">@PublicBookingPage.LocalTime(q.StartUtc, tz, "f") – @PublicBookingPage.LocalTime(q.EndUtc, tz, "t")</dd>
+                    @if (q.StaffNames.Count > 0)
+                    {
+                        <dt class="col-sm-4">@Model.Term("Term.Staff", false)</dt><dd class="col-sm-8">@string.Join(", ", q.StaffNames)</dd>
+                    }
+                    @if (q.Places > 1)
+                    {
+                        <dt class="col-sm-4">@L["Public.Places"]</dt><dd class="col-sm-8">@q.Places</dd>
+                    }
+                    <dt class="col-sm-4">@L["Public.Price"]</dt>
+                    <dd class="col-sm-8" data-kb-price>@(q.Price is { } p ? Money.Format(p, q.CurrencyCode) : L["Public.Free"].Value)</dd>
+                    <dt class="col-sm-4">@L["Public.Name"]</dt><dd class="col-sm-8">@Model.Details.Name</dd>
+                    <dt class="col-sm-4">@L["Public.Email"]</dt><dd class="col-sm-8">@Model.Details.Email</dd>
+                </dl>
+                @if (q.Deposit <= 0)
+                {
+                    <form method="post" action="@(Model.BaseUrl)/confirm" class="kb-public-form" asp-antiforgery="true">
+                        <partial name="_PublicChoiceFields" model="Model.Choice" />
+                        <div class="d-none">
+                            <partial name="_PublicDetailsFields" model="Model" />
+                        </div>
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" type="checkbox" id="Details_Agree" name="Details.Agree" value="true" />
+                            <label class="form-check-label" for="Details_Agree">@L["Public.Agree", c.Business.DisplayName]</label>
+                            <span class="text-danger small d-block" asp-validation-for="Details.Agree"></span>
+                        </div>
+                        <p class="small text-body-secondary">@L["Public.PrivacyNotice", c.Business.DisplayName] <a href="/privacy">@L["Nav.Privacy"]</a></p>
+                        <button class="btn btn-primary btn-lg" type="submit" data-kb-confirm>@L["Public.Confirm"]</button>
+                    </form>
+                }
+                break;
+        }
+    </div>
+    <aside class="col-lg-4 order-1 order-lg-2" aria-label="@L["Public.YourBooking"]">
+        @if (Model.Summary.Count > 0)
+        {
+            <div class="card kb-public-summary">
+                <div class="card-body">
+                    <h2 class="h6">@L["Public.YourBooking"]</h2>
+                    <dl class="mb-0 small">
+                        @foreach (var row in Model.Summary)
+                        {
+                            <dt>@row.Label</dt>
+                            <dd class="d-flex justify-content-between gap-2">
+                                <span>@row.Value</span>
+                                @if (row.ChangeUrl is not null)
+                                {
+                                    <a href="@row.ChangeUrl" aria-label="@L["Public.ChangeItem", row.Label]">@L["Public.Change"]</a>
+                                }
+                            </dd>
+                        }
+                    </dl>
+                </div>
+            </div>
+        }
+    </aside>
+</div>
+@functions {
+    private static IEnumerable<(string Name, string Value)> Hidden(PublicChoiceForm choice, string except)
+    {
+        var query = choice.Query();
+        if (query.Length == 0)
+        {
+            yield break;
+        }
+
+        foreach (var part in query[1..].Split('&'))
+        {
+            var pair = part.Split('=', 2);
+            if (pair[0] != except)
+            {
+                yield return (pair[0], Uri.UnescapeDataString(pair[1]));
+            }
+        }
+    }
+}

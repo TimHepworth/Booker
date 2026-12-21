@@ -647,3 +647,86 @@ Tim's confirmation), **Superseded**.
   and staff. The page has no industry-specific markup or code.
 * **Reason:** Adding an industry or template updates the marketing page automatically, and the architecture
   tests that forbid industry codes in `src` still apply to it.
+
+### ADR-061: Public booking runs on the same engine, with every choice checked again
+
+* **Status:** Accepted (Phase 8)
+* **Decision:** `/book/{slug}` is served by one generic `PublicBookingController` and `PublicBookingService`.
+  The steps come from the template's `publicBooking.steps` (`Date` and `DateTime` both mean the time step);
+  the service step is always first, a time step is always present, a staff step is added when the business
+  does not allow "any staff", and the details and review steps always come last. A step with one possible
+  answer is answered automatically, and a step that does not apply to the chosen service is skipped. Every
+  choice travels in the URL or form as a public id (ADR-012) and is checked again against the business's own
+  catalogue on every request. On review and on confirmation the time is found again through
+  `AvailabilityService` (an exact start match) and the price comes from the engine; nothing priced or timed by
+  the browser is used. The booking is created by `AppointmentBookingService.CreateAsync` (or
+  `AddAttendeeAsync` for a group session) with `BookingSource.Public`, so the public initial status, booking
+  notice, maximum advance, staff availability, resource capacity, opening hours, service areas and field rules
+  apply exactly as in the diary.
+* **Reason:** Spec §18 and the Phase 8 acceptance: one backend for every industry, and prices and
+  availability recalculated server-side on confirmation.
+
+### ADR-062: Availability can be searched before the customer is known (engine change)
+
+* **Status:** Accepted (Phase 8)
+* **Decision:** `AvailabilityService.FindSlotsAsync` with no attendees is a *probe*: `BookingPlanner.PrepareAsync`
+  (new `probe` argument) does not require a customer (`BookingRulesService.Capacity`), an address
+  (`Booking.AddressRequired`) or field answers. Fields are still validated when values are given. The booking
+  itself is never prepared as a probe, so all of these are checked when the customer confirms.
+* **Reason:** A customer chooses a time before giving their details. The change is generic (it names no
+  industry, template or capability) and only relaxes checks for a search that books nothing. Staff searches
+  with no customer now also return times instead of `Booking.CustomerRequired`.
+* **Limitation:** For a business with service areas, the times shown before the address is known are not
+  limited to the staff who cover it; an address outside every area, or a time no covering staff member can
+  make, is refused on confirmation (`Booking.OutsideServiceArea`, or the time is offered again).
+* **Checks:** unit test (`A_probe_for_times_needs_no_customer_but_keeps_every_other_capacity_rule`);
+  `PublicBookingTests` find times with no customer for one industry of each of the 12 templates;
+  `EngineFreezeReviewTests` and all engine tests unchanged and passing; ENGINE_FREEZE_REVIEW change log.
+
+### ADR-063: Paid online bookings are refused until online payment exists
+
+* **Status:** Accepted (Phase 8)
+* **Decision:** When the business's deposit rules give a deposit above zero, the review page says that the
+  booking cannot be paid online yet and offers no confirm button, and `BookAsync` refuses it
+  (`PublicBooking.PaymentUnavailable`). Free and unpaid bookings go ahead. The temporary reservation (`Reserved`
+  with `HoldExpiresUtc`, ADR-043 and ARCHITECTURE §7.10) already exists in the engine and will be used by the
+  Stripe Checkout flow in Phase 10.
+* **Reason:** A deposit must never be skipped silently; until Stripe is wired (Phase 10) the safe behaviour is to
+  refuse. Templates with deposits default to none (ADR-058 notes).
+
+### ADR-064: Customers are matched by email without revealing anything
+
+* **Status:** Accepted (Phase 8)
+* **Decision:** `KB_SP_Customer_SavePublic` finds the business's non-archived customer with the email (case
+  insensitive, under `UPDLOCK, HOLDLOCK`) or adds one, and adds the address and recipient given. It never changes
+  an existing customer's name, contact details or preferences, and the page shows nothing of the stored record.
+  Recipients and the addresses created online have no creating user (`KB_ServiceRecipients.CreatedByUserId` is
+  now nullable, migration 0007), and the audit log records the actor kind `Public`.
+* **Reason:** Returning customers keep one history, while a visitor who types someone else's email learns
+  nothing and changes nothing. A customer row can be left without bookings when the booking itself is then
+  refused; it is harmless and the business can archive it.
+
+### ADR-065: The manage link is a signed token, not a stored secret
+
+* **Status:** Accepted (Phase 8)
+* **Decision:** After booking, the customer is sent to `/book/{slug}/booking/{token}`, where the token is the
+  business id, appointment id and customer id protected with ASP.NET Core Data Protection (purpose
+  `Booker.PublicBooking.Manage.v1`). The page shows the booking, its status and the time by which it can be
+  cancelled; cancelling is allowed only before the start minus the business's cancellation notice. A group
+  place is given back (`RemoveAttendeeAsync`); a booking that is the customer's alone is cancelled
+  (`CancelledByCustomer`). A forged token, or a token used on another business's slug, is a 404.
+* **Reason:** No new table or stored secret, and the ids never appear in clear. The key ring must be shared
+  and persisted in production (Phase 15) so that links survive restarts; sending the link by email comes with
+  notifications (Phase 12).
+
+### ADR-066: Anti-spam on the public booking page
+
+* **Status:** Accepted (Phase 8)
+* **Decision:** Per-address fixed-window rate limits: `public-booking-read` (120 requests a minute) on every
+  page and `public-booking-write` (20 a minute) on review, confirm and cancel, configurable under
+  `RateLimiting:`. The details form carries a hidden honeypot field and a protected issue time; a form with the
+  honeypot filled, a missing or forged issue time, or one sent less than
+  `Booker:PublicBooking:MinimumSecondsToSubmit` (3) seconds or more than four hours after it was shown is
+  refused with a neutral message. All forms carry antiforgery tokens. The pages are `noindex`.
+* **Reason:** Spec §18 and §33 without a third-party CAPTCHA (privacy and accessibility); a CAPTCHA can be added
+  later behind the same check if abuse is seen.
