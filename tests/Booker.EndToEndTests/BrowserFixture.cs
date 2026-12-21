@@ -26,6 +26,9 @@ public sealed class BrowserFixture : IAsyncLifetime
 
     public IServiceProvider Services => _app!.Services;
 
+    /// <summary>An administrator connection to the test database (test set-up only).</summary>
+    public Task<Microsoft.Data.SqlClient.SqlConnection> OpenAdminAsync() => _sql.OpenAdminAsync();
+
     public async ValueTask InitializeAsync()
     {
         await _sql.InitializeAsync().ConfigureAwait(false);
@@ -68,6 +71,7 @@ public sealed class BrowserFixture : IAsyncLifetime
         {
             BaseURL = BaseAddress.ToString(),
             Locale = "en-GB",
+            TimezoneId = "Europe/London",
             ColorScheme = colorScheme == "dark" ? ColorScheme.Dark : ColorScheme.Light,
         }).ConfigureAwait(false);
         return await context.NewPageAsync().ConfigureAwait(false);

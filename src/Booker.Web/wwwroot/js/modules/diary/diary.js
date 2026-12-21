@@ -380,6 +380,7 @@ export function initDiary(root) {
             col.setAttribute('role', 'gridcell');
             col.setAttribute('aria-label', `${column.label}, ${formatDate(column.date, { weekday: 'long', day: 'numeric', month: 'long' })}`);
             col.style.setProperty('--kb-diary-slot', `${slotHeight}px`);
+            col.style.setProperty('--kb-diary-hourpx', `${60 * PX_PER_MINUTE}px`);
             col.style.setProperty('--kb-diary-hour-offset', `${((60 - (hours.from % 60)) % 60) * PX_PER_MINUTE}px`);
             col.dataset.kbCol = column.key;
             col.dataset.kbDate = column.date;
@@ -792,8 +793,8 @@ export function initDiary(root) {
             locationId: state.locationId ?? undefined,
         });
         if (result.ok) {
+            // A successful move speaks for itself on screen; screen readers hear it.
             announce(result.data.message);
-            showToast(result.data.message);
             await load();
         } else {
             // Put it back where it was, and say why.

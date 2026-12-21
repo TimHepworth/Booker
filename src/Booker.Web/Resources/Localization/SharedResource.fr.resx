@@ -276,7 +276,6 @@ Si ce n’est pas vous, ignorez cet e-mail.</value></data>
   <data name="Nav.Account" xml:space="preserve"><value>Votre compte</value></data>
   <data name="Nav.AccountSecurity" xml:space="preserve"><value>Sécurité du compte</value></data>
   <data name="Nav.Businesses" xml:space="preserve"><value>Établissements</value></data>
-  <data name="Nav.ComingSoonNote" xml:space="preserve"><value>L’agenda des rendez-vous arrive dans la prochaine version.</value></data>
   <data name="Nav.Dashboard" xml:space="preserve"><value>Tableau de bord</value></data>
   <data name="Nav.Login" xml:space="preserve"><value>Se connecter</value></data>
   <data name="Nav.Logout" xml:space="preserve"><value>Se déconnecter</value></data>
@@ -449,4 +448,105 @@ Si ce n’est pas vous, ignorez cet e-mail.</value></data>
   <data name="Validation.PasswordMismatch" xml:space="preserve"><value>Les mots de passe ne correspondent pas.</value></data>
   <data name="Validation.Range" xml:space="preserve"><value>{0} doit être compris entre {1} et {2}.</value></data>
   <data name="Validation.Required" xml:space="preserve"><value>Le champ « {0} » est obligatoire.</value></data>
+  <data name="Nav.Diary" xml:space="preserve"><value>Agenda</value></data>
+  <data name="Diary.Toolbar.Navigate" xml:space="preserve"><value>Naviguer entre les dates</value></data>
+  <data name="Diary.Toolbar.Previous" xml:space="preserve"><value>Précédent</value></data>
+  <data name="Diary.Toolbar.Today" xml:space="preserve"><value>Aujourd’hui</value></data>
+  <data name="Diary.Toolbar.Next" xml:space="preserve"><value>Suivant</value></data>
+  <data name="Diary.Toolbar.Date" xml:space="preserve"><value>Aller à la date</value></data>
+  <data name="Diary.Toolbar.View" xml:space="preserve"><value>Affichage de l’agenda</value></data>
+  <data name="Diary.Toolbar.Columns" xml:space="preserve"><value>Colonnes</value></data>
+  <data name="Diary.Toolbar.Filters" xml:space="preserve"><value>Filtres</value></data>
+  <data name="Diary.Toolbar.New" xml:space="preserve"><value>Nouveau : {0}</value></data>
+  <data name="Diary.View.Day" xml:space="preserve"><value>Jour</value></data>
+  <data name="Diary.View.Week" xml:space="preserve"><value>Semaine</value></data>
+  <data name="Diary.View.Month" xml:space="preserve"><value>Mois</value></data>
+  <data name="Diary.View.Agenda" xml:space="preserve"><value>Liste</value></data>
+  <data name="Diary.Filter.All" xml:space="preserve"><value>Tous</value></data>
+  <data name="Diary.Filter.Status" xml:space="preserve"><value>Statut</value></data>
+  <data name="Diary.Filter.NotCancelled" xml:space="preserve"><value>Tous sauf annulés</value></data>
+  <data name="Diary.KeyboardHelp" xml:space="preserve"><value>Clavier : Tab pour atteindre une entrée, Entrée pour l’ouvrir, Alt + flèches pour la déplacer, Alt + Maj + haut ou bas pour changer sa durée.</value></data>
+  <data name="Diary.Editor.Reference" xml:space="preserve"><value>Référence</value></data>
+  <data name="Diary.Editor.Price" xml:space="preserve"><value>Prix</value></data>
+  <data name="Diary.Editor.SearchCustomer" xml:space="preserve"><value>Rechercher par nom, e-mail ou téléphone</value></data>
+  <data name="Diary.Editor.SearchHelp" xml:space="preserve"><value>Saisissez au moins deux lettres, puis choisissez dans la liste.</value></data>
+  <data name="Diary.Editor.Date" xml:space="preserve"><value>Date</value></data>
+  <data name="Diary.Editor.Time" xml:space="preserve"><value>Heure de début</value></data>
+  <data name="Diary.Editor.Duration" xml:space="preserve"><value>Durée (minutes)</value></data>
+  <data name="Diary.Editor.Status" xml:space="preserve"><value>Statut</value></data>
+  <data name="Diary.Editor.Notes" xml:space="preserve"><value>Notes internes</value></data>
+  <data name="Diary.Editor.BookAnyway" xml:space="preserve"><value>Réserver en dehors des horaires de travail ou d’ouverture</value></data>
+  <data name="Diary.Editor.Cancel" xml:space="preserve"><value>Annuler : {0}</value></data>
+  <data name="Diary.Editor.CancelConfirm" xml:space="preserve"><value>Annuler cette entrée ? Elle reste dans l’historique et libère le créneau.</value></data>
+  <data name="Diary.Editor.CancelYes" xml:space="preserve"><value>Oui, annuler</value></data>
+  <data name="Diary.Editor.CancelNo" xml:space="preserve"><value>Conserver</value></data>
+  <data name="Diary.Saved.Created" xml:space="preserve"><value>Réservé. Référence {0}.</value></data>
+  <data name="Diary.Saved.Updated" xml:space="preserve"><value>Modifications enregistrées.</value></data>
+  <data name="Diary.Saved.Moved" xml:space="preserve"><value>Déplacé.</value></data>
+  <data name="Diary.Saved.Status" xml:space="preserve"><value>Statut modifié : {0}.</value></data>
+  <data name="AppointmentStatus.Reserved" xml:space="preserve"><value>En attente de paiement</value></data>
+  <data name="AppointmentStatus.Pending" xml:space="preserve"><value>En attente</value></data>
+  <data name="AppointmentStatus.Confirmed" xml:space="preserve"><value>Confirmé</value></data>
+  <data name="AppointmentStatus.CheckedIn" xml:space="preserve"><value>Arrivé</value></data>
+  <data name="AppointmentStatus.InProgress" xml:space="preserve"><value>En cours</value></data>
+  <data name="AppointmentStatus.Completed" xml:space="preserve"><value>Terminé</value></data>
+  <data name="AppointmentStatus.Cancelled" xml:space="preserve"><value>Annulé</value></data>
+  <data name="AppointmentStatus.NoShow" xml:space="preserve"><value>Absent</value></data>
+  <data name="Error.Booking.Generic" xml:space="preserve"><value>Cette modification n’a pas pu être effectuée. Vérifiez les informations et réessayez.</value></data>
+  <data name="Error.Booking.AddressRequired" xml:space="preserve"><value>Une adresse est nécessaire pour un déplacement chez le client.</value></data>
+  <data name="Error.Booking.CancellationTooLate" xml:space="preserve"><value>Il est trop tard pour annuler en ligne.</value></data>
+  <data name="Error.Booking.CapacityExceeded" xml:space="preserve"><value>Il ne reste pas assez de places à cet horaire.</value></data>
+  <data name="Error.Booking.CapacityInvalid" xml:space="preserve"><value>Ce nombre de places n’est pas autorisé.</value></data>
+  <data name="Error.Booking.Conflict" xml:space="preserve"><value>Ce créneau est déjà réservé.</value></data>
+  <data name="Error.Booking.Conflict.Staff" xml:space="preserve"><value>{0} : déjà réservé à cet horaire.</value></data>
+  <data name="Error.Booking.Conflict.Resource" xml:space="preserve"><value>{1} : déjà réservé à cet horaire.</value></data>
+  <data name="Error.Booking.CustomerRequired" xml:space="preserve"><value>Choisissez pour qui est la réservation.</value></data>
+  <data name="Error.Booking.DuplicateAttendee" xml:space="preserve"><value>Cette personne est déjà inscrite.</value></data>
+  <data name="Error.Booking.DurationInvalid" xml:space="preserve"><value>Cette durée n’est pas autorisée.</value></data>
+  <data name="Error.Booking.FieldInvalid" xml:space="preserve"><value>L’une des informations n’est pas valide.</value></data>
+  <data name="Error.Booking.FieldRequired" xml:space="preserve"><value>Une information obligatoire manque.</value></data>
+  <data name="Error.Booking.InvalidStatusTransition" xml:space="preserve"><value>Le statut ne peut pas changer de cette façon.</value></data>
+  <data name="Error.Booking.LocationClosed" xml:space="preserve"><value>Le lieu est fermé à cet horaire.</value></data>
+  <data name="Error.Booking.NoResourceAvailable" xml:space="preserve"><value>{1} : aucun disponible à cet horaire.</value></data>
+  <data name="Error.Booking.NoStaffAvailable" xml:space="preserve"><value>{0} : personne de disponible à cet horaire.</value></data>
+  <data name="Error.Booking.NotAllowed" xml:space="preserve"><value>Cette modification n’est pas autorisée.</value></data>
+  <data name="Error.Booking.PlacesInvalid" xml:space="preserve"><value>Ce nombre de places n’est pas autorisé.</value></data>
+  <data name="Error.Booking.RangeInvalid" xml:space="preserve"><value>Choisissez une date et une heure valides.</value></data>
+  <data name="Error.Booking.RecipientRequired" xml:space="preserve"><value>Choisissez pour qui ou pour quoi est la réservation.</value></data>
+  <data name="Error.Booking.RecipientsNotUsed" xml:space="preserve"><value>Cette entreprise ne réserve pas pour des bénéficiaires.</value></data>
+  <data name="Error.Booking.ReservationExpired" xml:space="preserve"><value>La réservation temporaire de ce créneau a expiré.</value></data>
+  <data name="Error.Booking.ResourceNotSuitable" xml:space="preserve"><value>{1} : ne convient pas à cette réservation.</value></data>
+  <data name="Error.Booking.ResourceRequired" xml:space="preserve"><value>{1} : faites un choix.</value></data>
+  <data name="Error.Booking.ResourceUnavailable" xml:space="preserve"><value>{1} : indisponible à cet horaire.</value></data>
+  <data name="Error.Booking.ResourcesNotUsed" xml:space="preserve"><value>{1} : non utilisé par cette entreprise.</value></data>
+  <data name="Error.Booking.ServiceNotOnline" xml:space="preserve"><value>Cela ne peut pas être réservé en ligne.</value></data>
+  <data name="Error.Booking.ServiceRequired" xml:space="preserve"><value>Choisissez ce qui est réservé.</value></data>
+  <data name="Error.Booking.StaffNotQualified" xml:space="preserve"><value>{0} : ne propose pas cette prestation.</value></data>
+  <data name="Error.Booking.StaffNotUsed" xml:space="preserve"><value>{0} : non utilisé par cette entreprise.</value></data>
+  <data name="Error.Booking.StaffRequired" xml:space="preserve"><value>{0} : faites un choix.</value></data>
+  <data name="Error.Booking.StaffUnavailable" xml:space="preserve"><value>{0} : indisponible à cet horaire (ne travaille pas, absent ou déjà réservé).</value></data>
+  <data name="Error.Booking.StatusInvalid" xml:space="preserve"><value>Choisissez un statut valide.</value></data>
+  <data name="Error.Booking.SubStatusInvalid" xml:space="preserve"><value>Choisissez une étape valide.</value></data>
+  <data name="Error.Booking.TooFarAhead" xml:space="preserve"><value>Cette date est trop éloignée.</value></data>
+  <data name="Error.Booking.TooManyAttendees" xml:space="preserve"><value>Trop de personnes pour cette réservation.</value></data>
+  <data name="Error.Booking.TooManyPlaces" xml:space="preserve"><value>Trop de places pour une seule personne.</value></data>
+  <data name="Error.Booking.TooManyServices" xml:space="preserve"><value>Trop d’éléments dans une réservation.</value></data>
+  <data name="Error.Booking.TooManyStaff" xml:space="preserve"><value>{0} : trop de choix.</value></data>
+  <data name="Error.Booking.TooSoon" xml:space="preserve"><value>Cet horaire est trop proche pour réserver.</value></data>
+  <data name="Js.Diary.LoadFailed" xml:space="preserve"><value>L’agenda n’a pas pu être chargé. Vérifiez votre connexion et réessayez.</value></data>
+  <data name="Js.Diary.NoCustomer" xml:space="preserve"><value>(sans nom)</value></data>
+  <data name="Js.Diary.MoreServices" xml:space="preserve"><value>{0} et {1} de plus</value></data>
+  <data name="Js.Diary.Places" xml:space="preserve"><value>{0} places sur {1}</value></data>
+  <data name="Js.Diary.TimeZoneNote" xml:space="preserve"><value>Les heures sont affichées dans le fuseau horaire {0}.</value></data>
+  <data name="Js.Diary.NoColumns" xml:space="preserve"><value>{0} : rien à afficher. Ajoutez-en ou modifiez les filtres.</value></data>
+  <data name="Js.Diary.More" xml:space="preserve"><value>{0} de plus</value></data>
+  <data name="Js.Diary.Empty" xml:space="preserve"><value>{0} : rien de réservé sur cette période.</value></data>
+  <data name="Js.Diary.MoveFailed" xml:space="preserve"><value>Ce déplacement n’a pas pu être enregistré. L’entrée a été remise à sa place.</value></data>
+  <data name="Js.Diary.SaveFailed" xml:space="preserve"><value>Cela n’a pas pu être enregistré. Veuillez réessayer.</value></data>
+  <data name="Js.Diary.Editor.Any" xml:space="preserve"><value>Indifférent ({0})</value></data>
+  <data name="Js.Diary.Editor.New" xml:space="preserve"><value>Nouveau : {0}</value></data>
+  <data name="Js.Diary.Editor.Edit" xml:space="preserve"><value>{0} {1}</value></data>
+  <data name="Js.Diary.Editor.Deposit" xml:space="preserve"><value>acompte {0}</value></data>
+  <data name="Js.Diary.Editor.ChooseCustomer" xml:space="preserve"><value>{0} : recherchez et choisissez dans la liste.</value></data>
+  <data name="Js.Diary.Editor.NoMatches" xml:space="preserve"><value>Aucun résultat.</value></data>
 </root>

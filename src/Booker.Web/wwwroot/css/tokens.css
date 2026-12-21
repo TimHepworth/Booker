@@ -30,6 +30,15 @@
     --kb-palette-purple: #6f42c1;
     --kb-palette-pink: #b3246b;
     --kb-palette-slate: #4b5563;
+
+    /* Diary */
+    --kb-diary-line: #eef0f3;
+    --kb-diary-line-strong: #dde1e6;
+    --kb-diary-shade: #eceef2;
+    --kb-diary-shade-stripe: #e2e5ea;
+    --kb-diary-now: #d93025;
+    --kb-diary-buffer: #c3c9d1;
+    --kb-diary-refused: #c62828;
 }
 
 [data-bs-theme="dark"] {
@@ -58,6 +67,14 @@
     --kb-palette-purple: #b392f0;
     --kb-palette-pink: #f47fb4;
     --kb-palette-slate: #9aa4b2;
+
+    --kb-diary-line: #1f252d;
+    --kb-diary-line-strong: #2b323b;
+    --kb-diary-shade: #0c0f13;
+    --kb-diary-shade-stripe: #161a20;
+    --kb-diary-now: #ff7b72;
+    --kb-diary-buffer: #3a434e;
+    --kb-diary-refused: #ff7b72;
 }
 
 /* Map Booker tokens onto Bootstrap's own variables so Bootstrap components follow them. */

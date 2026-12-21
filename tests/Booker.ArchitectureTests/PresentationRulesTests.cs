@@ -87,6 +87,30 @@ public sealed partial class PresentationRulesTests
         Assert.True(offenders.Count == 0, "Industry terms in the engine:\n" + string.Join('\n', offenders));
     }
 
+    [Fact]
+    public void The_diary_is_one_generic_module_driven_by_configuration()
+    {
+        // Spec §14 and the Phase 5 acceptance: switching template changes the diary's configuration, never its code.
+        var files = Source.Files("src/Booker.Web/wwwroot/js/modules/diary", "*.js")
+            .Concat(Source.Files("src/Booker.Web/Views/Diary", "*.cshtml"))
+            .Concat(Source.Files("src/Booker.Application/Diary", "*.cs"))
+            .Append(Path.Combine(Source.Root, "src", "Booker.Web", "Controllers", "DiaryController.cs"))
+            .ToList();
+        Assert.NotEmpty(files);
+        var offenders = files
+            .Select(f => (File: f, Match: DiaryForbidden().Match(File.ReadAllText(f))))
+            .Where(x => x.Match.Success)
+            .Select(x => $"{Source.Relative(x.File)}: {x.Match.Value}")
+            .ToList();
+        Assert.True(offenders.Count == 0, "Industry or template knowledge in the diary:\n" + string.Join('\n', offenders));
+        // No second diary: only the page entry point and the one module folder.
+        Assert.All(Source.Files("src/Booker.Web/wwwroot/js", "*diary*.js").Select(Source.Relative),
+            f => Assert.True(f == "src/Booker.Web/wwwroot/js/diary-page.js" || f.StartsWith("src/Booker.Web/wwwroot/js/modules/diary/", StringComparison.Ordinal), f));
+    }
+
+    [GeneratedRegex(@"\b(salon|barber|hairdress\w*|dentist|dental|physio\w*|garage|mechanic|veterinar\w*|vet|clinic|patient|tutor\w*|massage|beauty|spa|stylist|instructor|rehearsal|studio|IndustryCode|TemplateCode|CategoryCode)\b", RegexOptions.IgnoreCase)]
+    private static partial Regex DiaryForbidden();
+
     [GeneratedRegex(@"#[0-9a-fA-F]{3,8}\b(?![\w-])|\brgba?\s*\(|\bhsla?\s*\(")]
     private static partial Regex LiteralColour();
 
