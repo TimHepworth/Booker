@@ -1,26 +1,98 @@
 @{
     ViewData["Title"] = L["Home.Title"];
 }
-<section class="kb-hero py-5">
-    <div class="container py-lg-4">
+<section class="kb-hero">
+    <div class="container">
         <div class="row align-items-center g-4 g-lg-5">
-            <div class="col-lg-7">
-                <p class="text-uppercase small fw-semibold kb-eyebrow mb-2">@L["Home.Eyebrow"]</p>
-                <h1 class="display-5 fw-semibold mb-3">@L["Home.Headline"]</h1>
-                <p class="lead text-body-secondary mb-4">@L["Home.Lead"]</p>
+            <div class="col-lg-6">
+                <p class="kb-eyebrow mb-3">@L["Home.Eyebrow"]</p>
+                <h1 class="kb-display mb-3">@L["Home.Headline"]</h1>
+                <p class="lead text-body-secondary mb-4 kb-measure">@L["Home.Lead"]</p>
                 <div class="d-flex flex-wrap gap-2">
-                    <a class="btn btn-primary btn-lg" href="/register">@L["Home.Cta"]</a>
+                    <a class="btn btn-primary btn-lg" href="/register">@L["Home.Cta"]<i class="bi bi-arrow-right ms-2" aria-hidden="true"></i></a>
+                    <a class="btn btn-outline-secondary btn-lg" href="/pricing">@L["Home.SeePricing"]</a>
                 </div>
-                <p class="small text-body-secondary mt-3 mb-0"><i class="bi bi-credit-card me-1" aria-hidden="true"></i>@L["Home.NoCard"]</p>
-            </div>
-            <div class="col-lg-5">
-                <ul class="list-unstyled kb-feature-list mb-0">
-                    <li><i class="bi bi-calendar-week" aria-hidden="true"></i><span>@L["Home.Feature.Diary"]</span></li>
-                    <li><i class="bi bi-globe2" aria-hidden="true"></i><span>@L["Home.Feature.Online"]</span></li>
-                    <li><i class="bi bi-chat-dots" aria-hidden="true"></i><span>@L["Home.Feature.Sms"]</span></li>
-                    <li><i class="bi bi-translate" aria-hidden="true"></i><span>@L["Home.Feature.Languages"]</span></li>
+                <ul class="kb-trust list-unstyled d-flex flex-wrap gap-3 small text-body-secondary mt-4 mb-0">
+                    <li><i class="bi bi-check-circle-fill" aria-hidden="true"></i>@L["Home.NoCard"]</li>
+                    <li><i class="bi bi-check-circle-fill" aria-hidden="true"></i>@L["Home.Trust.NoCommission"]</li>
+                    <li><i class="bi bi-check-circle-fill" aria-hidden="true"></i>@L["Home.Trust.Cancel"]</li>
                 </ul>
             </div>
+            <div class="col-lg-6">
+                <figure class="kb-preview mb-0" aria-label="@L["Home.Preview.Label"]" role="img">
+                    <div class="kb-preview-card" aria-hidden="true">
+                        <div class="kb-preview-head">
+                            <span class="fw-semibold"><i class="bi bi-calendar2-week me-2"></i>@L["Home.Preview.Today"]</span>
+                            <span class="badge kb-soft-badge">@L["Home.Preview.Booked"]</span>
+                        </div>
+                        <ul class="list-unstyled mb-0">
+                            <li class="kb-preview-row kb-colour-blue"><span class="kb-preview-time">09:00</span><span class="kb-preview-appt"><strong>@L["Home.Preview.Name1"]</strong><span>@L["Home.Preview.Item1"]</span></span></li>
+                            <li class="kb-preview-row kb-colour-teal"><span class="kb-preview-time">10:30</span><span class="kb-preview-appt"><strong>@L["Home.Preview.Name2"]</strong><span>@L["Home.Preview.Item2"]</span></span></li>
+                            <li class="kb-preview-row kb-colour-purple"><span class="kb-preview-time">13:00</span><span class="kb-preview-appt"><strong>@L["Home.Preview.Name3"]</strong><span>@L["Home.Preview.Item3"]</span></span></li>
+                        </ul>
+                    </div>
+                    <div class="kb-preview-toast kb-preview-toast-1" aria-hidden="true"><i class="bi bi-globe2"></i>@L["Home.Preview.Online"]</div>
+                    <div class="kb-preview-toast kb-preview-toast-2" aria-hidden="true"><i class="bi bi-chat-dots"></i>@L["Home.Preview.Reminder"]</div>
+                </figure>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="kb-section" aria-labelledby="kb-features-title">
+    <div class="container">
+        <div class="kb-section-head">
+            <p class="kb-eyebrow mb-2">@L["Home.Features.Eyebrow"]</p>
+            <h2 class="kb-section-title" id="kb-features-title">@L["Home.Features.Title"]</h2>
+            <p class="text-body-secondary mb-0">@L["Home.Features.Lead"]</p>
+        </div>
+        <div class="row g-3 g-lg-4">
+            @foreach (var (icon, title, text) in new[]
+            {
+                ("bi-calendar-week", "Home.Feature.Diary", "Home.Feature.Diary.Text"),
+                ("bi-globe2", "Home.Feature.Online", "Home.Feature.Online.Text"),
+                ("bi-chat-dots", "Home.Feature.Sms", "Home.Feature.Sms.Text"),
+                ("bi-credit-card", "Home.Feature.Payments", "Home.Feature.Payments.Text"),
+                ("bi-grid", "Home.Feature.Industries", "Home.Feature.Industries.Text"),
+                ("bi-translate", "Home.Feature.Languages", "Home.Feature.Languages.Text"),
+            })
+            {
+                <div class="col-sm-6 col-lg-4">
+                    <div class="kb-feature h-100">
+                        <span class="kb-icon-tile"><i class="bi @icon" aria-hidden="true"></i></span>
+                        <h3 class="h6 fw-semibold mt-3 mb-1">@L[title]</h3>
+                        <p class="small text-body-secondary mb-0">@L[text]</p>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+<section class="kb-section kb-section-alt" aria-labelledby="kb-steps-title">
+    <div class="container">
+        <h2 class="kb-section-title text-center mb-4 mb-lg-5" id="kb-steps-title">@L["Home.Steps.Title"]</h2>
+        <ol class="row g-4 list-unstyled mb-0 kb-how">
+            @foreach (var (number, title, text) in new[] { (1, "Home.Step1", "Home.Step1.Text"), (2, "Home.Step2", "Home.Step2.Text"), (3, "Home.Step3", "Home.Step3.Text") })
+            {
+                <li class="col-md-4">
+                    <span class="kb-how-number" aria-hidden="true">@number</span>
+                    <h3 class="h6 fw-semibold mt-3 mb-1">@L[title]</h3>
+                    <p class="small text-body-secondary mb-0">@L[text]</p>
+                </li>
+            }
+        </ol>
+    </div>
+</section>
+
+<section class="kb-section">
+    <div class="container">
+        <div class="kb-band">
+            <div>
+                <h2 class="h3 fw-semibold mb-2">@L["Home.Band.Title"]</h2>
+                <p class="mb-0 kb-band-text">@L["Home.Band.Text"]</p>
+            </div>
+            <a class="btn btn-light btn-lg kb-band-cta" href="/register">@L["Home.Cta"]</a>
         </div>
     </div>
 </section>

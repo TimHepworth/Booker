@@ -1126,3 +1126,15 @@ Tim's confirmation), **Superseded**.
   the application's own endpoint table, with real record ids, instead of hand-written lists. Volume and concurrency
   are tested with realistic seeded data (35,040 appointments) and 160 simultaneous bookings.
 * **Reason:** A page added later is covered automatically; a hand-written list silently goes stale.
+
+### ADR-104: Visual design refresh on the existing token system
+
+* **Status:** Accepted (visual polish after Phase 15)
+* **Decision:** Keep Bootstrap and the `--kb-*` token layer (ADR-024) and refine it: the Inter typeface served from
+  `wwwroot/lib/inter` (SIL Open Font License, no third-party font host so the CSP stays `font-src 'self'`), a deeper
+  indigo-blue accent with a strong variant for text and links, raised and sunken surfaces, three shadow levels,
+  larger radii, and consistent buttons, fields, tables, dropdowns and badges. The home page gains a product preview,
+  a feature grid, three steps and a call-to-action band; the app, public booking and sign-in pages share a new logo
+  mark. Colours stay only in `tokens.css`, every text is a resource in English and French.
+* **Reason:** A professional look without a framework change or new runtime dependency; the whole-site sweep
+  (axe, both themes, both languages, phone width) proves the refresh kept every page accessible.

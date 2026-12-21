@@ -3,9 +3,10 @@
 @{
     ViewData["Title"] = L["Register.Title"];
 }
-<div class="container py-5 kb-narrow">
+<div class="container py-5 kb-narrow kb-auth">
     <div class="card kb-card">
         <div class="card-body p-4 p-md-5">
+            <span class="kb-logo-mark kb-logo-mark-lg mb-3" aria-hidden="true"><i class="bi bi-calendar2-check"></i></span>
             <h1 class="h3 mb-1">@L["Register.Title"]</h1>
             <p class="text-body-secondary mb-4">@L["Register.Subtitle"]</p>
             <form method="post" asp-antiforgery="true" action="/register" novalidate>
