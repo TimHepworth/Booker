@@ -129,7 +129,7 @@ public sealed class PublicBookingTests(SqlServerFixture sql)
         using var scope = Services.CreateScope();
         var booking = scope.ServiceProvider.GetRequiredService<PublicBookingService>();
         var catalogue = await CatalogueAsync(booking, business);
-        var service = catalogue.Services.First();
+        var service = catalogue.Services[0];
 
         // Counsellors are always chosen by the client (allowAnyStaff is off in the template).
         var noStaff = await Assert.ThrowsAsync<DomainValidationException>(() => booking.FindTimesAsync(catalogue, new PublicChoice { Service = service.PublicId }, Day, Day, Ct));

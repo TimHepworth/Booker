@@ -26,6 +26,10 @@ BEGIN
 
     BEGIN TRAN;
 
+    -- Bookable resources count against the plan's resource limit (52001 MaximumBookableResources).
+    IF @IsBookable = 1
+        EXEC dbo.KB_SP_SubscriptionLimit_Ensure @TenantId = @TenantId, @FeatureKey = 'MaximumBookableResources';
+
     INSERT dbo.KB_Resources (TenantId, ResourceTypeId, LocationId, Name, Capacity, ColourKey, IsBookable, SortOrder, CreatedByUserId)
     VALUES (@TenantId, @ResourceTypeId, @LocationId, @Name, @Capacity, @ColourKey, @IsBookable, @SortOrder, @ActorUserId);
     SET @ResourceId = SCOPE_IDENTITY();

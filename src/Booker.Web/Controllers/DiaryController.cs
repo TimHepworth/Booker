@@ -3,6 +3,7 @@ using Booker.Application.Abstractions;
 using Booker.Application.Booking;
 using Booker.Application.Configuration;
 using Booker.Application.Diary;
+using Booker.Application.Entitlements;
 using Booker.Application.Management;
 using Booker.Domain.Booking;
 using Booker.Domain.Configuration;
@@ -44,6 +45,7 @@ public sealed partial class DiaryController(
     PackageService packages,
     WaitingListService waitingLists,
     ISchedulePeriodRepository periods,
+    ISubscriptionEntitlementService entitlements,
     TimeProvider clock) : ManagementControllerBase(tenant, baseConfiguration, customFields, localizer)
 {
     private const string LocalFormat = "yyyy-MM-dd'T'HH:mm";
@@ -57,6 +59,11 @@ public sealed partial class DiaryController(
         var resolved = await configuration.GetAsync(cancellationToken).ConfigureAwait(false);
         var engine = await bookingConfiguration.GetAsync(Tenant.TenantId, cancellationToken).ConfigureAwait(false);
         var settings = resolved?.Diary ?? new Application.Templates.DiarySettings(DiaryView.Day, DiaryView.Agenda, DiaryColumnType.Staff, 30, 15, "08:00", "20:00");
+        // Month and agenda views are a plan feature (spec §22); every plan has day and week.
+        string[] views = await entitlements.IsEnabledAsync(Tenant.TenantId, FeatureKeys.AllDiaryViews, cancellationToken).ConfigureAwait(false)
+            ? ["Day", "Week", "Month", "Agenda"]
+            : ["Day", "Week"];
+        string Allowed(DiaryView view) => views.Contains(view.ToString()) ? view.ToString() : views[0];
         var usesStaff = engine.StaffMode != AllocationMode.None;
         var usesResources = engine.ResourceMode != AllocationMode.None;
 
@@ -99,8 +106,9 @@ public sealed partial class DiaryController(
 
         var config = new DiaryClientConfig
         {
-            DefaultView = settings.DefaultView.ToString(),
-            MobileView = settings.MobileDefaultView.ToString(),
+            DefaultView = Allowed(settings.DefaultView),
+            MobileView = Allowed(settings.MobileDefaultView),
+            Views = views,
             ColumnType = columnTypes[0],
             ColumnTypes = columnTypes,
             SlotMinutes = settings.SlotIntervalMinutes,
@@ -156,6 +164,12 @@ public sealed partial class DiaryController(
         if (start is not { } startDate)
         {
             return Refused("Booking.RangeInvalid", StatusCodes.Status400BadRequest);
+        }
+
+        // More than a week at once is the month view, which the plan may not include.
+        if (days > 7 && !await entitlements.IsEnabledAsync(Tenant.TenantId, FeatureKeys.AllDiaryViews, cancellationToken).ConfigureAwait(false))
+        {
+            return Refused("Subscription.FeatureNotIncluded", StatusCodes.Status403Forbidden);
         }
 
         try

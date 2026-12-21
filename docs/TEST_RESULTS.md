@@ -336,3 +336,53 @@ The first runs found: two forms using a manual antiforgery token instead of the 
 honeypot label (architecture tests); the manage page's `booked=1` flag not read as true and the anti-spam
 message not shown after the redirect (web tests); outline buttons and links below 4.5:1 contrast in both themes
 (axe). All fixed; re-run: passed.
+
+## Phase 9: Subscription entitlements
+
+| | |
+|---|---|
+| Execution date | 21 Dec 2026 |
+| Environment | Cloud workspace, Ubuntu 24.04; .NET SDK 10.0.116; SQL Server 2022 in Docker; Chromium (Playwright build 1243, pre-installed); Node.js 22 |
+| Build command | `dotnet build Booker.sln` |
+| Build result | Succeeded, 0 warnings, 0 errors |
+| Test command | `dotnet test --solution Booker.sln --no-build`, with `BOOKER_TEST_SQL_ADMIN` and `BOOKER_E2E_CHROMIUM` set; `node --test "tests/js/*.test.mjs"` (15 passed) |
+| Result | **521 passed, 0 failed, 0 skipped** |
+
+| Project | Tests | Result |
+|---|---|---|
+| Booker.UnitTests | 282 | Passed |
+| Booker.ArchitectureTests | 43 | Passed |
+| Booker.IntegrationTests | 173 | Passed |
+| Booker.EndToEndTests | 23 | Passed |
+
+New in Phase 9:
+
+* `SubscriptionEntitlementTests` (10 integration): a new business starts on Free; capability filtering for a
+  yoga studio and a photographer's studio on Free and Standard (recurrence, groups and resource scheduling switched
+  off and on, the resource-as-column exception); overrides on, expired and deleted, and invalid overrides refused;
+  **60 simultaneous bookings against a limit of 50: exactly 50 succeed, 10 are refused with
+  `Subscription.LimitReached.MonthlyAppointments`, and the counter reads 50**; reschedules, cancellations and
+  released reservations do not count, a confirmed reservation does, a full month refuses new bookings and
+  confirmations; a group session counts once; staff, location and resource limits, including five staff added at
+  once against a limit of one (exactly one succeeds); **a downgrade from Professional to Free keeps every staff
+  member, resource, location and appointment, and only makes the extra staff and resources not bookable**; a
+  lapsed grace period and a cancellation fall back to Free; an unknown plan is refused; a business without
+  online booking has no public page.
+* `SubscriptionWebTests` (3 integration over HTTP): the pricing page lists three plans with Standard recommended,
+  monthly and annual prices and savings; a Free business sees "0 of 50" appointments and "1 of 1" staff on the
+  plan page and dashboard, the staff limit hint, the staff form refused with the plan message, diary views Day and
+  Week only and a 35-day feed refused (403); a Professional business has all four views, no limits, and the staff
+  form saves.
+* `EntitlementUnitTests` (18 unit): the capability filter rule and its resource exception, unknown features and
+  limits, which booking operations count, and the month start in London, Paris and New York.
+* `Application_code_never_names_a_subscription_plan` (1 architecture), and the engine check now also forbids
+  `Subscription` and `"Free"`.
+* `Phase9PlansTests` (2 end-to-end): pricing (monthly and annual) and the plan page in English/light and
+  French/dark, on a desktop and a 390-pixel phone, with the limit hint, and no serious axe findings.
+
+The first runs found: the race test's times outside the location's opening hours and a group session booked
+outside its coach's hours (test set-up); the diary feed tests without a start date (test); **an existing Phase 3
+bug: the new-staff form could never be saved, because the empty time-off form on the page was validated with it
+("Enter From")**, fixed with `[ValidateNever]`; a comparison table that scrolls on a phone without keyboard
+access, a "Compare plans" button, alert links and body links in the light theme below 4.5:1 contrast (axe). All
+fixed; re-run: passed.

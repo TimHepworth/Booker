@@ -9,7 +9,8 @@ CREATE OR ALTER PROCEDURE dbo.KB_SP_Tenant_Create
     @PublicId        UNIQUEIDENTIFIER  OUTPUT
 AS
 /*  Purpose : Register a business. Creates the tenant, makes the actor its BusinessOwner,
-              makes it the actor's current business and writes an audit entry, atomically.
+              makes it the actor's current business, starts it on the default plan and writes an audit
+              entry, atomically.
     Errors  : 50404 actor not found; 50400 SlugUnavailable.
 */
 BEGIN
@@ -43,6 +44,14 @@ BEGIN
 
         INSERT dbo.KB_AuditLogs (TenantId, ActorUserId, ActorKind, Action, EntityType, EntityId)
         VALUES (@TenantId, @ActorUserId, 'User', 'Tenant.Created', 'Tenant', CAST(@TenantId AS VARCHAR (64)));
+
+        -- Every new business starts on the default plan (PRICING §1), with no card.
+        DECLARE @DefaultPlanId SMALLINT = (SELECT PlanId FROM dbo.KB_SubscriptionPlans WHERE IsDefaultForNewTenants = 1);
+        IF @DefaultPlanId IS NOT NULL
+        BEGIN
+            INSERT dbo.KB_TenantSubscriptions (TenantId, PlanId, StatusCode) VALUES (@TenantId, @DefaultPlanId, 'Active');
+            INSERT dbo.KB_SubscriptionEvents (TenantId, EventType, ToPlanId, ActorUserId) VALUES (@TenantId, 'Created', @DefaultPlanId, @ActorUserId);
+        END
 
         COMMIT;
     END TRY

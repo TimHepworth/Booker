@@ -61,6 +61,24 @@ public sealed partial class IndustryIndependenceTests
         Assert.True(offenders.Count == 0, "Booking engine files that refer to entitlements, plans, industries or templates: " + string.Join(", ", offenders));
     }
 
+    [Fact]
+    public void Application_code_never_names_a_subscription_plan()
+    {
+        // Spec §22 and ARCHITECTURE §9: code asks whether a feature is on or what a limit is, never which plan a business
+        // is on, so plans can be renamed, added or repriced as data.
+        var plans = PlanRow().Matches(File.ReadAllText(Path.Combine(Source.Root, "database", "seed", "007_SubscriptionPlans.sql")))
+            .Select(m => m.Groups["code"].Value).ToList();
+        Assert.Equal(3, plans.Count);
+
+        var offenders = CodeFilePatterns.SelectMany(p => Source.Files("src", p).Concat(Source.Files("tools", p)))
+            .SelectMany(file => plans
+                .Where(plan => File.ReadAllText(file).Contains('"' + plan + '"', StringComparison.Ordinal) || File.ReadAllText(file).Contains('\'' + plan + '\'', StringComparison.Ordinal))
+                .Select(plan => $"{Source.Relative(file)}: {plan}"))
+            .ToList();
+
+        Assert.True(offenders.Count == 0, "Plan names found in code:" + Environment.NewLine + string.Join(Environment.NewLine, offenders));
+    }
+
     private static IEnumerable<string> TemplateCodes() =>
         Directory.EnumerateFiles(Path.Combine(Source.Root, "database", "seed", "templates"), "*.json")
             .Select(f => JsonNode.Parse(File.ReadAllText(f))!["template"]!["code"]!.GetValue<string>());
@@ -71,7 +89,10 @@ public sealed partial class IndustryIndependenceTests
     [GeneratedRegex(@"^\s*\(\d+,\s*'(?<code>[A-Za-z]+)'", RegexOptions.Multiline)]
     private static partial Regex SeedRow();
 
-    [GeneratedRegex(@"Entitlement|SubscriptionPlan|""(Standard|Professional)""|\bIndustry(Id|Code)\b|\bTemplateCode\b|TemplateVersionId|CategoryCode")]
+    [GeneratedRegex(@"^\s*\(\d+,\s*'(?<code>[A-Za-z]+)',\s*\d+,", RegexOptions.Multiline)]
+    private static partial Regex PlanRow();
+
+    [GeneratedRegex(@"Entitlement|Subscription|""(Free|Standard|Professional)""|\bIndustry(Id|Code)\b|\bTemplateCode\b|TemplateVersionId|CategoryCode")]
     private static partial Regex EngineForbidden();
 
     [GeneratedRegex(@"(IndustryCode|TemplateCode|CategoryCode)\s*(==\s*""|!=\s*""|\.Equals\(\s*""|is\s+""|switch)")]

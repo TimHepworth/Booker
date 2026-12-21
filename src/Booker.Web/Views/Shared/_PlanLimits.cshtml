@@ -1,0 +1,9 @@
+@model Booker.Application.Entitlements.UsageSummary
+@* Remediation after a downgrade (PRICING §5): what is over the plan's limits and what to do. *@
+@foreach (var item in Model.OverLimits)
+{
+    <div class="alert alert-warning d-flex gap-2" role="alert" data-kb-over-limit="@item.FeatureKey">
+        <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
+        <div>@L["Plan.OverLimit." + item.FeatureKey, item.Limit ?? 0, item.Used] <a class="alert-link" href="/pricing">@L["Plan.Compare"]</a></div>
+    </div>
+}

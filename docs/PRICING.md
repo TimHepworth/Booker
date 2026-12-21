@@ -92,12 +92,14 @@ Rules (spec §22):
 4. **Cancelling or deleting does not refund usage.** Otherwise create-and-cancel would bypass
    the limit.
 5. **Temporary payment reservations** count only when confirmed. A reservation that expires
-   does not count (the quota row is consumed inside `KB_SP_Appointment_ConfirmReservation`).
+   does not count (as built: `MonthlyAppointmentQuotaGuard` consumes the quota when a reservation's status
+   changes from `Reserved` to anything but `Cancelled`, in the same transaction; ADR-068).
 6. **Recurring occurrences**: each materialised occurrence counts as one appointment in the
    month it is materialised. Recurrence is not available on Free (the only plan with a
    monthly limit), so in practice this only matters after a downgrade: then existing future
    occurrences remain, and the horizon extension job stops materialising new occurrences once
-   the limit is reached, recording a visible warning.
+   the limit is reached, recording a visible warning (as built: the refused date is stored as a series
+   exception with reason `Subscription.LimitReached.MonthlyAppointments`).
 7. **Atomicity**: `KB_SP_SubscriptionUsage_Consume` locks the tenant's counter row with
    `UPDLOCK, HOLDLOCK` inside the booking transaction. If the booking fails or rolls back, the
    usage is not consumed.
@@ -107,6 +109,11 @@ Rules (spec §22):
 ---
 
 ## 5. Upgrades, downgrades and failures
+
+> **As built in Phase 9 (ADR-071, ADR-072):** after a plan change the first staff and resources in sort order
+> stay bookable and the rest are made not bookable (audited); the owner can swap them. Extra locations stay open
+> but none can be added. Grace periods and cancellations fall back to Free without a database write; Stripe
+> drives the subscription rows from Phase 10.
 
 * **Upgrade**: Stripe Checkout (new subscription) or Customer Portal (existing). Entitlements
   change only when the verified webhook updates `KB_TenantSubscriptions`.

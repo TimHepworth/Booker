@@ -4,14 +4,43 @@ _Last updated: 21 Dec 2026_
 
 ## Current phase
 
-**Phase 8: Public online booking**, implemented and tested, **awaiting Tim's review**.
-Phases 0–7 are merged (PR #1–#3, #5–#9), with the SQL Server 2019 fix (PR #4). Phase 8 makes one generic engine
-change under freeze control (ADR-062).
+**Phase 9: Subscription entitlements**, implemented and tested, **awaiting Tim's review**.
+Phases 0–7 are merged (PR #1–#3, #5–#9), with the SQL Server 2019 fix (PR #4). Phase 8 (PR #10) is awaiting
+review; Phase 9 is stacked on it. Phase 9 makes one generic engine change under freeze control (ADR-069).
 
 ## Build status
 
-`dotnet build Booker.sln`: succeeded, 0 warnings, 0 errors (21 Dec 2026). All 487 tests pass.
+`dotnet build Booker.sln`: succeeded, 0 warnings, 0 errors (21 Dec 2026). All 521 tests pass.
 See [TEST_RESULTS.md](TEST_RESULTS.md).
+
+## Phase 9 completion report (spec §45)
+
+| | |
+|---|---|
+| **PHASE** | 9: Subscription entitlements |
+| **STATUS** | Complete, pending review (stacked on the Phase 8 pull request) |
+| **IMPLEMENTED** | Plans, prices, features, plan values and per-business overrides as data; every new business starts on Free. `ISubscriptionEntitlementService` (cached, evicted on change) and `SubscriptionService` (plan changes, overrides, public plans). Capabilities a plan does not include are switched off before the engine sees the configuration (`EntitlementCapabilityFilter`, with the resource-as-column exception). Monthly appointment allowance counted atomically in the booking transaction (`MonthlyAppointmentQuotaGuard`). Staff, location and resource limits enforced in the procedures under a tenant lock. Downgrades keep all data and make the extra staff and resources not bookable (Tim's choice). Grace periods and cancellations fall back to Free. Public `/pricing` page (monthly/annual, comparison table), owner `/app/plan` page (plan, status, usage, included features), dashboard usage card, limit hints on the staff, resource and location lists, upgrade prompts. Day and week diary views only without `AllDiaryViews`; no public booking page without `PublicOnlineBooking`. English and French (92 new strings), light, dark and system themes |
+| **DATABASE OBJECTS CREATED** | Migration `0008_Subscription_Entitlements.sql` (8 tables); seed `007_SubscriptionPlans.sql`; functions `KB_FN_TenantCurrentPlan`, `KB_FN_TenantEntitlements`, `KB_FN_TenantLimitUsage`; 9 procedures (`KB_SP_Entitlement_ListForTenant`, `KB_SP_SubscriptionPlan_ListPublic`, `KB_SP_SubscriptionUsage_Consume`, `KB_SP_SubscriptionUsage_GetSummary`, `KB_SP_SubscriptionLimit_Ensure`, `KB_SP_SubscriptionLimit_Remediate`, `KB_SP_TenantSubscription_ChangePlan`, `KB_SP_TenantEntitlementOverride_Save`, `KB_SP_TenantEntitlementOverride_Delete`); `KB_SP_Tenant_Create` and the staff, location and resource create/update procedures changed |
+| **FILES CREATED OR MODIFIED** | Application: `Entitlements/` (models, service, capability filter, quota guard, subscription service), DI, `PublicBookingService`; engine `BookingCommandContext.FromStatusCode` and `AppointmentBookingService.SetStatusAsync` (ADR-069). Infrastructure: `SubscriptionRepository`, `KbProcedures`, `SqlErrorTranslator` (52001). Web: `PlanController`, `HomeController.Pricing`, `PlanViewModels`, views `Plan/Index`, `Home/Pricing`, `_PlanLimits`, `_PlanLimitHint`, dashboard, diary (views and feed), onboarding, layouts, styles, tokens, resources; `StaffPageModel.NewTimeOff` not validated with the staff form (existing bug). Tests: `SubscriptionEntitlementTests`, `SubscriptionWebTests`, `EntitlementUnitTests`, `Phase9PlansTests`, architecture checks; `TestData` puts test businesses on Professional unless a plan is given. Docs: DECISIONS ADR-067 to 073, ENGINE_FREEZE_REVIEW, ARCHITECTURE §9, DATABASE §4.9 and §6, PRICING, TEST_RESULTS, PROGRESS |
+| **TESTS EXECUTED** | 521: unit 282 (including 15 Node tests run as one), architecture 43, integration 173, end-to-end 23. All passed |
+| **BUILD RESULT** | Succeeded, 0 warnings |
+| **ARCHITECTURAL COMPLIANCE** | Pass: plan restrictions are enforced on the server (procedures, guard, capability filter, controllers); no plan names in code (architecture test); the engine has no subscription branches and its one change has an ADR, tests and a freeze-review entry |
+| **STORED PROCEDURE COMPLIANCE** | Pass: new `KB_SP_`/`KB_FN_` objects, no inline SQL; catalogue and files agree (`DatabaseConventionTests`) |
+| **TENANT ISOLATION** | Pass: every procedure takes the tenant id from the server; usage, overrides and subscriptions are keyed by tenant |
+| **THEME / LOCALISATION COMPLIANCE** | Pass: every string in English and French; pricing and plan pages tested in English/light and French/dark, desktop and phone, with axe |
+| **INDUSTRY INDEPENDENCE** | Pass: plans act only through features and capabilities, so any industry gets the same rules; tested with a yoga studio and a photographer's studio |
+| **KNOWN ISSUES** | See below |
+| **NEXT PHASE** | Phase 10: Stripe commerce, after review |
+
+### Phase 9 notes and known limitations
+
+* Upgrading and paying online come with Stripe in Phase 10; the plan page says so and links to pricing.
+* When a grace period ends, entitlements fall back at once, but making extra staff and resources not bookable
+  runs on the next plan change; Phase 10's webhooks and jobs will run it then too (ADR-072).
+* Prices are seeded in GBP only; EUR prices wait for P1.
+* There is no admin screen for overrides yet (platform administration, Phase 13); they are set through
+  `SubscriptionService`.
+* The Phase 3 new-staff form bug found by the new web test is fixed here.
 
 ## Phase 8 completion report (spec §45)
 
@@ -36,7 +65,7 @@ See [TEST_RESULTS.md](TEST_RESULTS.md).
 
 * Paid bookings: a booking whose deposit is above zero cannot be confirmed online until Stripe (Phase 10); the
   review page says so (ADR-063). Templates with deposits default to none.
-* Subscription limits on public booking (spec §18) arrive with entitlements in Phase 9.
+* Subscription limits on public booking (spec §18) arrive with entitlements in Phase 9 (done: ADR-067, ADR-068, ADR-073).
 * The confirmation and manage link are shown on screen; emailing them comes with notifications (Phase 12).
   The Data Protection key ring must be persisted and shared in production (Phase 15) for links to keep working.
 * For mobile businesses the times shown before the address is known are not filtered by service area; an
@@ -392,4 +421,4 @@ Tim's Phase 0 focus points:
 
 ## Next action
 
-Tim reviews the Phase 8 pull request. After approval, Phase 9 (Subscription entitlements) starts.
+Tim reviews the Phase 8 and Phase 9 pull requests. After approval, Phase 10 (Stripe commerce) starts.

@@ -363,4 +363,37 @@ public static class KbProcedures
     {
         public static readonly StoredProcedure ListPending = new("dbo.KB_SP_OutboxEvent_ListPending");
     }
+    public static class Entitlement
+    {
+        public static readonly StoredProcedure ListForTenant = new("dbo.KB_SP_Entitlement_ListForTenant");
+    }
+
+    public static class SubscriptionPlan
+    {
+        public static readonly StoredProcedure ListPublic = new("dbo.KB_SP_SubscriptionPlan_ListPublic");
+    }
+
+    public static class SubscriptionUsage
+    {
+        public static readonly StoredProcedure Consume = new("dbo.KB_SP_SubscriptionUsage_Consume");
+        public static readonly StoredProcedure GetSummary = new("dbo.KB_SP_SubscriptionUsage_GetSummary");
+    }
+
+    public static class SubscriptionLimit
+    {
+        /// <summary>Called by the staff, location and resource procedures, not by the application.</summary>
+        public static readonly StoredProcedure Ensure = new("dbo.KB_SP_SubscriptionLimit_Ensure");
+        public static readonly StoredProcedure Remediate = new("dbo.KB_SP_SubscriptionLimit_Remediate");
+    }
+
+    public static class TenantSubscription
+    {
+        public static readonly StoredProcedure ChangePlan = new("dbo.KB_SP_TenantSubscription_ChangePlan");
+    }
+
+    public static class TenantEntitlementOverride
+    {
+        public static readonly StoredProcedure Save = new("dbo.KB_SP_TenantEntitlementOverride_Save");
+        public static readonly StoredProcedure Delete = new("dbo.KB_SP_TenantEntitlementOverride_Delete");
+    }
 }

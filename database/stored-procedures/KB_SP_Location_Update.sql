@@ -17,7 +17,7 @@ CREATE OR ALTER PROCEDURE dbo.KB_SP_Location_Update
 AS
 /*  Purpose : Change a location's details, or switch it off (it is never deleted: appointments refer to it).
     Tenancy : Tenant-scoped. The actor needs Business.Manage (50403 otherwise).
-    Errors  : 50403, 50404, 50409.
+    Errors  : 50403, 50404, 50409; 52001 MaximumLocations.
     Result  : One row: RowVersion.
 */
 BEGIN
@@ -28,6 +28,10 @@ BEGIN
         THROW 50403, N'Not allowed.', 1;
 
     BEGIN TRAN;
+
+    -- Switching a location on again counts against the plan's location limit.
+    IF @IsActive = 1 AND EXISTS (SELECT 1 FROM dbo.KB_Locations WHERE TenantId = @TenantId AND LocationId = @LocationId AND IsActive = 0)
+        EXEC dbo.KB_SP_SubscriptionLimit_Ensure @TenantId = @TenantId, @FeatureKey = 'MaximumLocations';
 
     DECLARE @OldAddressId BIGINT = (SELECT AddressId FROM dbo.KB_Locations WITH (UPDLOCK)
                                      WHERE TenantId = @TenantId AND LocationId = @LocationId);

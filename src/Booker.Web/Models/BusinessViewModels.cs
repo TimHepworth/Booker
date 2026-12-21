@@ -77,6 +77,11 @@ public sealed class DashboardViewModel
 
     public bool CanManageBusiness { get; init; }
 
+    /// <summary>Usage of the plan's limits, for those who manage the business.</summary>
+    public Booker.Application.Entitlements.UsageSummary? Usage { get; init; }
+
+    public Booker.Application.Entitlements.EntitlementSet? Entitlements { get; init; }
+
     /// <summary>Onboarding progress; the dashboard offers to continue until the wizard is finished.</summary>
     public Booker.Application.Management.OnboardingState? Onboarding { get; init; }
 }

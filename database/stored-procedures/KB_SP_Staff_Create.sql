@@ -12,7 +12,7 @@ CREATE OR ALTER PROCEDURE dbo.KB_SP_Staff_Create
 AS
 /*  Purpose : Add a staff member, optionally linked to a user who belongs to the business.
     Tenancy : Tenant-scoped. The actor needs Staff.Manage (50403 otherwise).
-    Errors  : 50403; 50404 (user not a member); 2601 (user already linked to a staff member).
+    Errors  : 50403; 50404 (user not a member); 2601 (user already linked to a staff member); 52001 MaximumStaff.
 */
 BEGIN
     SET NOCOUNT ON;
@@ -24,6 +24,10 @@ BEGIN
         THROW 50404, N'User is not a member of this business.', 1;
 
     BEGIN TRAN;
+
+    -- Bookable staff count against the plan's staff limit (52001 MaximumStaff).
+    IF @IsBookable = 1
+        EXEC dbo.KB_SP_SubscriptionLimit_Ensure @TenantId = @TenantId, @FeatureKey = 'MaximumStaff';
 
     INSERT dbo.KB_Staff (TenantId, UserId, DisplayName, Email, Phone, ColourKey, IsBookable, SortOrder, CreatedByUserId)
     VALUES (@TenantId, @UserId, @DisplayName, @Email, @Phone, @ColourKey, @IsBookable, @SortOrder, @ActorUserId);

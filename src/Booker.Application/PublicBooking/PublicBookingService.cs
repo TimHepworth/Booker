@@ -1,5 +1,6 @@
 using Booker.Application.Booking;
 using Booker.Application.Configuration;
+using Booker.Application.Entitlements;
 using Booker.Application.Management;
 using Booker.Domain.Booking;
 using Booker.Domain.Configuration;
@@ -23,6 +24,7 @@ public sealed class PublicBookingService(
     AvailabilityService availability,
     AppointmentBookingService engine,
     IAppointmentRepository appointments,
+    ISubscriptionEntitlementService entitlements,
     TimeProvider clock)
 {
     /// <summary>How far ahead a search for times looks at once.</summary>
@@ -35,7 +37,14 @@ public sealed class PublicBookingService(
             throw new NotFoundException();
         }
 
-        return await repository.FindBusinessAsync(slug.Trim().ToLowerInvariant(), cancellationToken).ConfigureAwait(false) ?? throw new NotFoundException();
+        var business = await repository.FindBusinessAsync(slug.Trim().ToLowerInvariant(), cancellationToken).ConfigureAwait(false) ?? throw new NotFoundException();
+        // Every plan includes online booking today, but it is a plan feature like any other (spec §22).
+        if (!await entitlements.IsEnabledAsync(business.TenantId, FeatureKeys.PublicOnlineBooking, cancellationToken).ConfigureAwait(false))
+        {
+            throw new NotFoundException();
+        }
+
+        return business;
     }
 
     public async Task<PublicCatalogue> GetCatalogueAsync(PublicBusiness business, CancellationToken cancellationToken = default)

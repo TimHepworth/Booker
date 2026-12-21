@@ -232,6 +232,7 @@ public sealed class AppointmentBookingService(
             var guardContext = new BookingCommandContext(tenantId, BookingOperation.ChangeStatus, source, existing.Appointment.StartUtc, toStatus)
             {
                 AppointmentId = appointmentId,
+                FromStatusCode = existing.Appointment.StatusCode,
                 FreesCapacity = wasBlocking && target.IsCancellation,
             };
             foreach (var guard in guards)

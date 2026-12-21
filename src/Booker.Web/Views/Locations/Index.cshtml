@@ -10,6 +10,7 @@
     <h1 class="h4 mb-0">@plural</h1>
     <a class="btn btn-primary" href="/app/locations/new" data-kb-new><i class="bi bi-plus-lg" aria-hidden="true"></i> @L["Common.AddNew", singular]</a>
 </div>
+<partial name="_PlanLimitHint" model="@("MaximumLocations")" />
 <div class="mb-2 small">
     @if (showInactive)
     {

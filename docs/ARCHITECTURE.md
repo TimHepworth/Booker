@@ -645,6 +645,12 @@ public interface ISubscriptionEntitlementService
 
 Cached per tenant for 5 minutes and evicted when a subscription webhook changes the plan.
 
+**As built (Phase 9):** every method takes the tenant id (`GetAsync(int tenantId, …)` and so on) because the
+service is also used by guards and jobs outside a request; `Evict(tenantId)` also clears the configuration
+resolver's cache. `SubscriptionService` changes plans and overrides (each followed by remediation, §9.4) and
+lists the public plans. Values come from `KB_SP_Entitlement_ListForTenant`, built on `KB_FN_TenantCurrentPlan`
+and `KB_FN_TenantEntitlements` (ADR-067).
+
 ### 9.3 How entitlements reach booking without coupling
 
 * **Capability filtering**: `KB_CapabilityFeatureRequirements` maps capabilities to the
@@ -659,6 +665,9 @@ Cached per tenant for 5 minutes and evicted when a subscription webhook changes 
   insert, the limit is enforced atomically, and a failed booking does not consume quota.
 * **Other limits** (staff count, locations) are enforced by the management services through
   `CheckLimitAsync` plus the same atomic consume pattern on creation.
+  *As built:* the staff, location and resource procedures call `KB_SP_SubscriptionLimit_Ensure` under a
+  tenant-row lock whenever a record would start to count, so every caller is covered; screens use
+  `CheckLimitAsync` only for hints (ADR-067). The capability filter is `EntitlementCapabilityFilter` (ADR-070).
 * Architecture tests assert that no type in `Booker.Application.Booking` or
   `Booker.Domain.Booking` references `Entitlements`, and that the strings `Free`, `Standard`
   and `Professional` do not appear in booking code.
@@ -669,6 +678,10 @@ Data is never deleted. When a tenant exceeds a limit after a downgrade, existing
 readable and editable, new operations that would increase usage are blocked, and the UI shows
 a remediation banner (for example "choose which staff remain bookable"). Details in
 [PRICING.md](PRICING.md) §5.
+
+*As built (ADR-071):* `KB_SP_SubscriptionLimit_Remediate` keeps the first staff and resources in sort order
+bookable and makes the rest not bookable, with audit entries; the owner can then swap them. The dashboard, the
+plan page (`/app/plan`) and the staff, resource and location lists show what is over or at the limit.
 
 ---
 

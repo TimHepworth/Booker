@@ -12,6 +12,24 @@ public sealed class HomeController : Controller
     public async Task<IActionResult> Industries([FromServices] Configuration.IndustryCatalogueReader reader, CancellationToken cancellationToken) =>
         View(await reader.ReadAsync(cancellationToken).ConfigureAwait(false));
 
+    /// <summary>The three plans from the database, monthly or annual (spec §21, PRICING §6).</summary>
+    [HttpGet("/pricing")]
+    public async Task<IActionResult> Pricing(
+        [FromServices] Application.Entitlements.SubscriptionService subscriptions, [FromQuery] string? interval, [FromQuery] string? currency,
+        CancellationToken cancellationToken)
+    {
+        var plans = await subscriptions.ListPublicPlansAsync(cancellationToken).ConfigureAwait(false);
+        var requested = currency?.ToUpperInvariant();
+        // Prices are shown only in a currency they were set in; there is no conversion (spec §21).
+        var currencyCode = requested is not null && plans.Any(p => p.Prices.Any(x => x.CurrencyCode == requested)) ? requested : "GBP";
+        return View(new Models.PricingPageViewModel
+        {
+            Plans = plans,
+            Interval = string.Equals(interval, "year", StringComparison.OrdinalIgnoreCase) ? "Year" : "Month",
+            CurrencyCode = currencyCode,
+        });
+    }
+
     [HttpGet("/privacy")]
     public IActionResult Privacy() => View();
 

@@ -442,6 +442,16 @@ See [PRICING.md](PRICING.md).
 | `KB_SubscriptionUsage` | TenantId, FeatureKey, PeriodStartLocalDate, UsedCount, RowVersion | Counter per tenant/feature/month, locked with `UPDLOCK` during consumption |
 | `KB_SubscriptionEvents` | TenantId, SubscriptionEventId, EventType, FromPlanId, ToPlanId, StripeEventId NULL, CreatedUtc | History for billing pages and audits |
 
+**As built (Phase 9):** migration `0008_Subscription_Entitlements.sql` creates these tables (the subscription
+status column is `StatusCode`, with `IsCurrent` and a filtered unique index on `TenantId`); seed
+`007_SubscriptionPlans.sql` loads the three plans, 24 features, plan values and GBP prices. Functions
+`KB_FN_TenantCurrentPlan`, `KB_FN_TenantEntitlements`, `KB_FN_TenantLimitUsage`. Procedures
+`KB_SP_Entitlement_ListForTenant`, `KB_SP_SubscriptionPlan_ListPublic`, `KB_SP_SubscriptionUsage_Consume`,
+`KB_SP_SubscriptionUsage_GetSummary`, `KB_SP_SubscriptionLimit_Ensure`, `KB_SP_SubscriptionLimit_Remediate`,
+`KB_SP_TenantSubscription_ChangePlan`, `KB_SP_TenantEntitlementOverride_Save`,
+`KB_SP_TenantEntitlementOverride_Delete`; `KB_SP_Tenant_Create` starts every business on the default plan, and the
+staff, location and resource create/update procedures call `KB_SP_SubscriptionLimit_Ensure`.
+
 ### 4.10 Payments (Stripe)
 
 | Table | Key columns | Notes |
@@ -535,7 +545,7 @@ localised messages.
 | 51002 | Capacity exceeded (group or pooled resource) | `CapacityExceededException` |
 | 51003 | Invalid status transition | `InvalidStatusTransitionException` |
 | 51004 | Reservation expired | `ReservationExpiredException` |
-| 52001 | Usage limit exceeded | `UsageLimitExceededException` |
+| 52001 | Usage limit exceeded (message is the feature key) | `DomainValidationException("Subscription.LimitReached.<FeatureKey>")` (ADR-067) |
 | 53001 | Insufficient SMS credits | `InsufficientSmsCreditException` |
 | 53002 | Duplicate idempotency key with different payload | `IdempotencyConflictException` |
 | 54001 | Payment state conflict | `PaymentStateException` |

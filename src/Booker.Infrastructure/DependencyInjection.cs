@@ -72,6 +72,7 @@ public static class DependencyInjection
         services.AddScoped<ISchedulePeriodRepository, SchedulePeriodRepository>();
         services.AddScoped<IServicePackageRepository, ServicePackageRepository>();
         services.AddScoped<IResourceCombinationRepository, ResourceCombinationRepository>();
+        services.AddScoped<Booker.Application.Entitlements.ISubscriptionRepository, SubscriptionRepository>();
 
         services.AddScoped<IUserStore<BookerUser>, BookerUserStore>();
         services.AddScoped<IRoleStore<BookerRole>, BookerRoleStore>();
