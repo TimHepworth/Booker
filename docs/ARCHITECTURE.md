@@ -692,11 +692,18 @@ All Stripe calls go through ports defined in Application and implemented in
 
 | Port | Used for |
 |---|---|
-| `ISubscriptionBillingGateway` | Customers, Checkout (subscription mode), Customer Portal sessions, subscription retrieval |
-| `IConnectedAccountGateway` | Connected account creation, onboarding links, capability status |
-| `ICustomerPaymentGateway` | Checkout on the connected account (deposit or full payment), refunds |
-| `ICreditPurchaseGateway` | Checkout for SMS packages (one-time prices), off-session PaymentIntents for auto top-up |
-| `IStripeWebhookVerifier` | Signature verification (`EventUtility.ConstructEvent`) |
+| `IStripeBillingGateway` | Customers, Checkout (subscription mode), Customer Portal sessions, subscription, invoice and session retrieval |
+| `IConnectedAccountGateway` | Standard connected account creation, onboarding links, capability status |
+| `ICustomerPaymentGateway` | Checkout on the connected account (deposit or full payment), expiring sessions, refunds |
+| `ICreditPurchaseGateway` | Checkout for SMS packages (one-time prices), off-session PaymentIntents for auto top-up (Phase 11) |
+| `IStripeWebhookVerifier` | Signature and timestamp verification (`EventUtility.ValidateSignature`) per endpoint secret |
+
+As built in Phase 10, one `StripeGateway` (Stripe.net, lazy `StripeClient`) implements the first three ports. Every
+call that creates something carries an idempotency key derived from Booker ids (`kb-customer-{tenant}`,
+`kb-account-{tenant}`, `kb-checkout-{tenant}-{checkout}`, `kb-refund-{tenant}-{refund}`), and calls on a connected
+account set `Stripe-Account`. Stripe errors become `StripeGatewayException` carrying only Stripe's error type and
+code, never customer data. Stripe is switched on when `Stripe:SecretKey` is configured; without it the billing and
+payments screens say online payment is not available and the public page will not take paid bookings.
 
 ### 10.1 Three money flows, kept separate
 
@@ -713,9 +720,11 @@ The platform application fee on customer payments is configurable and defaults t
 
 * Two endpoints: `/webhooks/stripe/platform` and `/webhooks/stripe/connect`, each with its own
   signing secret from configuration (never source control).
-* The endpoint verifies the signature, inserts the raw event into `KB_StripeWebhookEvents`
-  (unique on `StripeEventId`, so duplicates are no-ops), enqueues a job and returns 200
-  quickly.
+* The endpoint verifies the signature (with a five-minute timestamp tolerance), inserts the
+  event's identity into `KB_StripeWebhookEvents` (unique on `StripeEventId`, so duplicates are
+  no-ops), signals the worker and returns 200 quickly. Bodies over 512 KB get 413; anything not
+  verifiable gets 400. The payload itself is not stored: only id, type, account, object type
+  and object id (ADR-074).
 * A worker processes events. For state-bearing objects (subscriptions, checkout sessions,
   payment intents) it **re-fetches the current object from Stripe** instead of trusting the
   event payload, which makes out-of-order delivery harmless. Every state change is applied by
@@ -723,8 +732,49 @@ The platform application fee on customer payments is configurable and defaults t
 * Paid subscriptions, paid bookings and SMS credits are activated **only** from verified
   webhook processing, never from the Checkout success redirect. The redirect page shows
   "processing" and polls a status endpoint briefly.
-* Failed events are retried with backoff and surface in the admin area after the final
-  attempt.
+* Failed events are retried with backoff (1, 2, 4 … minutes, capped at six hours) and become
+  `Dead` after eight attempts, for the admin area (Phase 13). Claims are leased (`UPDLOCK,
+  READPAST`), so several workers never process the same event at once.
+
+### 10.4 Subscription billing as built (Phase 10)
+
+* `/app/billing` (Subscription.Manage) lists the plans with a price in the business's currency.
+  Without a live Stripe subscription a plan opens **Checkout** (subscription mode) for the
+  configured price; with one, every change, the card, cancellation and invoices go through the
+  **Customer Portal**. Price ids come from configuration (`Stripe:Prices`) and are linked to
+  `KB_SubscriptionPlanPrices` at start-up; legacy prices keep mapping to their plan (ADR-076).
+* `customer.subscription.*` and `checkout.session.completed` (subscription mode) re-fetch the
+  subscription and apply it with `KB_SP_TenantSubscription_ApplyStripe`: active and trialing
+  are paid, `past_due` starts a grace period (`Stripe:GraceDays`, default 14), everything else
+  ends the subscription and the business falls back to the default plan. A cancelled or failed
+  subscription never replaces a live one. When the plan changes, the downgrade remediation of
+  §9.4 runs (ADR-075).
+* `invoice.*` re-fetches the invoice into `KB_BillingInvoices`; the billing page lists all but
+  drafts with Stripe's hosted page and PDF.
+* After Checkout the page polls `/app/billing/status` until the webhook has arrived.
+
+### 10.5 Customer payments as built (Phase 10)
+
+* `/app/payments` (Financial.Manage) connects a **Standard** account through Stripe's onboarding
+  link. Payments are offered only while the account has charges enabled and the
+  `card_payments` capability is `active` (`account.updated` and the owner's return both
+  re-fetch the account).
+* The deposit policy is the template's `Deposits` capability (`defaultMode` None, Fixed,
+  Percent or Full, and `defaultValue`), editable on the payments page wherever the template
+  lists those paths as overridable. Nothing here knows an industry (ADR-077).
+* Paid public booking (spec §24): validate → reserve with the engine's hold (§7.10) → amount
+  worked out on the server (`BookingPricingService.Deposit`) → `KB_PaymentCheckouts` row →
+  Checkout on the connected account (direct charge, application fee from
+  `Stripe:ApplicationFeeBasisPoints`, default 0) → the customer's return page waits and polls
+  → `checkout.session.completed` re-fetches the session, records the payment once per
+  PaymentIntent and confirms the reservation.
+* Releases: the customer's cancel return expires the session and releases at once; an expired
+  session releases by webhook; the worker expires the Stripe session of any checkout whose hold
+  has ended (holds are 15 minutes, Stripe's minimum is 30). A payment that arrives for a hold
+  that has gone, or whose confirmation is refused, is refunded in full automatically (ADR-078).
+* Refunds from the payment's page are recorded before Stripe is called, inside a lock that
+  refuses more than was paid; Stripe's answer and later `refund.*` / `charge.refund.updated`
+  events settle them, including refunds made in the business's Stripe dashboard (ADR-079).
 
 ### 10.3 Environments
 

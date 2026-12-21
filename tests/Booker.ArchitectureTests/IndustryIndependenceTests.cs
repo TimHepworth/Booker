@@ -50,7 +50,8 @@ public sealed partial class IndustryIndependenceTests
     public void Booking_engine_knows_nothing_of_subscriptions_industries_or_templates()
     {
         // ARCHITECTURE §7.1 and §9.3: the engine sees a BookingConfiguration of flags and numbers. Limits reach it only
-        // through IBookingCommandGuard and the capability filter, never by plan, industry or template name.
+        // through IBookingCommandGuard and the capability filter, never by plan, industry or template name. Payments
+        // (§10) drive the engine from outside, through holds it already has; the engine never knows about Stripe.
         var engineFolders = new[] { Path.Combine("src", "Booker.Application", "Booking"), Path.Combine("src", "Booker.Domain", "Booking") };
         var offenders = engineFolders
             .SelectMany(folder => Directory.EnumerateFiles(Path.Combine(Source.Root, folder), "*.cs", SearchOption.AllDirectories))
@@ -58,7 +59,7 @@ public sealed partial class IndustryIndependenceTests
             .Select(Source.Relative)
             .ToList();
 
-        Assert.True(offenders.Count == 0, "Booking engine files that refer to entitlements, plans, industries or templates: " + string.Join(", ", offenders));
+        Assert.True(offenders.Count == 0, "Booking engine files that refer to entitlements, plans, payments, industries or templates: " + string.Join(", ", offenders));
     }
 
     [Fact]
@@ -92,7 +93,7 @@ public sealed partial class IndustryIndependenceTests
     [GeneratedRegex(@"^\s*\(\d+,\s*'(?<code>[A-Za-z]+)',\s*\d+,", RegexOptions.Multiline)]
     private static partial Regex PlanRow();
 
-    [GeneratedRegex(@"Entitlement|Subscription|""(Free|Standard|Professional)""|\bIndustry(Id|Code)\b|\bTemplateCode\b|TemplateVersionId|CategoryCode")]
+    [GeneratedRegex(@"Entitlement|Subscription|Payments|Stripe|""(Free|Standard|Professional)""|\bIndustry(Id|Code)\b|\bTemplateCode\b|TemplateVersionId|CategoryCode")]
     private static partial Regex EngineForbidden();
 
     [GeneratedRegex(@"(IndustryCode|TemplateCode|CategoryCode)\s*(==\s*""|!=\s*""|\.Equals\(\s*""|is\s+""|switch)")]

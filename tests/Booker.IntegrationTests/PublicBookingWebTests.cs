@@ -134,7 +134,7 @@ public sealed partial class PublicBookingWebTests(SqlServerFixture sql)
     }
 
     /// <summary>Follows the first choice (or the last time) on each step, as a customer clicking through would, until the details form.</summary>
-    private static async Task<(string Path, string Html)> WalkToDetailsAsync(WebClient client, string slug)
+    internal static async Task<(string Path, string Html)> WalkToDetailsAsync(WebClient client, string slug)
     {
         var path = $"/book/{slug}";
         for (var i = 0; i < 10; i++)
@@ -161,7 +161,7 @@ public sealed partial class PublicBookingWebTests(SqlServerFixture sql)
         return (await WalkToDetailsAsync(client, slug)).Path;
     }
 
-    private static Task<HttpResponseMessage> PostAsync(WebClient client, string html, string action, Dictionary<string, string> changes) =>
+    internal static Task<HttpResponseMessage> PostAsync(WebClient client, string html, string action, Dictionary<string, string> changes) =>
         PostAsync(client.Http, html, action, changes);
 
     /// <summary>Posts the form with <paramref name="action"/> on the page, as a browser would, with some fields changed.</summary>

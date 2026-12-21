@@ -386,3 +386,63 @@ bug: the new-staff form could never be saved, because the empty time-off form on
 ("Enter From")**, fixed with `[ValidateNever]`; a comparison table that scrolls on a phone without keyboard
 access, a "Compare plans" button, alert links and body links in the light theme below 4.5:1 contrast (axe). All
 fixed; re-run: passed.
+
+## Phase 10: Stripe commerce
+
+| | |
+|---|---|
+| Execution date | 21 Dec 2026, 14:12 UTC |
+| Environment | Cloud workspace, Ubuntu 24.04; .NET SDK 10.0.116; SQL Server 2022 in Docker; Chromium (Playwright build 1243, pre-installed); Node.js 22; Stripe.net 53.3.0 |
+| Build command | `dotnet build Booker.sln` |
+| Build result | Succeeded, 0 warnings, 0 errors |
+| Test command | `dotnet test --project tests/<project> --no-build` for each project, with `BOOKER_TEST_SQL_ADMIN` and `BOOKER_E2E_CHROMIUM` set; `node --test "tests/js/*.test.mjs"` (17 passed) |
+| Result | **554 passed, 0 failed, 0 skipped** |
+| Stripe test mode (live API) | **Not run.** This workspace has no Stripe test keys and its network does not allow `api.stripe.com`. The Stripe API is replaced by `FakeStripe` in the automated tests; the live steps are in [STRIPE_TESTING.md](STRIPE_TESTING.md) |
+
+| Project | Tests | Result |
+|---|---|---|
+| Booker.UnitTests | 297 | Passed |
+| Booker.ArchitectureTests | 45 | Passed |
+| Booker.IntegrationTests | 187 | Passed |
+| Booker.EndToEndTests | 25 | Passed |
+
+New in Phase 10:
+
+* `StripeBillingTests` (6 integration, through the real webhook endpoints and worker step): **signature checks**
+  (tampered body, wrong endpoint's secret, unknown secret, a signature ten minutes old, no header, a Connect event
+  without an account: all 400 and nothing stored; a retried delivery stored once); **Checkout over HTTP** (the
+  redirect back alone changes nothing and the page waits; the plan changes only after `checkout.session.completed`;
+  the same event again plus Stripe's own subscription events leave one subscription row and one `StripeSync`
+  event; with a live subscription, buying again and "Manage" go to the Customer Portal; paid invoices listed with
+  Stripe's links, drafts hidden); **out-of-order events** (past_due starts a 14-day grace period; an older
+  past_due event delivered after recovery leaves it active; a replacement subscription survives the old one's
+  deletion arriving afterwards; cancelling falls back to Free); **downgrade remediation** (Professional to
+  Standard keeps all six staff and leaves five bookable; after a lapsed grace period and Stripe's cancellation,
+  one); a failing event retried with backoff and set aside as `Dead` after the last attempt while others carry on;
+  permission and refusal paths.
+* `StripePaymentTests` (8 integration over HTTP): **Connect onboarding** (account created once, return re-fetches
+  it, payments only once `card_payments` is active, `account.updated` by webhook, an unknown account ignored); **a
+  20% deposit** set on the payments page, refused with a message while the business cannot take payments, then
+  charged on the connected account (10.00 of 50.00, no platform fee), held as `Reserved`, the return page waiting,
+  **confirmed only by the webhook**, duplicate and second completion events recording one payment; **full
+  prepayment**; **release** on the customer's cancel return, on Stripe's expiry webhook and when the hold ends
+  before Stripe's 30 minutes (the worker expires the session); **a late payment refunded in full** and the page
+  saying so, once only; **refunds** partial then full, more than is left refused, webhooks for them changing
+  nothing, dashboard refunds pending then succeeded, a foreign account's refund ignored, a refused refund marked
+  Failed with a message; another business cannot see or refund a payment (404).
+* `StripeUnitTests` (15 unit): the verifier (identity read, platform vs Connect secrets, tampered, stale, unsigned,
+  malformed, no secret configured), minor-unit conversion including zero-decimal currencies, refund status
+  mapping, the capability check.
+* `poll.test.mjs` (2 JS): the waiting page reloads when the state changes and gives up with a note.
+* Architecture: Domain and Application never reference Stripe.net; the engine files never mention payments or
+  Stripe.
+* `Phase10StripeTests` (2 end-to-end, English/light and French/dark): billing with Checkout, the waiting page
+  moving on by itself after the webhook, invoices; payments with Connect and a deposit setting; a customer on a
+  phone booking, being sent to Stripe (a routed placeholder page) and coming back to a waiting page that moves to
+  the booking once the webhook confirms it; the payment's page; no serious axe findings and no sideways scrolling.
+
+The first runs found: the review page still refused every booking with a deposit (Phase 8 rule) and did not keep
+"can pay" when re-rendered (fixed in the controller); the "Plan and usage" header button below 4.5:1 contrast in
+the light theme (the emphasis colour now applies to all page-header outline buttons); the return URL in the
+browser test pointing at the configured public base URL (the test now follows the path). All fixed; re-run:
+passed.

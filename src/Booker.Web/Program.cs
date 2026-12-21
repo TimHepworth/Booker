@@ -28,6 +28,9 @@ builder.Services.AddScoped<Booker.Web.Configuration.ConfigurationViewReader>();
 builder.Services.AddScoped<Booker.Web.Configuration.IndustryCatalogueReader>();
 builder.Services.AddMemoryCache();
 builder.Services.AddHostedService<Booker.Web.Infrastructure.BookingMaintenanceWorker>();
+builder.Services.AddSingleton<Booker.Web.Infrastructure.StripeWorkSignal>();
+builder.Services.AddHostedService<Booker.Web.Infrastructure.StripeWorker>();
+builder.Services.AddHostedService<Booker.Web.Infrastructure.StripePriceSync>();
 
 // Render French (and other non-ASCII) text directly instead of as numeric HTML entities.
 builder.Services.Configure<WebEncoderOptions>(o => o.TextEncoderSettings = new TextEncoderSettings(UnicodeRanges.All));

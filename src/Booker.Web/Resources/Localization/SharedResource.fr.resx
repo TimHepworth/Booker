@@ -809,7 +809,7 @@ Si ce n’est pas vous, ignorez cet e-mail.</value></data>
   <data name="Public.Cancel" xml:space="preserve"><value>Annuler la réservation</value></data>
   <data name="Public.TooLateToCancel" xml:space="preserve"><value>Il est trop tard pour annuler en ligne. Contactez {0}.</value></data>
   <data name="Public.BookAnother" xml:space="preserve"><value>Faire une autre réservation</value></data>
-  <data name="Error.PublicBooking.PaymentUnavailable" xml:space="preserve"><value>Cette réservation demande un paiement, qui n'est pas encore possible en ligne. Contactez l'entreprise pour réserver.</value></data>
+  <data name="Error.PublicBooking.PaymentUnavailable" xml:space="preserve"><value>Cette réservation nécessite un paiement que cette entreprise ne peut pas encaisser en ligne pour le moment. Contactez-la pour réserver.</value></data>
   <data name="Error.PublicBooking.AgreeRequired" xml:space="preserve"><value>Cochez la case pour confirmer.</value></data>
   <data name="Error.PublicBooking.NotAccepted" xml:space="preserve"><value>Nous n'avons pas pu enregistrer cette réservation. Réessayez.</value></data>
   <data name="Error.PublicBooking.TimeTaken" xml:space="preserve"><value>Désolé, cet horaire vient d'être pris. Choisissez-en un autre.</value></data>
@@ -832,7 +832,6 @@ Si ce n’est pas vous, ignorez cet e-mail.</value></data>
   <data name="Plan.Status.Incomplete" xml:space="preserve"><value>Incomplet</value></data>
   <data name="Plan.Fallback" xml:space="preserve"><value>Votre abonnement payant a pris fin : votre entreprise est donc sur l'offre {0}. Rien n'a été supprimé.</value></data>
   <data name="Plan.GraceEnds" xml:space="preserve"><value>Un paiement a échoué. Tout continue de fonctionner jusqu'au {0}.</value></data>
-  <data name="Plan.UpgradeSoon" xml:space="preserve"><value>Le changement d'offre en ligne arrive bientôt. Quelle que soit l'offre choisie, vos données restent telles quelles.</value></data>
   <data name="Plan.Compare" xml:space="preserve"><value>Comparer les offres</value></data>
   <data name="Plan.Usage" xml:space="preserve"><value>Utilisation</value></data>
   <data name="Plan.UsageOf" xml:space="preserve"><value>{0} sur {1}</value></data>
@@ -909,4 +908,124 @@ Si ce n’est pas vous, ignorez cet e-mail.</value></data>
   <data name="Plan.Feature.AdvancedResourceManagement" xml:space="preserve"><value>Gestion avancée des ressources</value></data>
   <data name="Plan.Feature.ApiAccess" xml:space="preserve"><value>Accès à l'API</value></data>
   <data name="Plan.Feature.PrioritySupport" xml:space="preserve"><value>Assistance prioritaire</value></data>
+  <data name="Nav.Billing" xml:space="preserve"><value>Facturation</value></data>
+  <data name="Nav.Payments" xml:space="preserve"><value>Paiements</value></data>
+  <data name="Common.Yes" xml:space="preserve"><value>Oui</value></data>
+  <data name="Common.No" xml:space="preserve"><value>Non</value></data>
+  <data name="Plan.ChangePlan" xml:space="preserve"><value>Changer d'offre ou voir les factures</value></data>
+  <data name="Billing.Title" xml:space="preserve"><value>Facturation</value></data>
+  <data name="Billing.SeePlan" xml:space="preserve"><value>Abonnement et utilisation</value></data>
+  <data name="Billing.Unavailable" xml:space="preserve"><value>Le paiement en ligne des offres n'est pas encore activé. Votre offre actuelle continue de fonctionner.</value></data>
+  <data name="Billing.Waiting" xml:space="preserve"><value>Merci. Nous attendons la confirmation de votre paiement par Stripe ; cette page se met à jour toute seule.</value></data>
+  <data name="Billing.WaitingLong" xml:space="preserve"><value>Cela prend plus de temps que d'habitude. Vous pouvez quitter cette page : votre offre changera dès que Stripe aura confirmé le paiement.</value></data>
+  <data name="Billing.Done" xml:space="preserve"><value>Paiement confirmé. Vous êtes maintenant sur l'offre {0}.</value></data>
+  <data name="Billing.Cancelled" xml:space="preserve"><value>Le paiement a été annulé. Rien n'a changé et rien n'a été débité.</value></data>
+  <data name="Billing.Grace" xml:space="preserve"><value>Un paiement a échoué. Mettez à jour votre carte avant le {0} pour conserver votre offre.</value></data>
+  <data name="Billing.Manage" xml:space="preserve"><value>Gérer l'abonnement</value></data>
+  <data name="Billing.ManageHelp" xml:space="preserve"><value>Changez d’offre, passez du mensuel à l’annuel, mettez à jour votre carte ou résiliez, sur la page sécurisée de Stripe.</value></data>
+  <data name="Billing.ChoosePlan" xml:space="preserve"><value>Choisir une offre</value></data>
+  <data name="Billing.ChangePlan" xml:space="preserve"><value>Offres</value></data>
+  <data name="Billing.ChangeHelp" xml:space="preserve"><value>Vous avez déjà un abonnement : les changements d'offre et la résiliation se font via Gérer l'abonnement. Passer à une offre inférieure ne supprime jamais rien.</value></data>
+  <data name="Billing.CurrentBadge" xml:space="preserve"><value>Offre actuelle</value></data>
+  <data name="Billing.PerMonth" xml:space="preserve"><value>{0} par mois</value></data>
+  <data name="Billing.PerYear" xml:space="preserve"><value>{0} par an</value></data>
+  <data name="Billing.Buy.Month" xml:space="preserve"><value>Payer au mois</value></data>
+  <data name="Billing.Buy.Year" xml:space="preserve"><value>Payer à l'année</value></data>
+  <data name="Billing.Invoices" xml:space="preserve"><value>Historique de facturation</value></data>
+  <data name="Billing.NoInvoices" xml:space="preserve"><value>Aucune facture pour le moment.</value></data>
+  <data name="Billing.Invoice.Date" xml:space="preserve"><value>Date</value></data>
+  <data name="Billing.Invoice.Number" xml:space="preserve"><value>Facture</value></data>
+  <data name="Billing.Invoice.Amount" xml:space="preserve"><value>Montant</value></data>
+  <data name="Billing.Invoice.Status" xml:space="preserve"><value>Statut</value></data>
+  <data name="Billing.Invoice.Links" xml:space="preserve"><value>Liens</value></data>
+  <data name="Billing.Invoice.View" xml:space="preserve"><value>Voir</value></data>
+  <data name="Billing.Invoice.Pdf" xml:space="preserve"><value>PDF</value></data>
+  <data name="Billing.InvoiceStatus.open" xml:space="preserve"><value>À payer</value></data>
+  <data name="Billing.InvoiceStatus.paid" xml:space="preserve"><value>Payée</value></data>
+  <data name="Billing.InvoiceStatus.uncollectible" xml:space="preserve"><value>Impayée</value></data>
+  <data name="Billing.InvoiceStatus.void" xml:space="preserve"><value>Annulée</value></data>
+  <data name="Billing.InvoiceStatus.draft" xml:space="preserve"><value>Brouillon</value></data>
+  <data name="Payment.Title" xml:space="preserve"><value>Paiement</value></data>
+  <data name="Payment.Waiting" xml:space="preserve"><value>Confirmation de votre paiement…</value></data>
+  <data name="Payment.WaitingLead" xml:space="preserve"><value>Nous attendons que Stripe confirme votre paiement de {0} à {1}. Cette page se met à jour toute seule.</value></data>
+  <data name="Payment.WaitingLong" xml:space="preserve"><value>Cela prend plus de temps que d'habitude. Si vous avez payé, votre e-mail de confirmation suivra ; inutile de payer à nouveau.</value></data>
+  <data name="Payment.RefundedTitle" xml:space="preserve"><value>Votre paiement a été remboursé</value></data>
+  <data name="Payment.RefundedLead" xml:space="preserve"><value>Le créneau n'était plus disponible quand votre paiement de {0} est arrivé ; il a donc été intégralement remboursé. Veuillez choisir un autre horaire.</value></data>
+  <data name="Payment.NotPaidTitle" xml:space="preserve"><value>Votre réservation n'a pas été finalisée</value></data>
+  <data name="Payment.NotPaidLead" xml:space="preserve"><value>Aucun paiement n'a été pris et le créneau a été libéré.</value></data>
+  <data name="Payment.BookAgain" xml:space="preserve"><value>Réserver à nouveau</value></data>
+  <data name="Payments.Title" xml:space="preserve"><value>Paiements des clients</value></data>
+  <data name="Payments.Unavailable" xml:space="preserve"><value>Les paiements en ligne ne sont pas encore activés sur KeyBooker.</value></data>
+  <data name="Payments.Upgrade" xml:space="preserve"><value>L'encaissement en ligne est inclus dans l'offre {0}.</value></data>
+  <data name="Payments.UpgradeLink" xml:space="preserve"><value>Voir les offres</value></data>
+  <data name="Payments.Connect.Title" xml:space="preserve"><value>Compte Stripe</value></data>
+  <data name="Payments.Connect.None" xml:space="preserve"><value>Connectez un compte Stripe pour encaisser acomptes et paiements à la réservation. L’argent arrive directement sur votre compte.</value></data>
+  <data name="Payments.Connect.Ready" xml:space="preserve"><value>Votre compte Stripe est prêt à encaisser des paiements.</value></data>
+  <data name="Payments.Connect.Pending" xml:space="preserve"><value>Stripe a encore besoin de quelques informations avant que vous puissiez encaisser des paiements.</value></data>
+  <data name="Payments.Connect.Start" xml:space="preserve"><value>Se connecter avec Stripe</value></data>
+  <data name="Payments.Connect.Continue" xml:space="preserve"><value>Continuer la configuration Stripe</value></data>
+  <data name="Payments.Connect.Charges" xml:space="preserve"><value>Paiements par carte</value></data>
+  <data name="Payments.Connect.Payouts" xml:space="preserve"><value>Virements</value></data>
+  <data name="Payments.Connect.Details" xml:space="preserve"><value>Informations envoyées</value></data>
+  <data name="Payments.Connect.Help" xml:space="preserve"><value>Votre entreprise est le vendeur : vos clients voient votre nom sur leur relevé et Stripe vous paie directement.</value></data>
+  <data name="Payments.Deposit.Title" xml:space="preserve"><value>Paiement à la réservation en ligne</value></data>
+  <data name="Payments.Deposit.NotOffered" xml:space="preserve"><value>La configuration de votre secteur ne prévoit pas de paiement à la réservation.</value></data>
+  <data name="Payments.Deposit.FromTemplate" xml:space="preserve"><value>Défini par la configuration de votre secteur.</value></data>
+  <data name="Payments.Deposit.Mode" xml:space="preserve"><value>Demander aux clients de payer</value></data>
+  <data name="Payments.Deposit.Mode.None" xml:space="preserve"><value>Rien en ligne</value></data>
+  <data name="Payments.Deposit.Mode.Fixed" xml:space="preserve"><value>Un acompte fixe</value></data>
+  <data name="Payments.Deposit.Mode.Percent" xml:space="preserve"><value>Un acompte en pourcentage</value></data>
+  <data name="Payments.Deposit.Mode.Full" xml:space="preserve"><value>Le prix total</value></data>
+  <data name="Payments.Deposit.Value" xml:space="preserve"><value>Acompte</value></data>
+  <data name="Payments.Deposit.ValueHelp" xml:space="preserve"><value>Un montant en {0} pour un acompte fixe, ou un pourcentage de 1 à 100.</value></data>
+  <data name="Payments.DepositSaved" xml:space="preserve"><value>Paramètres de paiement enregistrés.</value></data>
+  <data name="Payments.History" xml:space="preserve"><value>Paiements reçus</value></data>
+  <data name="Payments.None" xml:space="preserve"><value>Aucun paiement pour le moment.</value></data>
+  <data name="Payments.Paid" xml:space="preserve"><value>Payé le</value></data>
+  <data name="Payments.Booking" xml:space="preserve"><value>Réservation</value></data>
+  <data name="Payments.Customer" xml:space="preserve"><value>Client</value></data>
+  <data name="Payments.Appointment" xml:space="preserve"><value>Rendez-vous</value></data>
+  <data name="Payments.Amount" xml:space="preserve"><value>Montant</value></data>
+  <data name="Payments.Status" xml:space="preserve"><value>Statut</value></data>
+  <data name="Payments.Kind.Deposit" xml:space="preserve"><value>acompte</value></data>
+  <data name="Payments.Kind.Full" xml:space="preserve"><value>paiement intégral</value></data>
+  <data name="Payments.State.Succeeded" xml:space="preserve"><value>Payé</value></data>
+  <data name="Payments.State.PartiallyRefunded" xml:space="preserve"><value>Partiellement remboursé</value></data>
+  <data name="Payments.State.Refunded" xml:space="preserve"><value>Remboursé</value></data>
+  <data name="Payments.Detail" xml:space="preserve"><value>Paiement pour {0}</value></data>
+  <data name="Payments.Back" xml:space="preserve"><value>Tous les paiements</value></data>
+  <data name="Payments.Summary" xml:space="preserve"><value>Paiement</value></data>
+  <data name="Payments.RefundedAmount" xml:space="preserve"><value>Remboursé</value></data>
+  <data name="Payments.Refund" xml:space="preserve"><value>Remboursement</value></data>
+  <data name="Payments.RefundAmount" xml:space="preserve"><value>Montant à rembourser</value></data>
+  <data name="Payments.RefundHelp" xml:space="preserve"><value>Jusqu'à {0} peut être remboursé.</value></data>
+  <data name="Payments.RefundReason" xml:space="preserve"><value>Motif (facultatif)</value></data>
+  <data name="Payments.RefundSubmit" xml:space="preserve"><value>Rembourser</value></data>
+  <data name="Payments.NothingToRefund" xml:space="preserve"><value>Plus rien à rembourser.</value></data>
+  <data name="Payments.Refunds" xml:space="preserve"><value>Remboursements</value></data>
+  <data name="Payments.Refunded" xml:space="preserve"><value>Remboursement effectué.</value></data>
+  <data name="Payments.RefundRequested" xml:space="preserve"><value>Remboursement demandé. Stripe le confirmera sous peu.</value></data>
+  <data name="Payments.RefundState.Pending" xml:space="preserve"><value>En attente</value></data>
+  <data name="Payments.RefundState.Succeeded" xml:space="preserve"><value>Remboursé</value></data>
+  <data name="Payments.RefundState.Failed" xml:space="preserve"><value>Échoué</value></data>
+  <data name="Payments.RefundState.Canceled" xml:space="preserve"><value>Annulé</value></data>
+  <data name="Payments.RefundState.RequiresAction" xml:space="preserve"><value>Action requise dans Stripe</value></data>
+  <data name="Error.Billing.Unavailable" xml:space="preserve"><value>Le paiement en ligne des offres n'est pas encore activé.</value></data>
+  <data name="Error.Billing.PlanUnavailable" xml:space="preserve"><value>Cette offre ne peut pas encore être achetée en ligne dans votre devise.</value></data>
+  <data name="Error.Billing.NoCustomer" xml:space="preserve"><value>Il n'y a pas encore d'abonnement à gérer. Choisissez d'abord une offre.</value></data>
+  <data name="Error.Billing.StripeFailed" xml:space="preserve"><value>Stripe est injoignable. Veuillez réessayer dans un instant.</value></data>
+  <data name="Error.Payment.StripeFailed" xml:space="preserve"><value>Stripe est injoignable. Veuillez réessayer dans un instant.</value></data>
+  <data name="Error.Payment.RefundFailed" xml:space="preserve"><value>Stripe a refusé le remboursement. Rien n'a été remboursé ; vérifiez le paiement dans votre tableau de bord Stripe.</value></data>
+  <data name="Error.Payment.RefundInvalid" xml:space="preserve"><value>Saisissez un montant à rembourser.</value></data>
+  <data name="Error.Payment.RefundTooLarge" xml:space="preserve"><value>Cela dépasse ce qui reste à rembourser sur ce paiement.</value></data>
+  <data name="Error.Payment.AmountInvalid" xml:space="preserve"><value>Le montant du paiement n'est pas valide.</value></data>
+  <data name="Error.Payment.NotReserved" xml:space="preserve"><value>Le créneau n'est plus réservé pour ce paiement.</value></data>
+  <data name="Error.Payment.StatusInvalid" xml:space="preserve"><value>Ce paiement a déjà été réglé.</value></data>
+  <data name="Error.Payment.Received" xml:space="preserve"><value>Un paiement a déjà été reçu pour cette réservation.</value></data>
+  <data name="Error.Payment.RefundRequested" xml:space="preserve"><value>Un remboursement est déjà en cours.</value></data>
+  <data name="Error.Payments.DepositInvalid" xml:space="preserve"><value>Choisissez comment les clients paient et, pour un acompte, un montant (un pourcentage doit être au plus 100).</value></data>
+  <data name="Public.DepositNow" xml:space="preserve"><value>Acompte à payer maintenant</value></data>
+  <data name="Public.PayNow" xml:space="preserve"><value>À payer maintenant</value></data>
+  <data name="Public.ConfirmAndPay" xml:space="preserve"><value>Confirmer et payer</value></data>
+  <data name="Public.PaymentNote" xml:space="preserve"><value>Vous paierez en toute sécurité sur la page de Stripe. Le créneau vous est réservé pendant le paiement, et votre réservation est confirmée dès que le paiement aboutit.</value></data>
 </root>

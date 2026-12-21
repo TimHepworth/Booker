@@ -389,11 +389,70 @@ public static class KbProcedures
     public static class TenantSubscription
     {
         public static readonly StoredProcedure ChangePlan = new("dbo.KB_SP_TenantSubscription_ChangePlan");
+        public static readonly StoredProcedure ApplyStripe = new("dbo.KB_SP_TenantSubscription_ApplyStripe");
     }
 
     public static class TenantEntitlementOverride
     {
         public static readonly StoredProcedure Save = new("dbo.KB_SP_TenantEntitlementOverride_Save");
         public static readonly StoredProcedure Delete = new("dbo.KB_SP_TenantEntitlementOverride_Delete");
+    }
+
+    public static class StripeCustomer
+    {
+        public static readonly StoredProcedure Get = new("dbo.KB_SP_StripeCustomer_Get");
+        public static readonly StoredProcedure Save = new("dbo.KB_SP_StripeCustomer_Save");
+    }
+
+    public static class ConnectedAccount
+    {
+        public static readonly StoredProcedure Get = new("dbo.KB_SP_ConnectedAccount_Get");
+        public static readonly StoredProcedure Save = new("dbo.KB_SP_ConnectedAccount_Save");
+        public static readonly StoredProcedure UpdateStatus = new("dbo.KB_SP_ConnectedAccount_UpdateStatus");
+    }
+
+    public static class StripeWebhookEvent
+    {
+        public static readonly StoredProcedure Receive = new("dbo.KB_SP_StripeWebhookEvent_Receive");
+        public static readonly StoredProcedure Claim = new("dbo.KB_SP_StripeWebhookEvent_Claim");
+        public static readonly StoredProcedure Complete = new("dbo.KB_SP_StripeWebhookEvent_Complete");
+        public static readonly StoredProcedure Fail = new("dbo.KB_SP_StripeWebhookEvent_Fail");
+    }
+
+    public static class BillingInvoice
+    {
+        public static readonly StoredProcedure Save = new("dbo.KB_SP_BillingInvoice_Save");
+        public static readonly StoredProcedure ListForTenant = new("dbo.KB_SP_BillingInvoice_ListForTenant");
+    }
+
+    public static class SubscriptionPlanPrice
+    {
+        public static readonly StoredProcedure SetStripeIds = new("dbo.KB_SP_SubscriptionPlanPrice_SetStripeIds");
+        public static readonly StoredProcedure GetForCheckout = new("dbo.KB_SP_SubscriptionPlanPrice_GetForCheckout");
+    }
+
+    public static class PaymentCheckout
+    {
+        public static readonly StoredProcedure Create = new("dbo.KB_SP_PaymentCheckout_Create");
+        public static readonly StoredProcedure SetSession = new("dbo.KB_SP_PaymentCheckout_SetSession");
+        public static readonly StoredProcedure Get = new("dbo.KB_SP_PaymentCheckout_Get");
+        public static readonly StoredProcedure GetBySession = new("dbo.KB_SP_PaymentCheckout_GetBySession");
+        public static readonly StoredProcedure RecordPayment = new("dbo.KB_SP_PaymentCheckout_RecordPayment");
+        public static readonly StoredProcedure SetStatus = new("dbo.KB_SP_PaymentCheckout_SetStatus");
+        public static readonly StoredProcedure ListStale = new("dbo.KB_SP_PaymentCheckout_ListStale");
+    }
+
+    public static class AppointmentPayment
+    {
+        public static readonly StoredProcedure ListForTenant = new("dbo.KB_SP_AppointmentPayment_ListForTenant");
+        public static readonly StoredProcedure Get = new("dbo.KB_SP_AppointmentPayment_Get");
+    }
+
+    public static class PaymentRefund
+    {
+        public static readonly StoredProcedure Create = new("dbo.KB_SP_PaymentRefund_Create");
+        public static readonly StoredProcedure SetStripe = new("dbo.KB_SP_PaymentRefund_SetStripe");
+        public static readonly StoredProcedure ApplyStripe = new("dbo.KB_SP_PaymentRefund_ApplyStripe");
+        public static readonly StoredProcedure ListForPayment = new("dbo.KB_SP_PaymentRefund_ListForPayment");
     }
 }

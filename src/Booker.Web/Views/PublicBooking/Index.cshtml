@@ -182,8 +182,13 @@
                     <dd class="col-sm-8" data-kb-price>@(q.Price is { } p ? Money.Format(p, q.CurrencyCode) : L["Public.Free"].Value)</dd>
                     <dt class="col-sm-4">@L["Public.Name"]</dt><dd class="col-sm-8">@Model.Details.Name</dd>
                     <dt class="col-sm-4">@L["Public.Email"]</dt><dd class="col-sm-8">@Model.Details.Email</dd>
+                    @if (q.Deposit > 0)
+                    {
+                        <dt class="col-sm-4">@(q.Price is { } total && q.Deposit >= total ? L["Public.PayNow"] : L["Public.DepositNow"])</dt>
+                        <dd class="col-sm-8" data-kb-deposit>@Money.Format(q.Deposit, q.CurrencyCode)</dd>
+                    }
                 </dl>
-                @if (q.Deposit <= 0)
+                @if (q.Deposit <= 0 || Model.CanPay)
                 {
                     <form method="post" action="@(Model.BaseUrl)/confirm" class="kb-public-form" asp-antiforgery="true">
                         <partial name="_PublicChoiceFields" model="Model.Choice" />
@@ -196,7 +201,11 @@
                             <span class="text-danger small d-block" asp-validation-for="Details.Agree"></span>
                         </div>
                         <p class="small text-body-secondary">@L["Public.PrivacyNotice", c.Business.DisplayName] <a href="/privacy">@L["Nav.Privacy"]</a></p>
-                        <button class="btn btn-primary btn-lg" type="submit" data-kb-confirm>@L["Public.Confirm"]</button>
+                        @if (q.Deposit > 0)
+                        {
+                            <p class="small text-body-secondary" data-kb-payment-note>@L["Public.PaymentNote"]</p>
+                        }
+                        <button class="btn btn-primary btn-lg" type="submit" data-kb-confirm>@(q.Deposit > 0 ? L["Public.ConfirmAndPay"] : L["Public.Confirm"])</button>
                     </form>
                 }
                 break;

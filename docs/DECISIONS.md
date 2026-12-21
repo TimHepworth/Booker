@@ -183,7 +183,7 @@ Tim's confirmation), **Superseded**.
 
 ### ADR-017: Direct charges on connected accounts, zero platform fee by default
 
-* **Status:** Proposed (account configuration confirmed in Phase 10)
+* **Status:** Accepted (Phase 10: Standard accounts, see ADR-077)
 * **Decision:** Customer payments are direct charges on the business's connected account;
   `ApplicationFeeBasisPoints` defaults to 0.
 * **Reason:** Spec §24 prefers the business as merchant; keeps SaaS revenue separate.
@@ -817,3 +817,76 @@ Tim's confirmation), **Superseded**.
   page; online checkout arrives with Stripe in Phase 10, and the plan page says so.
 * **Reason:** Spec §21–§22: prices and limits visible before sign-up, and usage visible to the owner, all driven by
   data so plans can change without code.
+
+### ADR-074: A webhook inbox of identities, not payloads, with a signalled worker
+
+* **Status:** Accepted (Phase 10)
+* **Decision:** Each endpoint verifies the signature with its own secret and a five-minute tolerance, then stores
+  only the event's identity (id, type, account, object type and id, created time) in `KB_StripeWebhookEvents`,
+  unique on the Stripe event id. A hosted worker is signalled at once and also wakes every minute; it claims
+  events with a lease, re-fetches the object from Stripe (ADR-016) and applies it through idempotent procedures
+  keyed on Stripe ids. Failures retry with exponential backoff (capped at six hours) and are `Dead` after eight
+  attempts, for the Phase 13 admin area. Events Booker does not use are marked `Ignored`.
+* **Reason:** Spec §23 idempotency and out-of-order tolerance, and nothing personal kept from a payload Booker
+  never needs.
+* **Consequences:** One Stripe read per relevant event. Duplicates are acknowledged and do nothing.
+
+### ADR-075: Subscription sync from Stripe's current state
+
+* **Status:** Accepted (Phase 10)
+* **Decision:** `active`/`trialing` are paid; `past_due` is a `GracePeriod` of `Stripe:GraceDays` (default 14)
+  that keeps its first end date; `incomplete` is kept but never replaces a live subscription; everything else
+  ends the subscription and the business falls back (ADR-072). The row for a Stripe subscription id is updated in
+  place; a new subscription becomes current unless it is not live while a live one exists, so an old
+  subscription's deletion arriving after its replacement changes nothing. When the effective plan changes,
+  entitlements are evicted and downgrade remediation (ADR-071) runs. New subscriptions start in Checkout;
+  upgrades, downgrades, interval changes and cancellation happen in the Customer Portal.
+* **Reason:** Spec §23: never activate from the redirect; handle duplicate and out-of-order events; downgrades
+  never delete data.
+
+### ADR-076: Stripe price ids come from configuration
+
+* **Status:** Accepted (Phase 10)
+* **Decision:** `Stripe:Prices` lists plan, currency, interval, price id and product id per environment. At
+  start-up they are linked to `KB_SubscriptionPlanPrices`; a price id already linked keeps mapping to its plan
+  even after it becomes legacy. Only public, non-legacy, priced rows with a Stripe price id can be bought.
+* **Reason:** Test and live mode have different ids; keeping them out of migrations lets each environment
+  configure its own and keeps historical prices for existing subscribers.
+
+### ADR-077: Standard connected accounts; the deposit policy stays in the template
+
+* **Status:** Accepted (Phase 10)
+* **Decision:** Businesses connect a Standard account through Stripe's hosted onboarding; payments are offered
+  only while charges are enabled and the `card_payments` capability is `active`. The deposit policy is the
+  `Deposits` capability (`defaultMode` None/Fixed/Percent/Full, `defaultValue`); the payments page edits it
+  through ordinary configuration overrides wherever the template lists those paths as overridable (the
+  fittings and studio templates do; salon fixes it at None). No industry is named in code.
+* **Alternatives:** A platform-wide rule making deposits overridable for every business. Rejected: it would put
+  booking policy outside the template, against the core architectural test.
+* **Consequences:** A template that should let businesses take deposits says so in a new template version.
+
+### ADR-078: Paid bookings hold, then confirm only by webhook; late money goes back
+
+* **Status:** Accepted (Phase 10)
+* **Decision:** A booking that needs money is created as an engine reservation (15-minute hold), a
+  `KB_PaymentCheckouts` row records the server-computed amount, and Checkout runs on the connected account
+  (direct charge, application fee from `Stripe:ApplicationFeeBasisPoints`, default 0). Only
+  `checkout.session.completed` (re-fetched) records the payment and confirms. Because Stripe sessions last at
+  least 30 minutes, the worker expires the session of any checkout whose hold has ended; the customer's cancel
+  return expires it at once. A payment that still arrives for a released hold, or whose confirmation is refused
+  (for example by a plan limit), is refunded in full automatically and the return page says so. Group-session
+  payments are not offered yet (the page says payment is unavailable).
+* **Reason:** Spec §24 steps 1–8 and "paid bookings do not confirm without verified payment".
+* **Consequences:** The engine is unchanged: payments drive it through `CreateAsync(AsReservation)`,
+  `ConfirmReservationAsync` and `ReleaseReservationAsync`.
+
+### ADR-079: Refunds recorded first, settled by Stripe
+
+* **Status:** Accepted (Phase 10)
+* **Decision:** A refund row is created under a lock that refuses more than the payment minus pending and
+  succeeded refunds, then Stripe is called with an idempotency key from that row. Stripe's answer and later
+  `refund.*`/`charge.refund.updated` events update it; refunds made in the business's Stripe dashboard are
+  added from those events, resolved to the tenant through the payment intent and the account. Only succeeded
+  refunds count towards `RefundedAmount`.
+* **Reason:** Spec §24 payment and refund history, with concurrent requests unable to over-refund.
+

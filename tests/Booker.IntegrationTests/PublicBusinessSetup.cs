@@ -10,7 +10,7 @@ using Microsoft.Extensions.DependencyInjection;
 namespace Booker.IntegrationTests;
 
 /// <summary>A business set up from its industry's template, as onboarding does, with every default service bookable online.</summary>
-internal sealed record PublicBusinessSetup(int TenantId, long OwnerUserId, string Slug, IReadOnlyDictionary<string, int> ServiceIds)
+internal sealed record PublicBusinessSetup(int TenantId, long OwnerUserId, string Slug, IReadOnlyDictionary<string, int> ServiceIds, TestOwner? Owner = null)
 {
     public static async Task<PublicBusinessSetup> CreateAsync(IServiceProvider services, string industryCode, CancellationToken ct, string? extraStaff = null)
     {
@@ -71,6 +71,6 @@ internal sealed record PublicBusinessSetup(int TenantId, long OwnerUserId, strin
             }
         }
 
-        return new PublicBusinessSetup(tenant, world.Owner.UserId, world.Owner.Slug, serviceIds);
+        return new PublicBusinessSetup(tenant, world.Owner.UserId, world.Owner.Slug, serviceIds, world.Owner);
     }
 }

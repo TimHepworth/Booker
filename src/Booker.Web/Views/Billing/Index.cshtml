@@ -1,0 +1,165 @@
+@model BillingPageViewModel
+@{
+    Layout = "_AppLayout";
+    ViewData["Title"] = L["Billing.Title"];
+    var set = Model.Entitlements;
+    var culture = System.Globalization.CultureInfo.CurrentCulture;
+}
+<div class="kb-page-header">
+    <h1 class="h4 mb-0">@L["Billing.Title"]</h1>
+    <a class="btn btn-outline-primary" href="/app/plan">@L["Billing.SeePlan"]</a>
+</div>
+@if (!Model.Enabled)
+{
+    <div class="alert alert-info" role="status" data-kb-billing-unavailable>@L["Billing.Unavailable"]</div>
+}
+@if (Model.Waiting)
+{
+    <div class="alert alert-info d-flex align-items-center gap-3" data-kb-billing-waiting data-kb-poll="@Model.StatusUrl" data-kb-poll-while="Waiting">
+        <div class="spinner-border spinner-border-sm" aria-hidden="true"></div>
+        <div>
+            <p class="mb-0" role="status">@L["Billing.Waiting"]</p>
+            <p class="small mb-0" data-kb-poll-timeout hidden>@L["Billing.WaitingLong"]</p>
+        </div>
+    </div>
+}
+else if (Model.CheckoutResult == "success")
+{
+    <div class="alert alert-success" role="status" data-kb-billing-done>@L["Billing.Done", L["Plan.Name." + set.PlanCode]]</div>
+}
+else if (Model.CheckoutResult == "cancelled")
+{
+    <div class="alert alert-secondary" role="status">@L["Billing.Cancelled"]</div>
+}
+<div class="row g-3">
+    <div class="col-lg-5">
+        <section class="card kb-card h-100" aria-labelledby="kb-billing-current">
+            <div class="card-body">
+                <h2 class="h6 mb-3" id="kb-billing-current">@L["Plan.Current"]</h2>
+                <p class="h4 mb-2" data-kb-plan="@set.PlanCode">@L["Plan.Name." + set.PlanCode]</p>
+                @if (set.StatusCode is { } status && !set.IsFallback)
+                {
+                    <p class="mb-2"><span class="badge text-bg-secondary" data-kb-plan-status>@L["Plan.Status." + status]</span></p>
+                }
+                @if (set.GraceEndsUtc is { } grace && !set.IsFallback)
+                {
+                    <p class="small mb-2" data-kb-billing-grace>@L["Billing.Grace", grace.ToString("d", culture)]</p>
+                }
+                @if (Model.Enabled && Model.HasCustomer)
+                {
+                    <form method="post" asp-antiforgery="true" action="/app/billing/portal" class="mt-3">
+                        <button type="submit" class="btn btn-outline-primary" data-kb-billing-portal>@L["Billing.Manage"]</button>
+                        <p class="small text-body-secondary mt-2 mb-0">@L["Billing.ManageHelp"]</p>
+                    </form>
+                }
+            </div>
+        </section>
+    </div>
+    <div class="col-lg-7">
+        <section class="card kb-card h-100" aria-labelledby="kb-billing-plans">
+            <div class="card-body">
+                <h2 class="h6 mb-3" id="kb-billing-plans">@(Model.HasLiveSubscription ? L["Billing.ChangePlan"] : L["Billing.ChoosePlan"])</h2>
+                @if (Model.HasLiveSubscription)
+                {
+                    <p class="small text-body-secondary">@L["Billing.ChangeHelp"]</p>
+                }
+                <ul class="list-unstyled mb-0">
+                    @foreach (var plan in Model.PaidPlans)
+                    {
+                        var monthly = Model.Price(plan, "Month");
+                        var yearly = Model.Price(plan, "Year");
+                        <li class="border rounded p-3 mb-2" data-kb-billing-plan="@plan.Code">
+                            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                                <div>
+                                    <p class="fw-semibold mb-0">@L["Plan.Name." + plan.Code]</p>
+                                    <p class="small text-body-secondary mb-0">
+                                        @if (monthly is not null)
+                                        {
+                                            <span>@L["Billing.PerMonth", Money.Format(monthly.Amount, Model.CurrencyCode)]</span>
+                                        }
+                                        @if (yearly is not null)
+                                        {
+                                            <span> · @L["Billing.PerYear", Money.Format(yearly.Amount, Model.CurrencyCode)]</span>
+                                        }
+                                    </p>
+                                </div>
+                                @if (plan.Code == set.PlanCode && Model.HasLiveSubscription)
+                                {
+                                    <span class="badge text-bg-success">@L["Billing.CurrentBadge"]</span>
+                                }
+                                else if (Model.Enabled)
+                                {
+                                    <div class="d-flex gap-2">
+                                        @foreach (var (interval, price) in new[] { ("Month", monthly), ("Year", yearly) })
+                                        {
+                                            if (price is null)
+                                            {
+                                                continue;
+                                            }
+                                            <form method="post" asp-antiforgery="true" action="/app/billing/checkout">
+                                                <input type="hidden" name="plan" value="@plan.Code" />
+                                                <input type="hidden" name="interval" value="@interval" />
+                                                <button type="submit" class="btn btn-sm @(interval == "Month" ? "btn-primary" : "btn-outline-primary")"
+                                                        data-kb-billing-buy="@plan.Code-@interval">
+                                                    @L["Billing.Buy." + interval]<span class="visually-hidden"> @L["Plan.Name." + plan.Code]</span>
+                                                </button>
+                                            </form>
+                                        }
+                                    </div>
+                                }
+                            </div>
+                        </li>
+                    }
+                </ul>
+            </div>
+        </section>
+    </div>
+    <div class="col-12">
+        <section class="card kb-card" aria-labelledby="kb-billing-invoices">
+            <div class="card-body">
+                <h2 class="h6 mb-3" id="kb-billing-invoices">@L["Billing.Invoices"]</h2>
+                @if (Model.Invoices.Count == 0)
+                {
+                    <p class="text-body-secondary mb-0" data-kb-invoices-empty>@L["Billing.NoInvoices"]</p>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table align-middle mb-0" data-kb-invoices>
+                            <thead>
+                                <tr>
+                                    <th scope="col">@L["Billing.Invoice.Date"]</th>
+                                    <th scope="col">@L["Billing.Invoice.Number"]</th>
+                                    <th scope="col">@L["Billing.Invoice.Amount"]</th>
+                                    <th scope="col">@L["Billing.Invoice.Status"]</th>
+                                    <th scope="col"><span class="visually-hidden">@L["Billing.Invoice.Links"]</span></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var invoice in Model.Invoices)
+                                {
+                                    <tr data-kb-invoice="@invoice.StripeInvoiceId">
+                                        <td>@invoice.CreatedUtc.ToString("d", culture)</td>
+                                        <td>@(invoice.Number ?? "—")</td>
+                                        <td>@Money.Format(invoice.StatusCode == "paid" ? invoice.AmountPaid : invoice.AmountDue, invoice.CurrencyCode)</td>
+                                        <td><span class="badge text-bg-secondary">@L["Billing.InvoiceStatus." + invoice.StatusCode]</span></td>
+                                        <td class="text-end">
+                                            @if (invoice.HostedInvoiceUrl is { } hosted)
+                                            {
+                                                <a href="@hosted" rel="noopener noreferrer" target="_blank">@L["Billing.Invoice.View"]</a>
+                                            }
+                                            @if (invoice.InvoicePdfUrl is { } pdf)
+                                            {
+                                                <a class="ms-2" href="@pdf" rel="noopener noreferrer" target="_blank">@L["Billing.Invoice.Pdf"]</a>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </section>
+    </div>
+</div>

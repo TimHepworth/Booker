@@ -2,6 +2,7 @@ using Booker.Application.Booking;
 using Booker.Application.Configuration;
 using Booker.Application.Entitlements;
 using Booker.Application.Management;
+using Booker.Application.Payments;
 using Booker.Domain.Booking;
 using Booker.Domain.Configuration;
 using Booker.Domain.Exceptions;
@@ -25,6 +26,7 @@ public sealed class PublicBookingService(
     AppointmentBookingService engine,
     IAppointmentRepository appointments,
     ISubscriptionEntitlementService entitlements,
+    CustomerPaymentService payments,
     TimeProvider clock)
 {
     /// <summary>How far ahead a search for times looks at once.</summary>
@@ -161,17 +163,24 @@ public sealed class PublicBookingService(
     }
 
     /// <summary>
-    /// Books the choice for the customer. The time, the price and every rule are checked again by the engine; a
-    /// booking that needs a payment is refused until online payment exists (Phase 10).
+    /// Books the choice for the customer. The time, the price and every rule are checked again by the engine. A
+    /// booking that needs a deposit or full payment is held as a temporary reservation and the customer is sent to
+    /// Stripe Checkout on the business's account (spec §24); only the verified payment confirms it. Payment needs
+    /// <paramref name="paymentUrls"/> (where Stripe returns the customer) and a business able to take payments.
     /// </summary>
-    public async Task<PublicConfirmation> BookAsync(PublicCatalogue catalogue, PublicChoice choice, PublicDetails details, CancellationToken cancellationToken = default)
+    public async Task<PublicConfirmation> BookAsync(
+        PublicCatalogue catalogue, PublicChoice choice, PublicDetails details, Func<long, (Uri Success, Uri Cancel)>? paymentUrls = null,
+        CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(catalogue);
         ArgumentNullException.ThrowIfNull(choice);
         ArgumentNullException.ThrowIfNull(details);
         var quote = await QuoteAsync(catalogue, choice, cancellationToken).ConfigureAwait(false);
-        if (quote.Deposit > 0)
+        var needsPayment = quote.Deposit > 0;
+        if (needsPayment && (quote.Session is not null || paymentUrls is null
+                             || !await payments.CanAcceptPaymentsAsync(catalogue.Business.TenantId, cancellationToken).ConfigureAwait(false)))
         {
+            // Joining a group session with a payment is not offered online yet (ADR-078).
             throw new DomainValidationException("PublicBooking.PaymentUnavailable");
         }
 
@@ -208,10 +217,32 @@ public sealed class PublicBookingService(
             Attendees = [attendee],
             AddressId = ids.AddressId,
             FieldValues = details.FieldValues,
+            AsReservation = needsPayment,
         };
         var result = await engine.CreateAsync(request, cancellationToken).ConfigureAwait(false);
         var booked = quote with { Price = result.Plan.PriceAmount, EndUtc = result.Plan.EndUtc };
-        return new PublicConfirmation(result.AppointmentId, result.PublicId, result.BookingReference, ids.CustomerId, booked, result.Plan.StatusCode);
+        var confirmation = new PublicConfirmation(result.AppointmentId, result.PublicId, result.BookingReference, ids.CustomerId, booked, result.Plan.StatusCode);
+        if (!needsPayment)
+        {
+            return confirmation;
+        }
+
+        // The amount is the engine's, worked out again from the price it booked.
+        var due = BookingPricingService.Deposit(configuration, result.Plan.PriceAmount);
+        var kind = result.Plan.PriceAmount is { } total && due >= total ? "Full" : "Deposit";
+        try
+        {
+            var (checkoutId, url) = await payments.StartCheckoutAsync(
+                tenantId, result.AppointmentId, ids.CustomerId, kind, due, catalogue.Business.CurrencyCode,
+                catalogue.Business.DisplayName + " · " + quote.Service.Name + " · " + result.BookingReference, details.Email.Trim(), paymentUrls!, cancellationToken)
+                .ConfigureAwait(false);
+            return confirmation with { PaymentCheckoutId = checkoutId, PaymentUrl = url, Quote = booked with { Deposit = due } };
+        }
+        catch (Exception exception) when (exception is StripeGatewayException or DomainValidationException)
+        {
+            await engine.ReleaseReservationAsync(tenantId, result.AppointmentId, CancellationToken.None).ConfigureAwait(false);
+            throw new DomainValidationException("PublicBooking.PaymentUnavailable", exception);
+        }
     }
 
     /// <summary>The customer's booking for the manage page; null when it is not theirs or not found.</summary>
