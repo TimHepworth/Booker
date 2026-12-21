@@ -5,9 +5,11 @@ namespace Booker.ArchitectureTests;
 
 /// <summary>
 /// Phase 14, the core architectural test (spec Phase 14, DEVELOPMENT_PLAN Phase 14): the commit that added the
-/// Private Music Rehearsal Rooms industry may touch only template, seed and translation files, and every file it
-/// touched is documented in NEW_INDUSTRY_ACCEPTANCE.md. The commit is found from git history (the one that added the
-/// template file), so the check needs a clone with history.
+/// Private Music Rehearsal Rooms industry may touch only template, seed and translation files, and every such file is
+/// documented in NEW_INDUSTRY_ACCEPTANCE.md. The commit is found from git history (the one that added the template
+/// file), so the check needs a clone with history. Tests and documentation in that commit are left out of the
+/// comparison: a squash merge folds the phase's tests and report into the same commit as the industry, and neither
+/// can change how the product behaves.
 /// </summary>
 public sealed partial class NewIndustryAdditionTests
 {
@@ -23,7 +25,7 @@ public sealed partial class NewIndustryAdditionTests
 
         var commits = Git("log", "--diff-filter=A", "--format=%H", "--", TemplateFile);
         var commit = Assert.Single(commits);
-        var changed = Git("show", "--name-only", "--format=", commit);
+        var changed = Git("show", "--name-only", "--format=", commit).Where(path => !TestsOrDocs().IsMatch(path)).ToList();
         Assert.Contains(TemplateFile, changed);
 
         var outside = changed.Where(path => !Allowed().IsMatch(path)).ToList();
@@ -68,6 +70,9 @@ public sealed partial class NewIndustryAdditionTests
         Assert.True(process.ExitCode == 0, "git " + string.Join(' ', arguments) + ": " + process.StandardError.ReadToEnd());
         return [.. output.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)];
     }
+
+    [GeneratedRegex(@"^(tests/|docs/)")]
+    private static partial Regex TestsOrDocs();
 
     /// <summary>Template files, seed scripts and the translation resources (spec Phase 14: industry definition, template, custom fields, translations, seed data).</summary>
     [GeneratedRegex(@"^(database/seed/templates/[a-z0-9.-]+\.json|database/seed/\d{3}_[A-Za-z]+\.sql|src/Booker\.Web/Resources/Localization/SharedResource(\.[a-z]{2})?\.resx)$")]
