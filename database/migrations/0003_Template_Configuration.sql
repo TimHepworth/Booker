@@ -267,7 +267,9 @@ CREATE TABLE dbo.KB_TenantTemplateOverrides
     ModifiedByUserId  BIGINT          NOT NULL,
     CONSTRAINT PK_KB_TenantTemplateOverrides PRIMARY KEY CLUSTERED (TenantId, OverridePath),
     CONSTRAINT FK_KB_TenantTemplateOverrides_Tenant FOREIGN KEY (TenantId) REFERENCES dbo.KB_Tenants (TenantId),
-    CONSTRAINT CK_KB_TenantTemplateOverrides_Json CHECK (ISJSON(ValueJson, VALUE) = 1)
+    -- One JSON value of any kind (number, string, true/false, object or array). Wrapping it in an object keeps this
+    -- check on the one-argument ISJSON, which works below compatibility level 160 (ISJSON(x, VALUE) needs 160).
+    CONSTRAINT CK_KB_TenantTemplateOverrides_Json CHECK (ISJSON(N'{"v":' + ValueJson + N'}') = 1)
 );
 GO
 
