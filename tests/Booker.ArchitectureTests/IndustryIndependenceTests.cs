@@ -46,6 +46,21 @@ public sealed partial class IndustryIndependenceTests
         Assert.True(offenders.Count == 0, "Branches on industry or template code in: " + string.Join(", ", offenders));
     }
 
+    [Fact]
+    public void Booking_engine_knows_nothing_of_subscriptions_industries_or_templates()
+    {
+        // ARCHITECTURE §7.1 and §9.3: the engine sees a BookingConfiguration of flags and numbers. Limits reach it only
+        // through IBookingCommandGuard and the capability filter, never by plan, industry or template name.
+        var engineFolders = new[] { Path.Combine("src", "Booker.Application", "Booking"), Path.Combine("src", "Booker.Domain", "Booking") };
+        var offenders = engineFolders
+            .SelectMany(folder => Directory.EnumerateFiles(Path.Combine(Source.Root, folder), "*.cs", SearchOption.AllDirectories))
+            .Where(f => EngineForbidden().IsMatch(File.ReadAllText(f)))
+            .Select(Source.Relative)
+            .ToList();
+
+        Assert.True(offenders.Count == 0, "Booking engine files that refer to entitlements, plans, industries or templates: " + string.Join(", ", offenders));
+    }
+
     private static IEnumerable<string> TemplateCodes() =>
         Directory.EnumerateFiles(Path.Combine(Source.Root, "database", "seed", "templates"), "*.json")
             .Select(f => JsonNode.Parse(File.ReadAllText(f))!["template"]!["code"]!.GetValue<string>());
@@ -55,6 +70,9 @@ public sealed partial class IndustryIndependenceTests
 
     [GeneratedRegex(@"^\s*\(\d+,\s*'(?<code>[A-Za-z]+)'", RegexOptions.Multiline)]
     private static partial Regex SeedRow();
+
+    [GeneratedRegex(@"Entitlement|SubscriptionPlan|""(Standard|Professional)""|\bIndustry(Id|Code)\b|\bTemplateCode\b|TemplateVersionId|CategoryCode")]
+    private static partial Regex EngineForbidden();
 
     [GeneratedRegex(@"(IndustryCode|TemplateCode|CategoryCode)\s*(==\s*""|!=\s*""|\.Equals\(\s*""|is\s+""|switch)")]
     private static partial Regex IdentityBranch();

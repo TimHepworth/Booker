@@ -406,3 +406,83 @@ Tim's confirmation), **Superseded**.
 * **Consequences:** Tim's server is 2019 RTM; later cumulative updates fixed UTF-8 collation bugs, so
   applying the latest CU is recommended.
 
+### ADR-040: The engine plans from a configuration of flags, with one planner for booking and availability
+
+* **Status:** Accepted (Phase 4)
+* **Decision:** `IBookingConfigurationProvider` turns the resolved configuration (template, overrides,
+  subscription filter) into a `BookingConfiguration` record of flags and numbers. `BookingPlanner` loads the
+  services, resources and calendars once (`KB_SP_Availability_GetContext`, one round trip), then `PlanAt` builds
+  requirements, allocates staff and resources, checks hours and prices the booking in memory. Creating, moving and
+  finding free times all call `PlanAt`, so a free time shown is one the engine will accept. Business rules fail with
+  `DomainValidationException` reason codes (`Booking.*`).
+* **Reason:** One code path for every behaviour; tests can give the engine any configuration without a template.
+* **Consequences:** Availability is advisory; `KB_SP_Appointment_CheckConflicts` is authoritative (ADR-042).
+
+### ADR-041: Requirement offsets, and one staff team per booking
+
+* **Status:** Accepted (Phase 4)
+* **Decision:** A service requirement can hold its staff or resource from `OffsetMinutes` after the service
+  starts, for `DurationMinutes` (null = to the end). The same staff member (or team, when a requirement asks
+  for more than one) serves every staff requirement of a booking. Services on one booking run one after another.
+  Preparation and clean-up widen the blocked time of the first and last part of each service; travel widens
+  staff blocks on both sides.
+* **Reason:** Processing time (for example a colour developing) frees the stylist without industry code, and
+  the customer keeps one person.
+* **Consequences:** `KB_TT_ServiceRequirement` was recreated with the two columns (migration 0005 drops and the
+  runner recreates the two procedures that use it). The service screen keeps existing offsets when it saves;
+  there is no screen to edit offsets yet.
+
+### ADR-042: One conflict-check procedure; exclusive owners and pooled resources
+
+* **Status:** Accepted (Phase 4)
+* **Decision:** `KB_SP_Appointment_CheckConflicts` locks the staff rows, then the resource rows
+  (`UPDLOCK, ROWLOCK, HOLDLOCK`, key order), and counts overlapping active allocations whose hold has not
+  expired, ignoring the appointment being changed. Staff and resources of a type that is not pooled hold one
+  booking at a time (their capacity is the number of people a space holds). Pooled resources hold up to their
+  capacity in units at any moment. The create, update and status procedures call it inside their transaction.
+  Overlap scans are bounded by a 48-hour maximum block. Errors: 51001 `Staff.<id>` / `Resource.<id>`, 51002.
+* **Reason:** Spec §15 concurrency: two requests can never both take the same capacity. The integration tests
+  send 20 identical plans straight to the procedure at once: exactly one succeeds (three for a pool of three).
+* **Consequences:** `BookingRules.AllowDoubleBookingByStaff` lets staff-made bookings overlap a staff member;
+  resources are always checked.
+
+### ADR-043: Temporary reservations are an appointment status
+
+* **Status:** Accepted (Phase 4)
+* **Decision:** A reservation is an appointment in status `Reserved` with `HoldExpiresUtc` (15 minutes by
+  default); its allocations carry the same expiry and stop counting the moment it passes. Confirming
+  (`ChangeStatus` to the public initial status) after expiry re-checks the allocations and fails with 51004
+  if they were taken. `KB_SP_Appointment_ReleaseExpiredHolds` cancels expired reservations in batches. The
+  separate `ConfirmReservation`/`ReleaseReservation` procedures in DATABASE §7 are not needed: the service
+  methods `ConfirmReservationAsync` and `ReleaseReservationAsync` use the status procedure.
+* **Reason:** One status machine, one history, one outbox event stream.
+
+### ADR-044: Prices are calculated on the server from the most specific rate
+
+* **Status:** Accepted (Phase 4)
+* **Decision:** For each service on a booking the rate is the resource's own price for that service
+  (`KB_ServiceResources.PriceOverride`), else the staff member's (`KB_StaffServices.PriceOverride`), else the
+  service price. `PerHour` charges the rate per unit (`TimeBasedPricing.unitMinutes`, 60 by default), in whole
+  units when `roundUp` is set. Deposits follow `Deposits.defaultMode` and never exceed the price. When a service
+  has rows in `KB_ServiceResources`, only those resources can be used for it. Prices and durations are copied
+  to `KB_AppointmentServices` at booking time.
+* **Reason:** Spec §18 and §24: never trust browser prices. Rehearsal rooms and studios need a rate per room.
+
+### ADR-045: Clock-change rules for local times
+
+* **Status:** Accepted (Phase 4)
+* **Decision:** `BookingClock.ToUtc` moves a local time skipped by the spring clock change to the first valid
+  instant after the gap, and reads a local time that happens twice in autumn as the first (summer-time)
+  occurrence. Working hours, opening hours and closures are applied in the location's time zone (the business's
+  when there is no location). Working time of consecutive days joins up, so appointments can cross midnight.
+* **Reason:** ARCHITECTURE §7.8. Tested for London and Paris in both directions.
+
+### ADR-046: The booking engine is frozen
+
+* **Status:** Accepted (Phase 4)
+* **Decision:** After the review in [ENGINE_FREEZE_REVIEW.md](ENGINE_FREEZE_REVIEW.md), changes to
+  `Booker.Application.Booking`, `Booker.Domain.Booking`, the appointment procedures and tables follow spec §42:
+  an ADR, generic tests, `EngineFreezeReviewTests` still passing for every category, and a review of each
+  modified file.
+* **Reason:** New industries must be added by configuration only (CLAUDE.md core architectural test).
+
