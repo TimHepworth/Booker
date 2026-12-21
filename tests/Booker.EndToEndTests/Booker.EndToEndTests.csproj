@@ -22,6 +22,7 @@
     <Compile Include="..\Booker.IntegrationTests\SqlServerFixture.cs" Link="Shared\SqlServerFixture.cs" />
     <Compile Include="..\Booker.IntegrationTests\BookerWebFactory.cs" Link="Shared\BookerWebFactory.cs" />
     <Compile Include="..\Booker.IntegrationTests\FakeStripe.cs" Link="Shared\FakeStripe.cs" />
+    <Compile Include="..\Booker.IntegrationTests\FakeSmsProvider.cs" Link="Shared\FakeSmsProvider.cs" />
     <Compile Include="..\Booker.IntegrationTests\TestData.cs" Link="Shared\TestData.cs" />
     <Compile Include="..\Booker.IntegrationTests\BookingWorld.cs" Link="Shared\BookingWorld.cs" />
     <Compile Include="..\Booker.IntegrationTests\PublicBusinessSetup.cs" Link="Shared\PublicBusinessSetup.cs" />

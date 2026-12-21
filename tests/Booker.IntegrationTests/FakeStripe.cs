@@ -264,6 +264,77 @@ public sealed class FakeStripe : IStripeBillingGateway, IConnectedAccountGateway
     public string CreditSessionFor(long purchaseId, int tenantId) =>
         CreditCheckouts.Single(e => e.Value.TenantId == tenantId && e.Value.PurchaseId == purchaseId).Key;
 
+    // --- Automatic SMS top-up: saved card and off-session payments ------------------------------------------------
+
+    public ConcurrentDictionary<string, (int TenantId, string CustomerId)> SetupCheckouts { get; } = new(StringComparer.Ordinal);
+
+    public ConcurrentDictionary<string, StripeSetupResult> SetupResults { get; } = new(StringComparer.Ordinal);
+
+    public ConcurrentDictionary<string, StripePaymentIntentSnapshot> PaymentIntents { get; } = new(StringComparer.Ordinal);
+
+    public ConcurrentBag<OffSessionPaymentRequest> OffSessionRequests { get; } = [];
+
+    /// <summary>What the next off-session charge does: succeeded, processing, requires_action or requires_payment_method.</summary>
+    public string OffSessionOutcome { get; set; } = "processing";
+
+    /// <summary>When set, the next off-session charge cannot reach Stripe.</summary>
+    public bool OffSessionUnreachable { get; set; }
+
+    public Task<StripeRedirect> CreateSetupCheckoutAsync(
+        int tenantId, string customerId, string currencyCode, Uri successUrl, Uri cancelUrl, string idempotencyKey, CancellationToken cancellationToken = default)
+    {
+        var id = _byIdempotencyKey.GetOrAdd(idempotencyKey, _ => NewId("cs"));
+        SetupCheckouts[id] = (tenantId, customerId);
+        PlatformSessions.TryAdd(id, new StripeCheckoutSnapshot(id, "setup", "open", "no_payment_required", null, null, customerId));
+        return Task.FromResult(new StripeRedirect(id, new Uri("https://checkout.stripe.com/c/setup/" + id)));
+    }
+
+    public Task<StripeSetupResult> GetSetupResultAsync(string sessionId, CancellationToken cancellationToken = default) =>
+        Task.FromResult(SetupResults.TryGetValue(sessionId, out var result)
+            ? result
+            : new StripeSetupResult(SetupCheckouts.TryGetValue(sessionId, out var setup) ? setup.CustomerId : null, null));
+
+    /// <summary>The owner finishes the setup Checkout: a card is saved. Returns the payment method id.</summary>
+    public string CompleteSetup(string sessionId)
+    {
+        var method = NewId("pm");
+        PlatformSessions[sessionId] = PlatformSessions[sessionId] with { Status = "complete" };
+        SetupResults[sessionId] = new StripeSetupResult(SetupCheckouts[sessionId].CustomerId, method);
+        return method;
+    }
+
+    public string SetupSessionFor(int tenantId) => SetupCheckouts.Single(e => e.Value.TenantId == tenantId).Key;
+
+    public Task<StripePaymentIntentSnapshot> CreateOffSessionPaymentAsync(OffSessionPaymentRequest request, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        if (OffSessionUnreachable)
+        {
+            throw new StripeGatewayException("Stripe could not be reached.");
+        }
+
+        var id = _byIdempotencyKey.GetOrAdd(request.IdempotencyKey, _ => NewId("pi"));
+        OffSessionRequests.Add(request);
+        var declined = OffSessionOutcome is "requires_payment_method" or "requires_action";
+        var intent = PaymentIntents.GetOrAdd(id, _ => new StripePaymentIntentSnapshot(
+            id, OffSessionOutcome, request.Amount, OffSessionOutcome == "succeeded" ? request.Amount : 0m, request.CurrencyCode,
+            declined ? (OffSessionOutcome == "requires_action" ? "authentication_required" : "card_declined") : null));
+        return Task.FromResult(intent);
+    }
+
+    public Task<StripePaymentIntentSnapshot> GetPaymentIntentAsync(string paymentIntentId, CancellationToken cancellationToken = default) =>
+        PaymentIntents.TryGetValue(paymentIntentId, out var intent) ? Task.FromResult(intent) : throw Missing("payment_intent");
+
+    /// <summary>Stripe finishes a processing payment intent (succeeded, or requires_payment_method when declined).</summary>
+    public void SettlePaymentIntent(string paymentIntentId, string status)
+    {
+        var intent = PaymentIntents[paymentIntentId];
+        PaymentIntents[paymentIntentId] = intent with
+        {
+            Status = status, AmountReceived = status == "succeeded" ? intent.Amount : 0m, ErrorCode = status == "succeeded" ? null : "card_declined",
+        };
+    }
+
     private static StripeGatewayException Missing(string what) => new("invalid_request_error/resource_missing: " + what);
 
     // --- Webhooks -------------------------------------------------------------------------------------------------

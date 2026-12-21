@@ -1,0 +1,263 @@
+@using Booker.Application.Notifications
+@model SmsSettingsPageViewModel
+@{
+    Layout = "_AppLayout";
+    ViewData["Title"] = L["Sms.Settings.Title"];
+    var culture = System.Globalization.CultureInfo.CurrentCulture;
+    var s = Model.Settings;
+    string Hours(int minutes) => (minutes / 60m).ToString("0.##", culture);
+}
+<div class="kb-page-header">
+    <div>
+        <h1 class="h4 mb-1">@L["Sms.Settings.Title"]</h1>
+        <p class="text-body-secondary mb-0">@L["Sms.Settings.Intro"]</p>
+    </div>
+    <a class="btn btn-outline-primary" href="/app/sms" data-kb-sms-credits-link>
+        <i class="bi bi-wallet2" aria-hidden="true"></i> @L["Sms.Settings.Credits", Model.Balance.AvailableCredits.ToString("N0", culture)]
+    </a>
+</div>
+<partial name="_SmsLowBalance" model="Model.Warning" />
+<div class="row g-3">
+    <div class="col-xl-6">
+        <section class="card kb-card h-100" aria-labelledby="kb-sms-messages" data-kb-sms-messages>
+            <div class="card-body">
+                <h2 class="h6 mb-1" id="kb-sms-messages">@L["Sms.Settings.Messages"]</h2>
+                <p class="small text-body-secondary">@L["Sms.Settings.MessagesHelp"]</p>
+                <form method="post" asp-antiforgery="true" action="/app/sms/settings">
+                    @foreach (var (name, value) in new[] { ("confirmations", s.ConfirmationsEnabled), ("reminders", s.RemindersEnabled), ("reschedules", s.ReschedulesEnabled), ("cancellations", s.CancellationsEnabled) })
+                    {
+                        <div class="form-check form-switch mb-2">
+                            <input class="form-check-input" type="checkbox" role="switch" id="kb-sms-@name" name="@name" value="true" checked="@value" data-kb-sms-kind="@name" />
+                            <label class="form-check-label" for="kb-sms-@name">@L["Sms.Settings.Kind." + name]</label>
+                        </div>
+                        <input type="hidden" name="@name" value="false" />
+                    }
+                    <div class="mt-3 mb-3">
+                        <label class="form-label" for="kb-sms-sender">@L["Sms.Settings.SenderId"]</label>
+                        <input class="form-control" id="kb-sms-sender" name="senderId" value="@s.SenderId" maxlength="11" autocomplete="off" aria-describedby="kb-sms-sender-help" data-kb-sms-sender />
+                        <p class="form-text" id="kb-sms-sender-help">@L["Sms.Settings.SenderIdHelp"]</p>
+                    </div>
+                    <button type="submit" class="btn btn-primary" data-kb-sms-save>@L["Common.Save"]</button>
+                </form>
+            </div>
+        </section>
+    </div>
+    <div class="col-xl-6">
+        <section class="card kb-card mb-3" aria-labelledby="kb-sms-reminders" data-kb-sms-reminders>
+            <div class="card-body">
+                <h2 class="h6 mb-1" id="kb-sms-reminders">@L["Sms.Settings.Reminders"]</h2>
+                <p class="small text-body-secondary">@L["Sms.Settings.RemindersHelp"]</p>
+                @if (s.Rules.Count == 0)
+                {
+                    <p class="text-body-secondary" data-kb-sms-no-rules>@L["Sms.Settings.NoReminders"]</p>
+                }
+                else
+                {
+                    <ul class="list-unstyled mb-3">
+                        @foreach (var rule in s.Rules.OrderByDescending(r => r.LeadMinutes))
+                        {
+                            <li class="d-flex justify-content-between align-items-center py-2 border-bottom" data-kb-sms-rule="@rule.LeadMinutes">
+                                <span>@L["Sms.Settings.HoursBefore", Hours(rule.LeadMinutes)]</span>
+                                <form method="post" asp-antiforgery="true" action="/app/sms/settings/reminders/@rule.Id/remove">
+                                    <button type="submit" class="btn btn-sm btn-outline-primary" data-kb-sms-rule-remove="@rule.LeadMinutes">
+                                        @L["Common.Remove"]<span class="visually-hidden"> @L["Sms.Settings.HoursBefore", Hours(rule.LeadMinutes)]</span>
+                                    </button>
+                                </form>
+                            </li>
+                        }
+                    </ul>
+                }
+                @if (s.Rules.Count < 5)
+                {
+                    <form method="post" asp-antiforgery="true" action="/app/sms/settings/reminders" class="row g-2 align-items-end">
+                        <div class="col-auto">
+                            <label class="form-label" for="kb-sms-hours">@L["Sms.Settings.AddReminderHours"]</label>
+                            <input class="form-control" id="kb-sms-hours" name="hours" type="number" min="0.5" max="168" step="0.5" required data-kb-sms-hours />
+                        </div>
+                        <div class="col-auto">
+                            <button type="submit" class="btn btn-outline-primary" data-kb-sms-add-rule>@L["Sms.Settings.AddReminder"]</button>
+                        </div>
+                    </form>
+                }
+            </div>
+        </section>
+        <section class="card kb-card" aria-labelledby="kb-sms-thresholds" data-kb-sms-thresholds>
+            <div class="card-body">
+                <h2 class="h6 mb-1" id="kb-sms-thresholds">@L["Sms.Settings.LowBalance"]</h2>
+                <p class="small text-body-secondary">@L["Sms.Settings.LowBalanceHelp"]</p>
+                <form method="post" asp-antiforgery="true" action="/app/sms/settings/thresholds">
+                    <label class="form-label" for="kb-sms-threshold-list">@L["Sms.Settings.Thresholds"]</label>
+                    <input class="form-control" id="kb-sms-threshold-list" name="thresholds" value="@Model.ThresholdsText" inputmode="numeric" aria-describedby="kb-sms-threshold-help" data-kb-sms-threshold-input />
+                    <p class="form-text" id="kb-sms-threshold-help">@L["Sms.Settings.ThresholdsHelp"]</p>
+                    <button type="submit" class="btn btn-outline-primary" data-kb-sms-threshold-save>@L["Common.Save"]</button>
+                </form>
+            </div>
+        </section>
+    </div>
+    <div class="col-12">
+        <section class="card kb-card" aria-labelledby="kb-sms-wording-title" id="kb-sms-wording" data-kb-sms-wording data-kb-sms-non-gsm-label="@L["Sms.Preview.NonGsm", "{0}"]">
+            <div class="card-body">
+                <h2 class="h6 mb-1" id="kb-sms-wording-title">@L["Sms.Settings.Wording"]</h2>
+                <p class="small text-body-secondary mb-1">@L["Sms.Settings.WordingHelp"]</p>
+                <p class="small mb-3"><span class="text-body-secondary">@L["Sms.Settings.Tokens"]</span> @foreach (var token in SmsMessageFormatter.SmsTokens) { <code class="me-2">@token</code> }</p>
+                <div class="row g-3">
+                    @foreach (var template in Model.Templates.OrderBy(t => Array.IndexOf(NotificationKinds.Sms.ToArray(), t.Kind)).ThenBy(t => t.Culture, StringComparer.Ordinal))
+                    {
+                        var preview = Model.Previews[(template.Kind, template.Culture)];
+                        var id = $"kb-sms-t-{template.Kind}-{template.Culture}".ToLowerInvariant();
+                        <div class="col-lg-6" data-kb-sms-template="@template.Kind" data-kb-sms-culture="@template.Culture">
+                            <form method="post" asp-antiforgery="true" action="/app/sms/settings/templates" class="border rounded p-3 h-100 d-flex flex-column">
+                                <input type="hidden" name="kind" value="@template.Kind" />
+                                <input type="hidden" name="culture" value="@template.Culture" />
+                                <label class="form-label fw-semibold" for="@id">
+                                    @L["Sms.Settings.Kind." + template.Kind] · @L["Sms.Settings.Culture." + template.Culture]
+                                    @if (template.IsCustom)
+                                    {
+                                        <span class="badge text-bg-secondary ms-1" data-kb-sms-custom>@L["Sms.Settings.Custom"]</span>
+                                    }
+                                </label>
+                                <textarea class="form-control" id="@id" name="body" rows="3" maxlength="1000" lang="@template.Culture[..2]"
+                                          data-kb-sms-preview-source data-kb-sms-preview-culture="@template.Culture" aria-describedby="@id-preview @id-stats">@template.Body</textarea>
+                                <div class="kb-sms-preview small mt-2 p-2 rounded bg-body-tertiary" id="@id-preview" lang="@template.Culture[..2]">
+                                    <span class="visually-hidden">@L["Sms.Preview.Label"]</span>
+                                    <span data-kb-sms-preview-text>@preview.Text</span>
+                                </div>
+                                <p class="small text-body-secondary mt-1 mb-2" id="@id-stats" aria-live="polite" data-kb-sms-preview-stats
+                                   data-kb-sms-segments="@preview.Info.Segments" data-kb-sms-encoding="@preview.Info.Encoding">
+                                    @L["Sms.Preview.Summary", preview.Info.Characters, L["Sms.Encoding." + preview.Info.Encoding].Value, preview.Info.Segments, preview.Info.Credits]
+                                    @if (preview.Info.NonGsmCharacters.Count > 0)
+                                    {
+                                        <span class="d-block" data-kb-sms-non-gsm>@L["Sms.Preview.NonGsm", string.Join(" ", preview.Info.NonGsmCharacters)]</span>
+                                    }
+                                </p>
+                                <div class="mt-auto d-flex gap-2">
+                                    <button type="submit" class="btn btn-sm btn-primary">@L["Common.Save"]</button>
+                                    @if (template.IsCustom)
+                                    {
+                                        <button type="submit" name="reset" value="true" class="btn btn-sm btn-outline-secondary">@L["Sms.Settings.UseDefault"]</button>
+                                    }
+                                </div>
+                            </form>
+                        </div>
+                    }
+                </div>
+            </div>
+        </section>
+    </div>
+    <div class="col-xl-6">
+        <section class="card kb-card h-100" aria-labelledby="kb-sms-auto-title" id="kb-sms-auto" data-kb-sms-auto="@(s.AutoTopUpEnabled ? "on" : "off")">
+            <div class="card-body">
+                <h2 class="h6 mb-1" id="kb-sms-auto-title">@L["Sms.Auto.Title"]</h2>
+                <p class="small text-body-secondary">@L["Sms.Auto.Help"]</p>
+                @if (Model.CardResult == "saved")
+                {
+                    <div class="alert alert-info small" role="status" data-kb-sms-card-saved>@L["Sms.Auto.CardSaving"]</div>
+                }
+                @if (s.AutoTopUpPausedReason is not null)
+                {
+                    <div class="alert alert-warning small" role="status" data-kb-sms-auto-paused>@L["Sms.Auto.Paused"]</div>
+                }
+                <p class="small mb-2" data-kb-sms-card="@(s.HasPaymentMethod ? "saved" : "none")">
+                    <i class="bi bi-credit-card" aria-hidden="true"></i>
+                    @(s.HasPaymentMethod ? L["Sms.Auto.CardOnFile"] : L["Sms.Auto.NoCard"])
+                </p>
+                @if (Model.StripeEnabled)
+                {
+                    <form method="post" asp-antiforgery="true" action="/app/sms/settings/card" class="mb-3">
+                        <button type="submit" class="btn btn-sm btn-outline-primary" data-kb-sms-card-setup>@(s.HasPaymentMethod ? L["Sms.Auto.ReplaceCard"] : L["Sms.Auto.AddCard"])</button>
+                    </form>
+                }
+                else
+                {
+                    <p class="small text-body-secondary" data-kb-sms-auto-unavailable>@L["Billing.Unavailable"]</p>
+                }
+                @if (s.HasPaymentMethod)
+                {
+                    <form method="post" asp-antiforgery="true" action="/app/sms/settings/auto-top-up">
+                        <div class="form-check form-switch mb-3">
+                            <input class="form-check-input" type="checkbox" role="switch" id="kb-sms-auto-enabled" name="enabled" value="true" checked="@s.AutoTopUpEnabled" data-kb-sms-auto-enabled />
+                            <label class="form-check-label" for="kb-sms-auto-enabled">@L["Sms.Auto.Enable"]</label>
+                        </div>
+                        <input type="hidden" name="enabled" value="false" />
+                        <div class="row g-2">
+                            <div class="col-sm-6">
+                                <label class="form-label" for="kb-sms-auto-threshold">@L["Sms.Auto.Threshold"]</label>
+                                <input class="form-control" id="kb-sms-auto-threshold" name="threshold" type="number" min="0" max="100000" value="@(s.AutoTopUpThreshold ?? 20)" />
+                            </div>
+                            <div class="col-sm-6">
+                                <label class="form-label" for="kb-sms-auto-package">@L["Sms.Auto.Package"]</label>
+                                <select class="form-select" id="kb-sms-auto-package" name="package">
+                                    @foreach (var offer in Model.Offers.Where(o => o.CanBuy))
+                                    {
+                                        <option value="@offer.Code" selected="@(offer.Code == s.AutoTopUpPackageCode)">@L["Sms.PackageCredits", offer.Credits.ToString("N0", culture)] · @Money.Format(offer.Amount, offer.CurrencyCode)</option>
+                                    }
+                                </select>
+                            </div>
+                            <div class="col-sm-6">
+                                <label class="form-label" for="kb-sms-auto-limit">@L["Sms.Auto.MonthlyLimit", Model.CurrencyCode]</label>
+                                <input class="form-control" id="kb-sms-auto-limit" name="monthlyLimit" type="number" min="1" step="0.01" value="@(s.AutoTopUpMonthlyLimit?.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) ?? "50")" />
+                            </div>
+                            <div class="col-sm-6">
+                                <label class="form-label" for="kb-sms-auto-max">@L["Sms.Auto.MaxPerMonth"]</label>
+                                <input class="form-control" id="kb-sms-auto-max" name="maxPerMonth" type="number" min="1" max="31" value="@(s.AutoTopUpMaxPerMonth ?? 2)" />
+                            </div>
+                        </div>
+                        <div class="form-check mt-3">
+                            <input class="form-check-input" type="checkbox" id="kb-sms-auto-notify" name="notify" value="true" checked="@(s.AutoTopUpNotify || !s.AutoTopUpEnabled)" />
+                            <label class="form-check-label" for="kb-sms-auto-notify">@L["Sms.Auto.Notify"]</label>
+                        </div>
+                        <input type="hidden" name="notify" value="false" />
+                        <div class="form-check mt-2">
+                            <input class="form-check-input" type="checkbox" id="kb-sms-auto-consent" name="consent" value="true" data-kb-sms-auto-consent />
+                            <label class="form-check-label small" for="kb-sms-auto-consent">@L["Sms.Auto.Consent"]</label>
+                        </div>
+                        <input type="hidden" name="consent" value="false" />
+                        @if (s.AutoTopUpConsentUtc is { } consented)
+                        {
+                            <p class="form-text">@L["Sms.Auto.ConsentedOn", consented.ToString("d", culture)]</p>
+                        }
+                        <button type="submit" class="btn btn-primary mt-3" data-kb-sms-auto-save>@L["Common.Save"]</button>
+                    </form>
+                }
+            </div>
+        </section>
+    </div>
+    <div class="col-xl-6">
+        <section class="card kb-card h-100" aria-labelledby="kb-sms-sent" data-kb-sms-recent>
+            <div class="card-body">
+                <h2 class="h6 mb-3" id="kb-sms-sent">@L["Sms.Settings.Recent"]</h2>
+                @if (Model.History.Count == 0)
+                {
+                    <p class="text-body-secondary mb-0" data-kb-sms-recent-empty>@L["Sms.Settings.NoRecent"]</p>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table table-sm align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th scope="col">@L["Sms.Col.Date"]</th>
+                                    <th scope="col">@L["Sms.Col.Message"]</th>
+                                    <th scope="col">@L["Sms.Col.Customer"]</th>
+                                    <th scope="col">@L["Sms.Col.Status"]</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model.History)
+                                {
+                                    var state = item.MessageStatus ?? item.Status;
+                                    <tr data-kb-sms-notification="@item.Kind" data-kb-sms-notification-status="@state">
+                                        <td>@((item.CompletedUtc ?? item.ScheduledForUtc).ToString("g", culture))</td>
+                                        <td>@L["Sms.Settings.Kind." + item.Kind]</td>
+                                        <td>@item.CustomerName</td>
+                                        <td><span class="badge @(state is "Failed" or "Undelivered" or "FailedInsufficientCredits" ? "text-bg-danger" : "text-bg-secondary")">@L["Sms.State." + state]</span></td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </section>
+    </div>
+</div>

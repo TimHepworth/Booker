@@ -52,6 +52,8 @@ public sealed class BookerWebFactory(string appConnectionString) : WebApplicatio
             services.AddSingleton<IConnectedAccountGateway>(sp => sp.GetRequiredService<FakeStripe>());
             services.AddSingleton<ICustomerPaymentGateway>(sp => sp.GetRequiredService<FakeStripe>());
             services.AddSingleton<ICreditPurchaseGateway>(sp => sp.GetRequiredService<FakeStripe>());
+            services.AddSingleton<FakeSmsProvider>();
+            services.AddSingleton<Booker.Application.Notifications.ISmsProvider>(sp => sp.GetRequiredService<FakeSmsProvider>());
         });
     }
 

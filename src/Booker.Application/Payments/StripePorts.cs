@@ -93,12 +93,34 @@ public interface IStripeBillingGateway
     Task<StripeInvoiceSnapshot> GetInvoiceAsync(string invoiceId, CancellationToken cancellationToken = default);
 }
 
-/// <summary>SMS credit purchases on the platform account (spec §25): one-time payments with a Stripe price per package.</summary>
+/// <summary>An off-session charge for an automatic SMS top-up, with the card the owner saved for it (spec §29).</summary>
+public sealed record OffSessionPaymentRequest(
+    int TenantId, long PurchaseId, string CustomerId, string PaymentMethodId, decimal Amount, string CurrencyCode, string IdempotencyKey);
+
+/// <summary>A payment intent: Status succeeded, processing, requires_payment_method, requires_action, canceled ...</summary>
+public sealed record StripePaymentIntentSnapshot(string Id, string Status, decimal Amount, decimal AmountReceived, string CurrencyCode, string? ErrorCode);
+
+/// <summary>What a completed setup-mode Checkout saved: the customer and its new card.</summary>
+public sealed record StripeSetupResult(string? CustomerId, string? PaymentMethodId);
+
+/// <summary>SMS credit purchases on the platform account (spec §25, §29): one-time payments with a Stripe price per
+/// package, and off-session automatic top-ups with a card saved through setup-mode Checkout.</summary>
 public interface ICreditPurchaseGateway
 {
     Task<StripeRedirect> CreateCreditCheckoutAsync(CreditCheckoutRequest request, CancellationToken cancellationToken = default);
 
     Task<StripeChargeSnapshot> GetChargeAsync(string chargeId, CancellationToken cancellationToken = default);
+
+    Task<StripeRedirect> CreateSetupCheckoutAsync(
+        int tenantId, string customerId, string currencyCode, Uri successUrl, Uri cancelUrl, string idempotencyKey, CancellationToken cancellationToken = default);
+
+    Task<StripeSetupResult> GetSetupResultAsync(string sessionId, CancellationToken cancellationToken = default);
+
+    /// <summary>Charges the saved card without the owner present. A declined card or one that needs authentication
+    /// comes back as a payment intent that did not succeed, not as an exception.</summary>
+    Task<StripePaymentIntentSnapshot> CreateOffSessionPaymentAsync(OffSessionPaymentRequest request, CancellationToken cancellationToken = default);
+
+    Task<StripePaymentIntentSnapshot> GetPaymentIntentAsync(string paymentIntentId, CancellationToken cancellationToken = default);
 }
 
 /// <summary>The business's own Stripe account (Stripe Connect).</summary>

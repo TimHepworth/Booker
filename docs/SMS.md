@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Document status | Phase 0 design, awaiting review. Implemented in Phases 11–12 |
+| Document status | Implemented in Phases 11 (wallet, purchases) and 12 (messages, alerts, automatic top-up) |
 | Related | [ARCHITECTURE.md](ARCHITECTURE.md) §11, [DATABASE.md](DATABASE.md) §4.11, [PRICING.md](PRICING.md) |
 
 ---
@@ -152,67 +152,109 @@ UCS-2, which more than halves the characters per segment. Consequences:
 
 ---
 
-## 5. Reminders and messages
+## 5. Reminders and messages (as built, Phase 12)
 
-* Businesses configure reminder rules (`KB_SmsReminderRules`): enabled, lead times (defaults
-  24 h and 2 h), channel, templates per culture, optional sender id, and customer contact
-  preferences.
-* Event flow: booking procedures write `AppointmentCreated/Rescheduled/Cancelled/StatusChanged`
-  to `KB_OutboxEvents` → the notification scheduler creates or cancels `KB_NotificationQueue`
-  rows with idempotency key `{tenant}:{appointment}:{rule}:{channel}:{scheduledForUtc}` → the
-  dispatch worker sends when due.
-* **Immediately before sending**, the worker re-reads the appointment. It skips if the
-  appointment is cancelled, moved (its replacement notification exists), in the past, or the
-  customer opted out.
-* Message types initially: confirmation, reminder, cancellation, rescheduling. **Transactional
-  only**; marketing is out of scope.
-* Content never includes internal notes, confidential service names (`ConfidentialDetails`
-  capability) or health information. Templates use safe tokens: `{BusinessName}`, `{Date}`,
-  `{Time}`, `{StaffFirstName}`, `{ManageLink}`.
-* Language: the customer's preferred culture, else the tenant default.
-* Status tracking: Pending → Submitted → Sent → Delivered / Failed / Undelivered, from the
-  provider's status callbacks (`/webhooks/sms/twilio`, signature-validated).
+### 5.1 What a business sets
+
+`/app/sms/settings` (permission `Sms.Purchase`, every plan; spec §27):
+
+* **Which messages go out**: booking confirmation, reminders, appointment moved, appointment cancelled. Every kind
+  is **off** until the business switches it on (`KB_SmsSettings`), so no business spends credits by surprise.
+* **Reminder lead times** (`KB_SmsReminderRules`): half an hour to 7 days, at most five, defaults 24 h and 2 h.
+  Removing a rule withdraws its pending reminders.
+* **Wording** in English and French per kind (`KB_NotificationTemplates`; a `NULL` tenant row is the platform
+  default, a tenant row overrides it; saving the default text or an empty body removes the override). Tokens:
+  `{BusinessName}`, `{Date}`, `{Time}`, `{StaffFirstName}`, `{CustomerFirstName}`. An unknown token is left as
+  written so the owner sees it in the preview. There is no `{ManageLink}` token yet (section 9).
+* **Live preview** (spec §26): as the owner types, the server renders the template with a sample appointment
+  (next Tuesday 14:30, business time zone) and returns characters, encoding, segments and credits, and the
+  characters that forced Unicode. Requests are debounced and stale answers ignored (`sms-preview.js`).
+* **Sender id** (optional): 3–11 letters, digits or spaces with at least one letter; otherwise the configured
+  Twilio number or Messaging Service sends.
+* **Customer consent and language**: the existing customer `SmsReminders` flag (default on, editable on the
+  customer page) and `PreferredCulture`. French if the customer's language is French, otherwise the business's
+  language if French, otherwise English. A customer with no valid mobile number, archived or opted out gets nothing.
+
+### 5.2 Flow
+
+```
+booking procedures ──► KB_OutboxEvents ──► KB_SP_Notification_ScheduleFromOutbox ──┐
+                                                                                     ├─► KB_NotificationQueue ──► NotificationDispatcher ──► ISmsProvider
+KB_Appointments + rules ──► KB_SP_Notification_PlanReminders (48 h horizon) ────────┘            │                       │
+                                                                                     KB_SmsMessages ◄─┘        status callback / status check
+```
+
+* `NotificationWorker` (Web, every 30 s, `Booker:Jobs:NotificationIntervalSeconds`) calls
+  `SmsAutomationService.RunOnceAsync`: outbox → queue, plan reminders, low-balance check, automatic top-ups,
+  send what is due, check messages with no final status. Every step is a stored procedure or the dispatcher and
+  is safe to repeat or to run on several instances (application locks on the scheduler and planner; queue claims
+  with `UPDLOCK, READPAST` and a lease).
+* **Outbox events**: `AppointmentCreated` (Pending/Confirmed), `AppointmentStatusChanged` from `Reserved` (a paid
+  hold confirmed) and `AttendeeAdded` queue a confirmation; `AppointmentCancelled` and `AttendeeCancelled` a
+  cancellation; `AppointmentRescheduled` a "moved" message. Cancel, move, status change, expiry and attendee
+  cancellation withdraw pending reminders that no longer match. Events older than a day send nothing.
+* **Reminders** are planned set-based for appointments within the horizon: one per active rule and attending
+  customer, idempotency key `sms:rem:{tenant}:{appointment}:{rule}:{customer}:{start}`, so a moved appointment
+  gets new reminders and the old keys never match again. A reminder is **never planned once stale**, that is
+  once less than half its lead time remains (a 24 h reminder for a booking made 6 h ahead is not sent).
+* **Immediately before sending** (`NotificationDispatcher.SkipReason`): the kind is still on, the rule still
+  exists, the appointment exists and is Pending or Confirmed (a cancellation message excepted), the customer
+  still attends, the start time is the one queued, the appointment has not started, the message is not stale
+  (reminders at half the lead time, other kinds at the start), the customer still accepts SMS and has a valid
+  number. Otherwise the item is `Skipped` with the reason.
+* **Sending** (section 4.3): render, calculate segments, create the `KB_SmsMessages` row (one per queue item),
+  **reserve** credits (reference `sms:{message}:{attempt}`), mark `Submitting`, submit. Accepted → `Submitted`
+  and **consume**. Provider unavailable (network, 429, 5xx, credentials) → **release**, retry with backoff up to
+  5 attempts. Refused (invalid number, opted out) → **release**, `Failed`. A message found `Submitting` after a
+  crash is failed and its credits returned rather than risk sending twice.
+* **Statuses** (spec §27): Pending → Submitted → Sent → Delivered / Failed / Undelivered, recorded with every
+  provider event in `KB_SmsDeliveryEvents`; a status never moves backwards. Callbacks arrive at
+  `/webhooks/sms/{provider}`; messages with no final status after 10 minutes are asked about (up to 3 days).
+* **Billed segments** are settled once the status is final (`SettleUsage`): Twilio's `num_segments`, or **0** for
+  `failed` (Twilio does not charge a message that never left). `undelivered` was charged and is **not refunded**
+  (spec §26).
+* **Content**: transactional only; templates carry no internal notes or service details. Logs hold ids, never
+  numbers or text.
 
 ---
 
-## 6. Low balance and failed reminders
+## 6. Low balance and failed messages (as built, Phase 12)
 
-* Default thresholds 50, 20 and 0 credits; configurable per tenant.
-* After any balance change, `KB_SP_SmsBalanceNotification_Evaluate` finds thresholds that were
-  crossed downward and are **armed**, disarms them and queues an **email** plus a dashboard
-  warning ("Your SMS balance is running low. You have 20 credits remaining.") with a direct
-  purchase link. SMS credits are never used for these alerts.
-* Thresholds re-arm when the balance rises above them (after a top-up), so alerts are not
-  repeated and are not lost.
-* If a reminder can't be sent for lack of credits: the queue item is marked
-  `FailedInsufficientCredits`, the business is notified (email + dashboard), no negative balance
-  is created, the item is not silently discarded, and it is **not** sent after a later top-up if
-  its send window has passed (default: a reminder is stale once less than half of its lead time
-  remains).
-
----
-
-## 7. Automatic top-up
-
-* Disabled by default. Only a BusinessOwner can enable it, which records consent (user, time,
-  wording version) in `KB_SmsSettings`.
-* Enabling runs a Stripe Checkout in `setup` mode (or reuses the saved subscription payment
-  method with explicit consent) to save a payment method for off-session use.
-* Settings: trigger threshold, package, payment method, monthly spending limit, maximum
-  automatic purchases per month, notification preferences.
-* When available credits fall below the threshold, a job (`AutoTopUpCheck`) with idempotency
-  key `autotopup:{tenant}:{yyyy-MM}:{sequence}` checks limits and creates an off-session
-  PaymentIntent on the platform account. Only one auto top-up can be in flight per tenant
-  (`KB_SmsCreditPurchases` filtered unique index on `IsAutomatic = 1 AND Status = Pending`).
-* Credits are added by the `payment_intent.succeeded` webhook only. On failure (for example
-  authentication required), auto top-up pauses and the owner is emailed to update the payment
-  method.
-* Can be disabled at any time; disabling cancels pending checks but not payments already
-  succeeded.
+* Thresholds per business in `KB_SmsBalanceNotifications` (defaults 50, 20 and 0; up to five, 0–100 000,
+  editable on the settings page).
+* `KB_SP_SmsBalanceNotification_EvaluateAll` runs every pass, set-based: thresholds the balance has risen above
+  are **re-armed**; armed thresholds it has fallen to are disarmed and **one email** per business is queued
+  (the lowest threshold crossed, the balance, a link to `/app/sms`). Never an SMS, so no credits are used.
+* The **dashboard** and the SMS settings page show a warning while the balance is at or below a threshold, once
+  the business has any SMS kind switched on, with a purchase link and the number of messages not sent for lack
+  of credits in the last 7 days.
+* A message that cannot be reserved is `FailedInsufficientCredits` (the message row is `Failed`, `NoCredits`):
+  nothing is sent, the balance never goes negative, the item stays visible in recent messages, the owners get one
+  "messages not sent" email per day at most, and it is **never sent after a later top-up** (it would be stale).
 
 ---
 
-## 8. Provider abstraction
+## 7. Automatic top-up (as built, Phase 12)
+
+* **Off by default** (spec §29). The owner saves a card through Stripe Checkout in **setup mode** on the platform
+  account (`/app/sms/settings/card`); the verified `checkout.session.completed` webhook stores the payment method
+  (`KB_SP_SmsAutoTopUp_SetPaymentMethod`). Switching on needs that card and an explicit authorisation tick;
+  consent time, user and wording version (`2026-12-v1`) are recorded and audited.
+* Settings: trigger level, package (one with a Stripe price), monthly spending limit (at least one package),
+  maximum top-ups per month, email after each top-up. Can be switched off at any time.
+* `KB_SP_SmsAutoTopUp_Begin` finds businesses below their level with no automatic purchase in flight (filtered
+  unique index `UX_KB_SmsCreditPurchases_OneAutoPending`), checks this calendar month's count and spending (UTC)
+  and inserts a `Pending` automatic purchase. `SmsAutomationService` charges it off-session
+  (`PaymentIntent`, `off_session`, `confirm`, idempotency key `kb-autotopup-{tenant}-{purchase}`).
+* Credits are added **only** by the `payment_intent.succeeded` webhook, after re-fetching the intent and checking
+  amount and currency (`purchase:{intent}` ledger key, `AutoTopUp` kind). A decline or a card that needs the
+  cardholder (`requires_payment_method`, `requires_action`, `canceled`) closes the purchase, **pauses** automatic
+  top-up and emails the owners; saving the settings again resumes it. Stripe unreachable closes the attempt and
+  the next pass tries again.
+
+---
+
+## 8. Provider abstraction (as built, Phase 12)
 
 ```csharp
 public interface ISmsProvider
@@ -220,10 +262,26 @@ public interface ISmsProvider
     string ProviderCode { get; }
     Task<SmsSubmitResult> SubmitAsync(SmsSubmitRequest request, CancellationToken ct);
     Task<SmsStatusResult> GetStatusAsync(string providerMessageId, CancellationToken ct);
-    bool TryParseStatusCallback(HttpRequest request, out SmsStatusCallback callback); // Web adapter
+    bool TryParseStatusCallback(Uri url, IReadOnlyDictionary<string, string> form, string? signature, out SmsStatusResult status);
 }
 ```
 
-Twilio is the first implementation (Infrastructure). Provider-specific behaviour (smart encoding
-off, status callback URL, sender id rules) stays inside the adapter. A `LoggingSmsProvider` that
-writes to the database instead of sending is used in Development and tests.
+* **Twilio** (`TwilioSmsProvider`, Infrastructure, plain `HttpClient`): `POST /2010-04-01/Accounts/{sid}/Messages.json`
+  with `To`, `Body`, `From` (sender id or `Sms:Twilio:FromNumber`) or `MessagingServiceSid`, `StatusCallback` and
+  `SmartEncoded=false`. Error 21610 marks the customer as opted out (`SmsReminders` off). Callbacks are checked
+  with `X-Twilio-Signature` (HMAC-SHA1 over the URL Booker gave, built from `Notifications:PublicBaseUrl`, and the
+  sorted form) and the account sid.
+* Used when `Sms:Twilio:AccountSid` is set. Credentials come from configuration or environment secrets only
+  (`Sms__Twilio__AccountSid`, `Sms__Twilio__AuthToken`, `Sms__Twilio__FromNumber` or
+  `Sms__Twilio__MessagingServiceSid`), never source control.
+* Otherwise `DevelopmentSmsProvider` keeps the last 200 messages in memory and reports them delivered; nothing
+  leaves the machine. Tests use a scripted `FakeSmsProvider`.
+
+---
+
+## 9. Not yet built
+
+* A `{ManageLink}` token (the public manage link is signed in the Web layer; it would need a data-protection
+  service the dispatcher can call).
+* Email reminders to customers (the queue and templates support an Email channel; only business emails are sent).
+* An admin view of messages, failures and provider variance (Phase 13).

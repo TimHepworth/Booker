@@ -16,6 +16,7 @@ public sealed partial class StripeWebhookProcessor(
     IStripeBillingGateway billing,
     CustomerPaymentService customerPayments,
     Sms.SmsCreditService smsCredits,
+    Notifications.SmsAutomationService smsAutomation,
     SubscriptionService subscriptions,
     ISubscriptionEntitlementService entitlements,
     IOptions<StripeCommerceOptions> options,
@@ -82,6 +83,12 @@ public sealed partial class StripeWebhookProcessor(
         {
             case "checkout.session.completed" or "checkout.session.async_payment_succeeded" or "checkout.session.expired":
                 var session = await billing.GetCheckoutSessionAsync(objectId, cancellationToken).ConfigureAwait(false);
+                if (session.Mode == "setup")
+                {
+                    // A card saved for automatic SMS top-ups (spec §29).
+                    return item.EventType == "checkout.session.completed" && await smsAutomation.ApplySetupAsync(objectId, cancellationToken).ConfigureAwait(false);
+                }
+
                 if (session.Mode == "payment")
                 {
                     // SMS credits (spec §25): added only from the session as Stripe reports it now.
@@ -97,6 +104,8 @@ public sealed partial class StripeWebhookProcessor(
                 return true;
             case "checkout.session.async_payment_failed":
                 return await smsCredits.FailCheckoutAsync(objectId, cancellationToken).ConfigureAwait(false);
+            case "payment_intent.succeeded" or "payment_intent.payment_failed" or "payment_intent.canceled":
+                return await smsAutomation.ApplyPaymentIntentAsync(objectId, cancellationToken).ConfigureAwait(false);
             case "charge.refunded":
                 return await smsCredits.ApplyChargeRefundAsync(objectId, cancellationToken).ConfigureAwait(false);
             case "customer.subscription.created" or "customer.subscription.updated" or "customer.subscription.deleted"

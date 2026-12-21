@@ -1,4 +1,4 @@
-# Testing Stripe (Phases 10 and 11)
+# Testing Stripe and Twilio (Phases 10 to 12)
 
 Booker's Stripe code is tested at two levels:
 
@@ -106,3 +106,28 @@ dotnet test --project tests/Booker.EndToEndTests    --filter-class "Booker.EndTo
    "Not completed" and nothing is added.
 7. Pay with a delayed method (for example a test SEPA debit in EUR, once EUR prices exist): credits arrive only on
    `async_payment_succeeded`.
+
+## 7. Automatic SMS top-up (Phase 12)
+
+1. Add `payment_intent.succeeded`, `payment_intent.payment_failed` and `payment_intent.canceled` to the platform
+   endpoint's events (setup-mode sessions arrive as `checkout.session.completed`, already listed).
+2. Switch on any SMS message kind, open **SMS messages**, choose **Save a card with Stripe** and use
+   `4242 4242 4242 4242`. Back on KeyBooker the card shows as saved once the webhook is processed.
+3. Set the level to 20, the package to 100 credits, a monthly limit of £10 and 2 top-ups per month, tick the
+   authorisation and save. Bring the balance below 20 (or start with 0): within one worker pass (30 s) a payment
+   intent appears in the dashboard; credits arrive only with `payment_intent.succeeded`, once (resend the event to
+   check). An email confirms it if asked for.
+4. Bring the balance below 20 again: the monthly limit (£10, one Sms100 is £5.50) allows one more; a third is not
+   attempted this month.
+5. Save card `4000 0000 0000 0341` (attaches, then declines) or `4000 0027 6000 3184` (needs authentication):
+   the top-up fails, nothing is added, automatic top-up pauses and the owners get an email. Saving the settings
+   again resumes it.
+
+## 8. Twilio (Phase 12)
+
+Set `Sms__Twilio__AccountSid`, `Sms__Twilio__AuthToken` and `Sms__Twilio__FromNumber` (or
+`Sms__Twilio__MessagingServiceSid`) as environment secrets, and `Notifications__PublicBaseUrl` to the public address
+Twilio can call back (for example an ngrok URL in development); status callbacks go to
+`{PublicBaseUrl}/webhooks/sms/twilio` and are rejected unless Twilio's signature matches that exact URL. Twilio's
+test credentials accept the magic numbers (`+15005550006` as sender); a trial account only sends to verified
+numbers. `api.twilio.com` must be allowed by the network.

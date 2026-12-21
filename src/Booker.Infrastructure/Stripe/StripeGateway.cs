@@ -127,6 +127,93 @@ public sealed class StripeGateway(IOptions<StripeKeys> keys) : IStripeBillingGat
                 charge.Id, charge.PaymentIntentId, StripeMoney.FromMinor(charge.Amount, currency), StripeMoney.FromMinor(charge.AmountRefunded, currency), currency);
         });
 
+    public Task<StripeRedirect> CreateSetupCheckoutAsync(
+        int tenantId, string customerId, string currencyCode, Uri successUrl, Uri cancelUrl, string idempotencyKey, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(successUrl);
+        ArgumentNullException.ThrowIfNull(cancelUrl);
+        var tenant = tenantId.ToString(CultureInfo.InvariantCulture);
+        return CallAsync(async () =>
+        {
+            // Setup mode saves a card for later off-session use (automatic SMS top-up, spec §29); nothing is charged.
+            var session = await new SessionService(client.Value).CreateAsync(new SessionCreateOptions
+            {
+                Mode = "setup",
+                Customer = customerId,
+                Currency = currencyCode.ToLowerInvariant(),
+                ClientReferenceId = tenant,
+                SetupIntentData = new SessionSetupIntentDataOptions { Metadata = new Dictionary<string, string> { ["kb_tenant_id"] = tenant, ["kb_purpose"] = "sms_auto_topup" } },
+                Metadata = new Dictionary<string, string> { ["kb_tenant_id"] = tenant, ["kb_purpose"] = "sms_auto_topup" },
+                SuccessUrl = successUrl.ToString(),
+                CancelUrl = cancelUrl.ToString(),
+            }, new RequestOptions { IdempotencyKey = idempotencyKey }, cancellationToken).ConfigureAwait(false);
+            return new StripeRedirect(session.Id, new Uri(session.Url));
+        });
+    }
+
+    public Task<StripeSetupResult> GetSetupResultAsync(string sessionId, CancellationToken cancellationToken = default) =>
+        CallAsync(async () =>
+        {
+            var session = await new SessionService(client.Value).GetAsync(
+                sessionId, new SessionGetOptions { Expand = ["setup_intent"] }, cancellationToken: cancellationToken).ConfigureAwait(false);
+            if (session.Mode != "setup" || session.Status != "complete" || session.SetupIntent is not { Status: "succeeded" } intent)
+            {
+                return new StripeSetupResult(session.CustomerId, null);
+            }
+
+            return new StripeSetupResult(session.CustomerId ?? intent.CustomerId, intent.PaymentMethodId);
+        });
+
+    public async Task<StripePaymentIntentSnapshot> CreateOffSessionPaymentAsync(OffSessionPaymentRequest request, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        var metadata = new Dictionary<string, string>
+        {
+            ["kb_tenant_id"] = request.TenantId.ToString(CultureInfo.InvariantCulture),
+            ["kb_sms_purchase_id"] = request.PurchaseId.ToString(CultureInfo.InvariantCulture),
+            ["kb_purpose"] = "sms_auto_topup",
+        };
+        try
+        {
+            var intent = await new PaymentIntentService(client.Value).CreateAsync(new PaymentIntentCreateOptions
+            {
+                Amount = StripeMoney.ToMinor(request.Amount, request.CurrencyCode),
+                Currency = request.CurrencyCode.ToLowerInvariant(),
+                Customer = request.CustomerId,
+                PaymentMethod = request.PaymentMethodId,
+                OffSession = true,
+                Confirm = true,
+                Description = "KeyBooker SMS credits (automatic top-up)",
+                Metadata = metadata,
+            }, new RequestOptions { IdempotencyKey = request.IdempotencyKey }, cancellationToken).ConfigureAwait(false);
+            return Snapshot(intent);
+        }
+        catch (StripeException exception) when (exception.StripeError?.PaymentIntent is { } failed)
+        {
+            // A declined card, or one that needs the cardholder to authenticate, is an outcome rather than an error.
+            return Snapshot(failed) with { ErrorCode = exception.StripeError.DeclineCode ?? exception.StripeError.Code };
+        }
+        catch (StripeException exception)
+        {
+            throw new StripeGatewayException($"Stripe refused the request ({exception.StripeError?.Type ?? "error"}: {exception.StripeError?.Code ?? exception.HttpStatusCode.ToString()}).", exception);
+        }
+        catch (HttpRequestException exception)
+        {
+            throw new StripeGatewayException("Stripe could not be reached.", exception);
+        }
+    }
+
+    public Task<StripePaymentIntentSnapshot> GetPaymentIntentAsync(string paymentIntentId, CancellationToken cancellationToken = default) =>
+        CallAsync(async () => Snapshot(await new PaymentIntentService(client.Value).GetAsync(paymentIntentId, cancellationToken: cancellationToken).ConfigureAwait(false)));
+
+    private static StripePaymentIntentSnapshot Snapshot(PaymentIntent intent)
+    {
+        var currency = intent.Currency.ToUpperInvariant();
+        return new StripePaymentIntentSnapshot(
+            intent.Id, intent.Status, StripeMoney.FromMinor(intent.Amount, currency), StripeMoney.FromMinor(intent.AmountReceived, currency), currency,
+            intent.LastPaymentError?.DeclineCode ?? intent.LastPaymentError?.Code);
+    }
+
     // ------------------------------------------------------------------ Connect: the business's account
 
     public Task<string> CreateAccountAsync(int tenantId, string country, string? email, string idempotencyKey, CancellationToken cancellationToken = default) =>

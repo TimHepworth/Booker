@@ -949,3 +949,68 @@ Tim's confirmation), **Superseded**.
   from a screen arrive with the Phase 13 admin area; until then adjustments are a service method (audited,
   reason required, idempotent).
 * **Reason:** Spec §25: "prices are not hard-coded".
+
+### ADR-085: Every SMS kind is off until the business switches it on
+
+* **Status:** Accepted (Phase 12)
+* **Decision:** `KB_SmsSettings` is created with every business (and backfilled) with confirmations, reminders,
+  reschedules and cancellations all off, reminder rules of 24 h and 2 h, and low-balance thresholds 50, 20 and 0.
+  The customer's consent is the existing `SmsReminders` flag.
+* **Reason:** Messages cost the business credits; nothing should be spent before the owner chooses to.
+
+### ADR-086: Reminders are planned in the database, keyed by the appointment's start time
+
+* **Status:** Accepted (Phase 12)
+* **Decision:** Outbox events queue confirmations, cancellations and "moved" messages and withdraw reminders that no
+  longer match. Reminders are planned set-based by `KB_SP_Notification_PlanReminders` for a 48-hour horizon, one
+  per rule and attending customer, with the start time in the idempotency key. A reminder is stale, and never
+  planned or sent, once less than half its lead time remains; other kinds are stale at the start. The dispatcher
+  checks everything again just before sending.
+* **Reason:** Spec §27 (persisted, deduplicated, recalculated after changes, no reminder for a cancelled
+  appointment) and §28 (no stale sends after a later top-up), with no per-appointment timers to keep in step.
+
+### ADR-087: Credits are held before a message is submitted; a message is never submitted twice
+
+* **Status:** Accepted (Phase 12)
+* **Decision:** One `KB_SmsMessages` row per queue item. Credits are reserved before submission, consumed on
+  acceptance and released on refusal or a temporary failure (retried with backoff). A message found `Submitting`
+  after a crash is failed and its hold returned rather than resubmitted. Billed segments are settled when the
+  status is final: Twilio's count, or 0 for `failed` (not charged); `undelivered` is charged and not refunded.
+* **Reason:** Spec §26 and SMS.md §4.3; Twilio's message API has no idempotency key, so "maybe sent" must not
+  become "sent twice".
+
+### ADR-088: Low-balance warnings by email and on the dashboard, armed per threshold
+
+* **Status:** Accepted (Phase 12)
+* **Decision:** Thresholds are evaluated set-based on every worker pass; crossing one or more disarms them and
+  queues one email; rising above re-arms. The dashboard shows a warning from the current balance while the
+  business uses SMS. Messages not sent for lack of credits trigger at most one email a day.
+* **Reason:** Spec §28: no SMS used for alerts, no duplicate warnings, re-armed after top-up.
+
+### ADR-089: Automatic top-up uses a card saved through setup-mode Checkout and credits only from the webhook
+
+* **Status:** Accepted (Phase 12)
+* **Decision:** The owner saves a card with Stripe Checkout in setup mode on the platform account and ticks an
+  authorisation recorded with its wording version. A database procedure starts at most one automatic purchase per
+  business within the month's count and spending limits; it is charged off-session with an idempotency key from
+  the purchase. Only `payment_intent.succeeded`, re-fetched and matched to the purchase's amount and currency, adds
+  credits. A decline or authentication requirement pauses automatic top-up and emails the owners.
+* **Reason:** Spec §29: explicit consent, Stripe off-session payments, never credit before confirmation, no
+  duplicate top-ups, limits enforced, can be switched off.
+
+### ADR-090: The SMS provider is chosen by configuration; Twilio over plain HTTP
+
+* **Status:** Accepted (Phase 12)
+* **Decision:** `ISmsProvider` in Application; `TwilioSmsProvider` in Infrastructure uses `HttpClient` and Twilio's
+  REST API directly (no Twilio SDK), with smart encoding off and signed status callbacks. It is registered when
+  `Sms:Twilio:AccountSid` is set; otherwise an in-memory development provider is used.
+* **Reason:** Spec §27 (replaceable provider, Twilio first); one small dependency-free adapter is easy to test with
+  a scripted handler and keeps credentials out of source control.
+
+### ADR-091: Notification passes can be limited to one business
+
+* **Status:** Accepted (Phase 12)
+* **Decision:** The scheduler, planner, low-balance check, queue claim, automatic top-up and status check take an
+  optional `@OnlyTenantId`. The worker passes none; tests and support pass one.
+* **Reason:** Integration tests run side by side on one database; a pass for one test's business must not take
+  another test's outbox events or messages.
