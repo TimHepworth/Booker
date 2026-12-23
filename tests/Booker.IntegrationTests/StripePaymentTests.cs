@@ -244,6 +244,10 @@ public sealed class StripePaymentTests(SqlServerFixture sql)
         }
 
         Assert.Equal(20.00m, await kit.ScalarAsync<decimal>("SELECT RefundedAmount FROM dbo.KB_AppointmentPayments WHERE StripePaymentIntentId = @p0", intent));
+
+        // Phase 15: the business's payments reconcile after the whole flow.
+        using var scope = kit.Services.CreateScope();
+        Assert.Empty(await scope.ServiceProvider.GetRequiredService<PaymentReconciliationService>().CheckAsync(business.TenantId, Ct));
     }
 
     [Fact]

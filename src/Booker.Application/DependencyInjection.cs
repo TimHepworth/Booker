@@ -62,6 +62,7 @@ public static class DependencyInjection
         // Dashboard and platform administration (Phase 13).
         services.AddScoped<Dashboard.DashboardService>();
         services.AddScoped<Administration.AdministrationService>();
+        services.AddScoped<Payments.PaymentReconciliationService>();
         return services;
     }
 }

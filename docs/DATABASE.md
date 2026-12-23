@@ -652,6 +652,11 @@ As built in Phase 13: `KB_SP_Dashboard_GetSummary`; `KB_SP_PlatformAdministrator
 `KB_SP_NotificationQueue_ListFailures`; `KB_SP_SmsWallet_ListForAdmin`; `KB_SP_PlatformTransaction_List`;
 `KB_SP_AuditLog_List` (22). Both `SetStripeIds` procedures now only fill a missing Stripe price id (ADR-095).
 
+As built in Phase 15 (no migration): `KB_SP_Health_Check` (database time and latest migration, for the readiness
+probe); `KB_SP_PaymentReconciliation_Check` (read-only reconciliation of Stripe payments, SMS purchases, the wallet
+ledger, invoices and webhooks, ADR-102) (2). Permissions reviewed: `kb_app_executor` holds only EXECUTE on `KB_SP_`
+procedures and `KB_TT_` types (SECURITY_REVIEW).
+
 **Infrastructure**
 `KB_SP_OutboxEvent_Dequeue`, `KB_SP_OutboxEvent_MarkProcessed`, `KB_SP_Job_Enqueue`,
 `KB_SP_Job_Dequeue`, `KB_SP_Job_Complete`, `KB_SP_Job_Fail`, `KB_SP_NotificationQueue_*`.

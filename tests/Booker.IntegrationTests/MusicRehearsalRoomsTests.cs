@@ -22,6 +22,8 @@ public sealed class MusicRehearsalRoomsTests(SqlServerFixture sql)
     private const string Industry = "MusicRehearsalRooms";
     private const string Template = "studio.music-rehearsal";
 
+    private static readonly string[] TemplateTerms = ["Term.Resource", "Term.Appointment", "Term.Customer", "Term.Staff"];
+
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
     private IServiceProvider Services => sql.Web.Services;
@@ -66,7 +68,7 @@ public sealed class MusicRehearsalRoomsTests(SqlServerFixture sql)
         Assert.Equal(new TermForms("Session", "Sessions"), terms.Resolve(studio.Resolved, "Term.Appointment", "en-GB").Forms);
         Assert.Equal(new TermForms("Séance", "Séances"), terms.Resolve(studio.Resolved, "Term.Appointment", "fr-FR").Forms);
         Assert.Equal(new TermForms("Salle de répétition", "Salles de répétition"), terms.Resolve(studio.Resolved, "Term.ResourceType.RehearsalRoom", "fr-FR").Forms);
-        Assert.All(new[] { "Term.Resource", "Term.Appointment", "Term.Customer", "Term.Staff" },
+        Assert.All(TemplateTerms,
             key => Assert.Equal(TerminologySource.Template, terms.Resolve(studio.Resolved, key, "fr-FR").Source));
 
         // The custom fields came from the template, the musician count marked as the attendee count.

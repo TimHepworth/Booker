@@ -974,7 +974,8 @@ Rules (spec §40, §44):
 
 ## 17. Deployment overview
 
-Detailed in `DEPLOYMENT.md` (Phase 15). Architectural constraints decided now:
+Detailed in [DEPLOYMENT.md](DEPLOYMENT.md) (written in Phase 15, with health probes, a start-up configuration
+check, SMTP email, a shared key ring and payment reconciliation; ADR-099 to 103). Architectural constraints:
 
 * Environments: Development (local SQL Server or container), Staging, Production.
 * Database deployment: `tools/Booker.DbMigrate` applies the SQL files in `/database` under the

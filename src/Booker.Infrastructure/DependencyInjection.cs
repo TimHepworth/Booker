@@ -106,12 +106,22 @@ public static class DependencyInjection
         // Dashboard and platform administration (Phase 13).
         services.AddScoped<Booker.Application.Dashboard.IDashboardRepository, DashboardRepository>();
         services.AddScoped<Booker.Application.Administration.IAdministrationRepository, AdministrationRepository>();
+        services.AddScoped<Booker.Application.Payments.IPaymentReconciliationRepository, PaymentReconciliationRepository>();
 
         services.AddScoped<IUserStore<BookerUser>, BookerUserStore>();
         services.AddScoped<IRoleStore<BookerRole>, BookerRoleStore>();
 
+        // Email (Phase 15): an SMTP relay when one is configured, otherwise the development mailbox.
+        services.Configure<EmailOptions>(configuration.GetSection(EmailOptions.Section));
         services.AddSingleton<DevelopmentMailbox>();
-        services.AddSingleton<IEmailSender, DevelopmentEmailSender>();
+        if (!string.IsNullOrWhiteSpace(configuration[EmailOptions.Section + ":Smtp:Host"]))
+        {
+            services.AddSingleton<IEmailSender, SmtpEmailSender>();
+        }
+        else
+        {
+            services.AddSingleton<IEmailSender, DevelopmentEmailSender>();
+        }
 
         // Data protection key ring in SQL Server (ADR-009).
         services.AddSingleton<SqlXmlRepository>();

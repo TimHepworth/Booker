@@ -1081,3 +1081,48 @@ Tim's confirmation), **Superseded**.
   of its own category. Rehearsal rooms get `studio.music-rehearsal` beside `studio.creative`.
 * **Reason:** TEMPLATE_SCHEMA §9 defines the rehearsal template separately (its own fields, recurrence and terms),
   and industries already point at their template by id, so the engine and onboarding need no change.
+
+### ADR-099: Account emails over SMTP with MailKit
+
+* **Status:** Accepted (Phase 15)
+* **Decision:** `SmtpEmailSender` (MailKit) sends account and business emails when `Email:Smtp:Host` is set; the
+  development inbox is used otherwise. Messages carry an `X-KeyBooker-Category` header; only the category is logged.
+* **Reason:** Sign-in needs a confirmed email, so production cannot run without a real sender. SMTP works with any
+  provider (SES, SendGrid, Microsoft 365, Mailgun) without tying Booker to one vendor's API; MailKit is the
+  maintained .NET SMTP client recommended in place of `System.Net.Mail.SmtpClient`.
+
+### ADR-100: The application refuses to start with an unsafe production configuration
+
+* **Status:** Accepted (Phase 15)
+* **Decision:** Outside Development, `ProductionReadiness` checks the configuration at start-up. Missing connection
+  string, non-https public address, no SMTP, no key ring certificate, or Stripe on without webhook secrets stop the
+  start with a message naming each setting; softer problems (sa login, trusted server certificate, no key directory,
+  no Stripe or Twilio, `AllowedHosts` *) are logged as warnings. Values are never logged.
+* **Reason:** A missing secret is cheapest to find before the first customer request, and naming the setting turns a
+  failed deployment into a one-line fix (DEPLOYMENT §4).
+
+### ADR-101: Health probes and a shared key ring
+
+* **Status:** Accepted (Phase 15)
+* **Decision:** `/health/live` (process only) and `/health/ready` (database through `KB_SP_Health_Check`). The key
+  ring is kept in `DataProtection:KeyDirectory` when set and encrypted with the configured certificate.
+* **Reason:** Hosts need separate liveness and readiness signals so a database outage does not restart healthy
+  processes. A shared key directory keeps people signed in across new containers and multiple instances.
+
+### ADR-102: Payment and SMS credit reconciliation as a procedure, a job and a page
+
+* **Status:** Accepted (Phase 15)
+* **Decision:** `KB_SP_PaymentReconciliation_Check` returns one row per rule broken (paid checkout without payment,
+  refund totals, payment status, SMS credits missing, duplicated, unpaid or not refunded, stuck checkouts and
+  purchases, invoices paid short, dead webhooks), for one business or the platform. A worker runs it every six hours
+  and logs each issue at Critical; `/admin/reconciliation` shows the same list.
+* **Reason:** Money and prepaid credits must agree with Stripe and the ledger; a read-only set-based check is cheap,
+  cannot change data, and gives operations one place to look.
+
+### ADR-103: Production readiness is proved by sweeps that read the endpoint table
+
+* **Status:** Accepted (Phase 15)
+* **Decision:** The tenant isolation sweep and the accessibility/theme/language/phone sweep take their pages from
+  the application's own endpoint table, with real record ids, instead of hand-written lists. Volume and concurrency
+  are tested with realistic seeded data (35,040 appointments) and 160 simultaneous bookings.
+* **Reason:** A page added later is covered automatically; a hand-written list silently goes stale.

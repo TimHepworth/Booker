@@ -11,6 +11,7 @@ using Booker.Web.Tenancy;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.WebEncoders;
 
@@ -33,6 +34,31 @@ builder.Services.AddHostedService<Booker.Web.Infrastructure.StripeWorker>();
 builder.Services.AddHostedService<Booker.Web.Infrastructure.StripePriceSync>();
 builder.Services.AddHostedService<Booker.Web.Infrastructure.SmsWalletWorker>();
 builder.Services.AddHostedService<Booker.Web.Infrastructure.NotificationWorker>();
+builder.Services.AddHostedService<Booker.Web.Infrastructure.PaymentReconciliationWorker>();
+
+// Liveness (the process answers) and readiness (the database answers through a stored procedure) for the host's
+// probes and deployment verification (DEPLOYMENT.md §6).
+builder.Services.AddHealthChecks().AddCheck<Booker.Web.Infrastructure.DatabaseHealthCheck>("database", tags: ["ready"]);
+
+// Behind a load balancer or App Service front end, take the client address and scheme from X-Forwarded-* headers.
+builder.Services.Configure<ForwardedHeadersOptions>(o =>
+{
+    o.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+    var proxies = builder.Configuration.GetSection("ForwardedHeaders:KnownProxies").Get<string[]>() ?? [];
+    if (proxies.Length > 0)
+    {
+        foreach (var proxy in proxies)
+        {
+            o.KnownProxies.Add(System.Net.IPAddress.Parse(proxy));
+        }
+    }
+    else
+    {
+        // The platform's front end is the only way in (App Service, container apps): trust it, whatever its address.
+        o.KnownIPNetworks.Clear();
+        o.KnownProxies.Clear();
+    }
+});
 
 // Render French (and other non-ASCII) text directly instead of as numeric HTML entities.
 builder.Services.Configure<WebEncoderOptions>(o => o.TextEncoderSettings = new TextEncoderSettings(UnicodeRanges.All));
@@ -89,7 +115,7 @@ builder.Services.ConfigureApplicationCookie(o =>
 });
 builder.Services.Configure<SecurityStampValidatorOptions>(o => o.ValidationInterval = TimeSpan.FromMinutes(10));
 
-builder.Services.AddDataProtection().SetApplicationName("Booker");
+builder.Services.AddDataProtection().SetApplicationName("Booker").ProtectKeysFromConfiguration(builder.Configuration);
 
 builder.Services.AddSingleton<IAuthorizationPolicyProvider, PermissionPolicyProvider>();
 builder.Services.AddScoped<IAuthorizationHandler, PermissionAuthorizationHandler>();
@@ -121,6 +147,14 @@ builder.Services.AddHsts(o => o.MaxAge = TimeSpan.FromDays(365));
 
 var app = builder.Build();
 
+// Production configuration check (Phase 15): stop now, with the setting named, rather than fail in front of a customer.
+ProductionReadiness.Enforce(app.Configuration, app.Environment, app.Services.GetRequiredService<ILoggerFactory>().CreateLogger("Booker.Startup"));
+
+if (app.Configuration.GetValue("ForwardedHeaders:Enabled", false))
+{
+    app.UseForwardedHeaders();
+}
+
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/error");
@@ -138,6 +172,8 @@ app.UseRequestLocalization();
 app.UseMiddleware<TenantContextMiddleware>();
 app.UseAuthorization();
 
+app.MapHealthChecks("/health/live", new Microsoft.AspNetCore.Diagnostics.HealthChecks.HealthCheckOptions { Predicate = _ => false });
+app.MapHealthChecks("/health/ready", new Microsoft.AspNetCore.Diagnostics.HealthChecks.HealthCheckOptions { Predicate = c => c.Tags.Contains("ready") });
 app.MapStaticAssets();
 app.MapControllers();
 app.MapControllerRoute("default", "{controller=Home}/{action=Index}/{id?}").WithStaticAssets();

@@ -642,3 +642,76 @@ New in Phase 14 (details in [NEW_INDUSTRY_ACCEPTANCE.md](NEW_INDUSTRY_ACCEPTANCE
 
 The first runs found only wrong expectations in the new tests (refusal reason codes, one price, the "any room"
 choice). The diary card does not show the band name; see finding 1 in NEW_INDUSTRY_ACCEPTANCE.md.
+
+## Phase 15: Security and production readiness
+
+| | |
+|---|---|
+| Execution date | 21 Dec 2026 |
+| Environment | Cloud workspace, Ubuntu 24.04; .NET SDK 10.0.116; SQL Server 2022 in Docker; Chromium (Playwright, pre-installed); Node.js 22 |
+| Build command | `dotnet build Booker.sln` |
+| Build result | Succeeded, 0 warnings, 0 errors |
+| Test command | `dotnet test --project tests/<project> --no-build` for each project, with `BOOKER_TEST_SQL_ADMIN` and `BOOKER_E2E_CHROMIUM` set; `node --test "tests/js/*.test.mjs"` (20 passed) |
+| Result | **701 passed, 0 failed, 0 skipped** |
+
+| Project | Tests | Result |
+|---|---|---|
+| Booker.UnitTests | 351 | Passed |
+| Booker.ArchitectureTests | 51 | Passed |
+| Booker.IntegrationTests | 260 | Passed |
+| Booker.EndToEndTests | 39 | Passed |
+
+How the result was reached: the full run passed every unit and integration test and found two architecture
+failures (the Phase 14 allow-list fix of PR #17 was not yet on this branch, now merged in; and the readiness check
+referenced SqlClient from the web layer, now moved to Infrastructure) and four sweep failures (audit action codes
+shown in `<code>` matched the untranslated-key check, now ignored). After the fixes the solution was rebuilt and
+the architecture project (51), `ProductionReadinessTests` (7) and `Phase15SiteSweepTests` (4) were run again and
+passed. Nothing else changed after the full run.
+
+New in Phase 15:
+
+* `SecurityReviewTests` (4 architecture): anonymous actions only in reviewed controllers; `/app` needs a user and
+  `/admin` the platform role; antiforgery skipped only on webhooks; `Html.Raw` and redirect targets reviewed.
+* `TenantIsolationSweepTests` (1 integration): every business GET and POST with an id, with every id of another
+  business; nothing seen, nothing changed.
+* `DatabaseSecurityTests` (3 more): app login has CONNECT and `kb_app_executor` only; the role holds only EXECUTE on
+  275 `KB_SP_` procedures and the `KB_TT_` types; no dynamic SQL or `EXECUTE AS` in procedures.
+* `PaymentReconciliationTests` (2): each of the 11 rules found from crafted rows, other businesses clean, the admin
+  page shows issues and refuses owners. Refund and SMS purchase tests end with a clean reconciliation.
+* `ProductionReadinessTests` (7): start-up checks, refusal to start, health probes (ready is 503 when the database is
+  unreachable), security headers, SMTP sending through a fake SMTP server.
+* `MigratorTests` (1 more): `--verify` passes on an up-to-date database and fails (exit 4) when a script is missing.
+* `PerformanceTests` (1) and `ConcurrentBookingLoadTests` (1), below.
+* `Phase15SiteSweepTests` (4 end-to-end): every page, four theme/language/industry combinations, axe, phone width.
+* `LocalizationResourceTests` (1 more): French equals English only for a reviewed list of 38 shared words.
+
+### SQL performance with realistic volumes
+
+Busy business: six staff, two years of diary centred on today, 35,040 appointments with services, allocations,
+attendees and history, 20,000 customers; a neighbour business with 11,680 appointments and 10,000 customers.
+Median of five requests after a warm-up, through the real application:
+
+| Page or call | Median |
+|---|---|
+| Dashboard | 68 ms |
+| Diary page | 7 ms |
+| Diary feed, one day | 23 ms |
+| Diary feed, one week | 31 ms |
+| Diary feed, six weeks | 98 ms |
+| Customer list, first page | 10 ms |
+| Customer list, page 200 | 24 ms |
+| Customer search by name | 147 ms |
+| Customer search by email | 148 ms |
+| Diary customer lookup | 146 ms |
+| Customer with booking history | 7 ms |
+| Availability, one week, six staff | 19 ms |
+| Booking into a busy calendar | 17 ms |
+
+Limit in the test: 2 s median. Times are from a small container and vary by a few milliseconds between runs.
+
+### Concurrent booking load
+
+160 bookings released at the same moment: 96 naming one of four stylists (three customers per stylist per hour, eight
+hours) and 64 asking for anyone (eight per hour, next day). Exactly 32 named bookings won, one per stylist and hour;
+between 8 and 32 "anyone" bookings won (14 in the recorded run); the database held no overlapping active allocations.
+About 40 to 100 attempts a second in this container. Four consecutive runs passed.

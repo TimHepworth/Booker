@@ -97,6 +97,10 @@ public sealed class SmsCreditPurchaseTests(SqlServerFixture sql)
         Assert.Contains("data-kb-sms-available=\"250\"", done, StringComparison.Ordinal);
         Assert.Contains($"data-kb-sms-purchase=\"{request.PurchaseId}\" data-kb-sms-purchase-status=\"Paid\"", done, StringComparison.Ordinal);
         Assert.Contains("data-kb-sms-entry=\"Purchase\"", done, StringComparison.Ordinal);
+
+        // Phase 15: the purchase reconciles with the ledger (credited exactly once).
+        using var scope = kit.Services.CreateScope();
+        Assert.Empty(await scope.ServiceProvider.GetRequiredService<Booker.Application.Payments.PaymentReconciliationService>().CheckAsync(owner.TenantId, Ct));
     }
 
     [Fact]

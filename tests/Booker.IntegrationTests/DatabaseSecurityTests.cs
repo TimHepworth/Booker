@@ -5,7 +5,7 @@ using Microsoft.Data.SqlClient;
 namespace Booker.IntegrationTests;
 
 /// <summary>The runtime login can execute KB_SP_ procedures and nothing else (spec §7, ADR-003).</summary>
-public sealed class DatabaseSecurityTests(SqlServerFixture sql)
+public sealed partial class DatabaseSecurityTests(SqlServerFixture sql)
 {
     [Theory]
     [InlineData("SELECT TOP (1) 1 FROM dbo.KB_Users")]
@@ -81,4 +81,84 @@ public sealed class DatabaseSecurityTests(SqlServerFixture sql)
         var seedScripts = Directory.GetFiles(Path.Combine(Booker.Tests.Shared.RepositoryRoot.Find(), "database", "seed"), "*.sql").Length;
         Assert.Equal(seedScripts, reader.GetInt32(3)); // every seed script journalled
     }
+
+    // ------------------------------------------------------------------ Phase 15 database permission review
+
+    [Fact]
+    public async Task The_application_login_has_only_connect_and_belongs_only_to_the_executor_role()
+    {
+        await using var connection = new SqlConnection(sql.AppConnectionString);
+        await connection.OpenAsync(TestContext.Current.CancellationToken);
+
+        // What the login may do in the database itself: connect, and execute only through its role.
+        var permissions = await ListAsync(connection, "SELECT permission_name FROM fn_my_permissions(NULL, 'DATABASE') ORDER BY permission_name");
+        // VIEW ANY COLUMN … KEY DEFINITION is SQL Server's default grant to public (metadata only, no data).
+        Assert.Equal(["CONNECT"], permissions.Where(p => p != "EXECUTE" && !p.StartsWith("VIEW ANY COLUMN", StringComparison.Ordinal)).ToList());
+
+        var roles = await ListAsync(connection, """
+            SELECT r.name FROM sys.database_role_members AS m
+              JOIN sys.database_principals AS r ON r.principal_id = m.role_principal_id
+             WHERE m.member_principal_id = USER_ID() ORDER BY r.name
+            """);
+        Assert.Equal(["kb_app_executor"], roles);
+        Assert.Equal(0, await ScalarIntAsync(connection, "SELECT IS_SRVROLEMEMBER('sysadmin')"));
+        Assert.Equal(0, await ScalarIntAsync(connection, "SELECT IS_MEMBER('db_owner')"));
+    }
+
+    [Fact]
+    public async Task The_executor_role_holds_only_execute_on_procedures_and_table_types()
+    {
+        await using var connection = new SqlConnection(sql.AdminConnectionString);
+        await connection.OpenAsync(TestContext.Current.CancellationToken);
+        connection.ChangeDatabase(sql.DatabaseName);
+        var grants = await ListAsync(connection, """
+            SELECT CONCAT(p.permission_name COLLATE DATABASE_DEFAULT, ' ', p.class_desc COLLATE DATABASE_DEFAULT, ' ', COALESCE(o.name, t.name, '-') COLLATE DATABASE_DEFAULT)
+              FROM sys.database_permissions AS p
+              LEFT JOIN sys.objects AS o ON p.class = 1 AND o.object_id = p.major_id
+              LEFT JOIN sys.types AS t ON p.class = 6 AND t.user_type_id = p.major_id
+             WHERE p.grantee_principal_id = DATABASE_PRINCIPAL_ID('kb_app_executor') AND p.state IN ('G', 'W')
+            """);
+        Assert.True(grants.Count > 250, $"Only {grants.Count} grants.");
+        var unexpected = grants.Where(g => !ExecuteGrant().IsMatch(g)).ToList();
+        Assert.True(unexpected.Count == 0, "Unexpected grants to kb_app_executor: " + string.Join(", ", unexpected));
+    }
+
+    [Fact]
+    public async Task No_procedure_uses_dynamic_sql_or_runs_as_another_user()
+    {
+        await using var connection = new SqlConnection(sql.AdminConnectionString);
+        await connection.OpenAsync(TestContext.Current.CancellationToken);
+        connection.ChangeDatabase(sql.DatabaseName);
+        var offenders = await ListAsync(connection, """
+            SELECT o.name FROM sys.sql_modules AS m JOIN sys.objects AS o ON o.object_id = m.object_id
+             WHERE o.name LIKE 'KB[_]%'
+               AND (m.definition LIKE '%sp[_]executesql%' OR m.definition LIKE '%EXEC (@%' OR m.definition LIKE '%EXEC(@%'
+                    OR m.definition LIKE '%EXECUTE (@%' OR m.execute_as_principal_id IS NOT NULL)
+            """);
+        Assert.True(offenders.Count == 0, "Dynamic SQL or EXECUTE AS in: " + string.Join(", ", offenders));
+    }
+
+    private static async Task<List<string>> ListAsync(SqlConnection connection, string text)
+    {
+        await using var command = connection.CreateCommand();
+        command.CommandText = text; // Test-only catalogue queries.
+        await using var reader = await command.ExecuteReaderAsync(TestContext.Current.CancellationToken);
+        var rows = new List<string>();
+        while (await reader.ReadAsync(TestContext.Current.CancellationToken))
+        {
+            rows.Add(reader.GetString(0));
+        }
+
+        return rows;
+    }
+
+    private static async Task<int> ScalarIntAsync(SqlConnection connection, string text)
+    {
+        await using var command = connection.CreateCommand();
+        command.CommandText = text;
+        return Convert.ToInt32(await command.ExecuteScalarAsync(TestContext.Current.CancellationToken), System.Globalization.CultureInfo.InvariantCulture);
+    }
+
+    [System.Text.RegularExpressions.GeneratedRegex(@"^EXECUTE (OBJECT_OR_COLUMN KB_SP_\w+|TYPE KB_TT_\w+)$")]
+    private static partial System.Text.RegularExpressions.Regex ExecuteGrant();
 }
