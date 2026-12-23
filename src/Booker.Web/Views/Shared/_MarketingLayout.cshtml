@@ -6,12 +6,10 @@
 </head>
 <body class="kb-marketing d-flex flex-column min-vh-100">
     <a class="visually-hidden-focusable kb-skip-link" href="#main">@L["Common.SkipToContent"]</a>
-    <header class="border-bottom kb-surface">
+    <header class="border-bottom">
         <nav class="navbar navbar-expand-lg" aria-label="@L["Nav.Main"]">
             <div class="container">
-                <a class="navbar-brand fw-semibold d-flex align-items-center gap-2" href="/">
-                    <i class="bi bi-calendar2-check kb-brand-icon" aria-hidden="true"></i>KeyBooker
-                </a>
+                <a class="navbar-brand kb-logo" href="/"><span class="kb-logo-mark" aria-hidden="true"><i class="bi bi-calendar2-check"></i></span>KeyBooker</a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#kb-marketing-nav"
                         aria-controls="kb-marketing-nav" aria-expanded="false" aria-label="@L["Nav.Toggle"]">
                     <span class="navbar-toggler-icon"></span>
@@ -39,10 +37,16 @@
     <main id="main" class="flex-grow-1">
         @RenderBody()
     </main>
-    <footer class="border-top py-4 kb-surface">
-        <div class="container d-flex flex-column flex-sm-row justify-content-between gap-2 small text-body-secondary">
-            <span>© @DateTime.UtcNow.Year KeyBooker</span>
-            <span class="d-flex gap-3"><a href="/industries">@L["Nav.Industries"]</a><a href="/pricing">@L["Nav.Pricing"]</a><a href="/privacy">@L["Nav.Privacy"]</a><a href="/terms">@L["Nav.Terms"]</a></span>
+    <footer class="border-top py-5 kb-surface kb-site-footer">
+        <div class="container d-flex flex-column flex-md-row justify-content-between gap-4">
+            <div>
+                <a class="kb-logo mb-2" href="/"><span class="kb-logo-mark" aria-hidden="true"><i class="bi bi-calendar2-check"></i></span>KeyBooker</a>
+                <p class="small text-body-secondary mb-0 kb-narrow-sm">@L["Footer.Tagline"]</p>
+            </div>
+            <div class="d-flex flex-column align-items-md-end gap-2 small">
+                <nav class="d-flex flex-wrap gap-3" aria-label="@L["Nav.Footer"]"><a href="/industries">@L["Nav.Industries"]</a><a href="/pricing">@L["Nav.Pricing"]</a><a href="/privacy">@L["Nav.Privacy"]</a><a href="/terms">@L["Nav.Terms"]</a></nav>
+                <span class="text-body-secondary">© @DateTime.UtcNow.Year KeyBooker</span>
+            </div>
         </div>
     </footer>
     <partial name="_Toast" />
