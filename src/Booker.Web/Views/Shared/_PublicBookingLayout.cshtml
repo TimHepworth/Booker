@@ -10,7 +10,10 @@
     <header class="border-bottom kb-surface">
         <nav class="navbar" aria-label="@L["Public.Nav"]">
             <div class="container kb-public-container">
-                <span class="navbar-brand fw-semibold text-truncate mb-0">@ViewData["Business"]</span>
+                <span class="navbar-brand d-flex align-items-center gap-2 fw-semibold text-truncate mb-0">
+                    <span class="kb-avatar" aria-hidden="true">@((ViewData["Business"] as string)?.Trim().FirstOrDefault().ToString().ToUpperInvariant())</span>
+                    <span class="text-truncate">@ViewData["Business"]</span>
+                </span>
                 <div class="d-flex align-items-center gap-1">
                     <partial name="_LanguageSelector" />
                     <partial name="_ThemeSelector" />
@@ -25,7 +28,7 @@
     </main>
     <footer class="border-top py-3 kb-surface">
         <div class="container kb-public-container d-flex flex-column flex-sm-row justify-content-between gap-2 small text-body-secondary">
-            <span>@L["Public.PoweredBy"] <a href="/">KeyBooker</a></span>
+            <span class="d-inline-flex align-items-center gap-1">@L["Public.PoweredBy"] <a class="fw-semibold" href="/">KeyBooker</a></span>
             <span class="d-flex gap-3"><a href="/privacy">@L["Nav.Privacy"]</a><a href="/terms">@L["Nav.Terms"]</a></span>
         </div>
     </footer>

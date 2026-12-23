@@ -12,6 +12,14 @@ Tim: the committed `sa` password in `appsettings.json` must be rotated (SECURITY
 `dotnet build Booker.sln`: succeeded, 0 warnings, 0 errors (21 Dec 2026). All 701 tests pass.
 See [TEST_RESULTS.md](TEST_RESULTS.md).
 
+## Visual polish (after Phase 15)
+
+Requested by Tim after Phase 15. Design refresh on the existing tokens (ADR-104): Inter typeface, refined light and
+dark palettes, shadows, radii, buttons, form fields, tables, dropdowns, badges; a new logo mark; a redesigned home
+page (product preview, features, three steps, call to action, footer); polished app sidebar and toolbar, dashboard
+tiles, public booking choices and sign-in pages. 37 new English and French strings. No behaviour change. 701 tests
+pass, including the every-page accessibility, theme, language and phone sweep.
+
 ## Phase 15 completion report (spec §45)
 
 | | |

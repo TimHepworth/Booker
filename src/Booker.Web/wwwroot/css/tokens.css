@@ -5,21 +5,36 @@
 :root,
 [data-bs-theme="light"] {
     --kb-surface: #ffffff;
-    --kb-surface-subtle: #f6f7f9;
+    --kb-surface-subtle: #f5f6f8;
     --kb-surface-raised: #ffffff;
-    --kb-border: #e3e6ea;
-    --kb-text: #1d232b;
-    --kb-text-muted: #5b6573;
-    --kb-accent: #1f6feb;
+    --kb-surface-sunken: #eef0f4;
+    --kb-border: #e4e7ec;
+    --kb-border-strong: #cfd4dc;
+    --kb-text: #101828;
+    --kb-text-muted: #525c6b;
+    --kb-accent: #2f5bea;
+    --kb-accent-strong: #2246c4;
     --kb-accent-contrast: #ffffff;
-    --kb-accent-subtle: #e8f0fe;
-    --kb-sidebar-bg: #f6f7f9;
-    --kb-sidebar-active-bg: #e8f0fe;
-    --kb-sidebar-active-text: #174ea6;
-    --kb-focus-ring: rgba(31, 111, 235, 0.35);
-    --kb-shadow: 0 1px 2px rgba(16, 24, 40, 0.06);
-    --kb-toast-bg: #1d232b;
+    --kb-accent-subtle: #eef2ff;
+    --kb-accent-border: #c7d3fd;
+    --kb-success: #157f3b;
+    --kb-sidebar-bg: #ffffff;
+    --kb-sidebar-active-bg: #eef2ff;
+    --kb-sidebar-active-text: #1d3aa8;
+    --kb-focus-ring: rgba(47, 91, 234, 0.35);
+    --kb-shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 1px 3px rgba(16, 24, 40, 0.06);
+    --kb-shadow-md: 0 4px 8px -2px rgba(16, 24, 40, 0.08), 0 2px 4px -2px rgba(16, 24, 40, 0.04);
+    --kb-shadow-lg: 0 24px 48px -16px rgba(16, 24, 40, 0.22);
+    --kb-toast-bg: #101828;
     --kb-toast-text: #ffffff;
+
+    /* Marketing hero glow and the call-to-action band. */
+    --kb-glow-a: rgba(47, 91, 234, 0.14);
+    --kb-glow-b: rgba(124, 77, 255, 0.10);
+    --kb-band-from: #2246c4;
+    --kb-band-to: #4b3bd6;
+    --kb-band-text: #ffffff;
+    --kb-band-muted: #dfe5ff;
 
     /* Palette keys for staff, service and status colours (light variants). */
     --kb-palette-blue: #1f6feb;
@@ -42,22 +57,36 @@
 }
 
 [data-bs-theme="dark"] {
-    --kb-surface: #14181d;
-    --kb-surface-subtle: #0f1216;
-    --kb-surface-raised: #1b2027;
-    --kb-border: #2b323b;
-    --kb-text: #e6e9ed;
-    --kb-text-muted: #9aa4b2;
-    --kb-accent: #5b9cff;
+    --kb-surface: #12161c;
+    --kb-surface-subtle: #0c0f14;
+    --kb-surface-raised: #181d25;
+    --kb-surface-sunken: #0a0d11;
+    --kb-border: #262d38;
+    --kb-border-strong: #364050;
+    --kb-text: #e7eaf0;
+    --kb-text-muted: #9ca6b5;
+    --kb-accent: #7d9bff;
+    --kb-accent-strong: #a3b8ff;
     --kb-accent-contrast: #0b1220;
-    --kb-accent-subtle: #17243a;
-    --kb-sidebar-bg: #0f1216;
-    --kb-sidebar-active-bg: #17243a;
-    --kb-sidebar-active-text: #a8c7ff;
-    --kb-focus-ring: rgba(91, 156, 255, 0.45);
-    --kb-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
-    --kb-toast-bg: #e6e9ed;
-    --kb-toast-text: #14181d;
+    --kb-accent-subtle: #1a2340;
+    --kb-accent-border: #2f3f73;
+    --kb-success: #6cc070;
+    --kb-sidebar-bg: #0f1318;
+    --kb-sidebar-active-bg: #1a2340;
+    --kb-sidebar-active-text: #c1d0ff;
+    --kb-focus-ring: rgba(125, 155, 255, 0.45);
+    --kb-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+    --kb-shadow-md: 0 4px 10px -2px rgba(0, 0, 0, 0.45);
+    --kb-shadow-lg: 0 24px 48px -16px rgba(0, 0, 0, 0.7);
+    --kb-toast-bg: #e7eaf0;
+    --kb-toast-text: #12161c;
+
+    --kb-glow-a: rgba(125, 155, 255, 0.16);
+    --kb-glow-b: rgba(160, 120, 255, 0.12);
+    --kb-band-from: #1e3aa8;
+    --kb-band-to: #3d2fb0;
+    --kb-band-text: #ffffff;
+    --kb-band-muted: #d6ddff;
 
     --kb-palette-blue: #6ea8ff;
     --kb-palette-teal: #3cc4b0;
@@ -89,14 +118,53 @@
     --bs-link-hover-color: var(--kb-accent);
     --bs-primary: var(--kb-accent);
     --bs-focus-ring-color: var(--kb-focus-ring);
+    --bs-body-font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --bs-border-radius: 0.5rem;
+    --bs-border-radius-sm: 0.375rem;
+    --bs-border-radius-lg: 0.75rem;
+    --bs-card-border-color: var(--kb-border);
+    --bs-emphasis-color: var(--kb-text);
+    --bs-heading-color: var(--kb-text);
+    --bs-tertiary-bg: var(--kb-surface-subtle);
 }
 
-/* Body links in the light theme use the darker primary so they pass 4.5:1 on the page background (#f6f7f9),
-   where Bootstrap's #0d6efd gives 4.19:1. The dark theme's links already pass. */
+/* Links use the strong accent, which passes 4.5:1 on every surface in both themes. */
 :root:not([data-bs-theme="dark"]),
 [data-bs-theme="light"] {
-    --bs-link-color: #0a58ca;
-    --bs-link-color-rgb: 10, 88, 202;
-    --bs-link-hover-color: #084298;
-    --bs-link-hover-color-rgb: 8, 66, 152;
+    --bs-link-color: #2246c4;
+    --bs-link-color-rgb: 34, 70, 196;
+    --bs-link-hover-color: #1a3699;
+    --bs-link-hover-color-rgb: 26, 54, 153;
+    --bs-primary-text-emphasis: #1d3aa8;
+    --bs-primary-bg-subtle: #eef2ff;
+    --bs-primary-border-subtle: #c7d3fd;
+}
+
+[data-bs-theme="dark"] {
+    --bs-link-color: #a3b8ff;
+    --bs-link-color-rgb: 163, 184, 255;
+    --bs-link-hover-color: #c1d0ff;
+    --bs-link-hover-color-rgb: 193, 208, 255;
+    --bs-primary-text-emphasis: #b4c6ff;
+    --bs-primary-bg-subtle: #1a2340;
+    --bs-primary-border-subtle: #2f3f73;
+}
+
+/* Inter, the interface typeface (SIL Open Font License, wwwroot/lib/inter/LICENSE). */
+@font-face {
+    font-family: "Inter";
+    font-style: normal;
+    font-display: swap;
+    font-weight: 100 900;
+    src: url("../lib/inter/inter-latin-wght-normal.woff2") format("woff2-variations");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+    font-family: "Inter";
+    font-style: normal;
+    font-display: swap;
+    font-weight: 100 900;
+    src: url("../lib/inter/inter-latin-ext-wght-normal.woff2") format("woff2-variations");
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }

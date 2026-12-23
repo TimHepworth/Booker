@@ -1428,4 +1428,41 @@ Si ce n’est pas vous, ignorez cet e-mail.</value></data>
   <data name="Admin.Reconciliation.Rule.SmsPurchase.StuckPending" xml:space="preserve"><value>Achat SMS en attente depuis plus d'un jour</value></data>
   <data name="Admin.Reconciliation.Rule.Invoice.PaidShort" xml:space="preserve"><value>Facture payée pour un montant inférieur au dû</value></data>
   <data name="Admin.Reconciliation.Rule.Webhook.Dead" xml:space="preserve"><value>Événement Stripe en échec à chaque tentative</value></data>
+  <data name="Home.SeePricing" xml:space="preserve"><value>Voir les tarifs</value></data>
+  <data name="Home.Trust.NoCommission" xml:space="preserve"><value>Aucune commission sur les réservations</value></data>
+  <data name="Home.Trust.Cancel" xml:space="preserve"><value>Résiliable à tout moment</value></data>
+  <data name="Home.Preview.Label" xml:space="preserve"><value>Exemple de journée dans l’agenda KeyBooker</value></data>
+  <data name="Home.Preview.Today" xml:space="preserve"><value>Aujourd’hui</value></data>
+  <data name="Home.Preview.Booked" xml:space="preserve"><value>6 réservés</value></data>
+  <data name="Home.Preview.Item1" xml:space="preserve"><value>Coupe et brushing · Sam</value></data>
+  <data name="Home.Preview.Item2" xml:space="preserve"><value>Kinésithérapie · Robin</value></data>
+  <data name="Home.Preview.Item3" xml:space="preserve"><value>Studio de répétition 2 · 3 h</value></data>
+  <data name="Home.Preview.Online" xml:space="preserve"><value>Nouvelle réservation en ligne</value></data>
+  <data name="Home.Preview.Reminder" xml:space="preserve"><value>Rappel envoyé par SMS</value></data>
+  <data name="Home.Features.Eyebrow" xml:space="preserve"><value>Tout au même endroit</value></data>
+  <data name="Home.Features.Title" xml:space="preserve"><value>Pensé pour votre façon de prendre des rendez-vous</value></data>
+  <data name="Home.Features.Lead" xml:space="preserve"><value>Un seul système de réservation qui s’adapte à votre métier : le bon vocabulaire, le bon agenda et les bonnes règles dès le premier jour.</value></data>
+  <data name="Home.Feature.Diary.Text" xml:space="preserve"><value>Vues jour, semaine et mois par employé ou par salle, avec glisser-déposer et sans double réservation.</value></data>
+  <data name="Home.Feature.Online.Text" xml:space="preserve"><value>Vos clients réservent eux-mêmes, jour et nuit, depuis votre page de réservation.</value></data>
+  <data name="Home.Feature.Sms.Text" xml:space="preserve"><value>Achetez des crédits seulement quand vous en avez besoin. Les rappels partent automatiquement et réduisent les absences.</value></data>
+  <data name="Home.Feature.Payments" xml:space="preserve"><value>Acomptes et paiements en ligne</value></data>
+  <data name="Home.Feature.Payments.Text" xml:space="preserve"><value>Encaissez un acompte ou le paiement complet avec Stripe, directement sur votre compte.</value></data>
+  <data name="Home.Feature.Industries" xml:space="preserve"><value>Prêt pour votre métier</value></data>
+  <data name="Home.Feature.Industries.Text" xml:space="preserve"><value>Des salons et cabinets aux professeurs et studios de répétition, prêt en quelques minutes grâce à un modèle.</value></data>
+  <data name="Home.Feature.Languages.Text" xml:space="preserve"><value>Chaque page en anglais et en français, en clair ou en sombre, sur mobile comme sur ordinateur.</value></data>
+  <data name="Home.Steps.Title" xml:space="preserve"><value>Opérationnel en trois étapes</value></data>
+  <data name="Home.Step1" xml:space="preserve"><value>Choisissez votre métier</value></data>
+  <data name="Home.Step1.Text" xml:space="preserve"><value>Votre agenda, vos prestations et votre vocabulaire sont configurés pour vous.</value></data>
+  <data name="Home.Step2" xml:space="preserve"><value>Ajoutez votre équipe et vos prestations</value></data>
+  <data name="Home.Step2.Text" xml:space="preserve"><value>Indiquez vos horaires, vos prix et qui fait quoi.</value></data>
+  <data name="Home.Step3" xml:space="preserve"><value>Partagez votre page de réservation</value></data>
+  <data name="Home.Step3.Text" xml:space="preserve"><value>Vos clients réservent en ligne et vous le voyez aussitôt dans l’agenda.</value></data>
+  <data name="Home.Band.Title" xml:space="preserve"><value>Prêt à remplir votre agenda ?</value></data>
+  <data name="Home.Band.Text" xml:space="preserve"><value>Commencez gratuitement dès aujourd’hui et ne passez à une offre supérieure que lorsque votre activité grandit.</value></data>
+  <data name="Nav.Product" xml:space="preserve"><value>Accueil KeyBooker</value></data>
+  <data name="Footer.Tagline" xml:space="preserve"><value>La réservation de rendez-vous simple et abordable, pour toutes les activités.</value></data>
+  <data name="Nav.Footer" xml:space="preserve"><value>Pied de page</value></data>
+  <data name="Home.Preview.Name1" xml:space="preserve"><value>Camille Martin</value></data>
+  <data name="Home.Preview.Name2" xml:space="preserve"><value>Lucas Bernard</value></data>
+  <data name="Home.Preview.Name3" xml:space="preserve"><value>Les Hiboux de velours</value></data>
 </root>
