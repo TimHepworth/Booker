@@ -1069,6 +1069,8 @@ Tim's confirmation), **Superseded**.
   template file) and fails if any changed path is outside template files, seed scripts and translation resources,
   or is missing from [NEW_INDUSTRY_ACCEPTANCE.md](NEW_INDUSTRY_ACCEPTANCE.md). Tests and documentation for the
   phase are in separate commits. Without git history the test reports itself skipped rather than passing.
+  Paths under `tests/` and `docs/` in that commit are not compared, because squash merging folds the phase's tests
+  and report into the industry's commit (PR #16 was squashed) and neither changes the product.
 * **Reason:** DEVELOPMENT_PLAN Phase 14 asks for an architecture test comparing the changed file list with an
   allow-list; checking the real commit proves the claim instead of restating it.
 

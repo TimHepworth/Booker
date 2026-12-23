@@ -9,8 +9,9 @@ schema are unchanged. No generic capability was missing, so no engine change or 
 
 ## Files changed to add the industry
 
-The industry is one commit, "Add the Private Music Rehearsal Rooms industry (configuration only)". It changed
-exactly these files:
+The industry was one commit on the phase branch, "Add the Private Music Rehearsal Rooms industry (configuration
+only)", which changed exactly these files. On `main` it is part of the squash-merged Phase 14 commit, together with
+the phase's tests and documentation:
 
 | File | Change | Kind |
 |---|---|---|
@@ -22,7 +23,8 @@ industry selectable. A platform administrator can also upload the same file on `
 deployment at all.
 
 `NewIndustryAdditionTests` (architecture) finds this commit in git history and fails if it touched any file outside
-template files, seed scripts and translation resources, or any file not listed in the table above.
+template files, seed scripts and translation resources, or any file not listed in the table above. Paths under
+`tests/` and `docs/` are left out of that comparison (ADR-097).
 
 ## How each requirement is met
 
