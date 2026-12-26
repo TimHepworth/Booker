@@ -338,6 +338,23 @@ h4, h5, h6, .h4, .h5, .h6 {
     font-weight: 750;
 }
 
+/* The price under the headline: one of the two selling points, so it stands out from the trust row. */
+.kb-price-line {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.55rem 0.95rem;
+    border-radius: 0.875rem;
+    background: var(--kb-accent-subtle);
+    border: 1px solid var(--kb-accent-border);
+    color: var(--kb-text);
+    font-weight: 600;
+}
+
+.kb-price-line i {
+    color: var(--kb-accent-strong);
+}
+
 .kb-trust li {
     display: inline-flex;
     align-items: center;

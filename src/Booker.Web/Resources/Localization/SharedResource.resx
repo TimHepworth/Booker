@@ -234,11 +234,11 @@ If it wasn’t you, you can ignore this email.</value></data>
   <data name="History.Since" xml:space="preserve"><value>Record created {0}.</value></data>
   <data name="History.Title" xml:space="preserve"><value>History</value></data>
   <data name="Home.Cta" xml:space="preserve"><value>Create your free account</value></data>
-  <data name="Home.Eyebrow" xml:space="preserve"><value>Appointment booking for every kind of business</value></data>
-  <data name="Home.Headline" xml:space="preserve"><value>Start taking bookings for free.</value></data>
-  <data name="Home.Lead" xml:space="preserve"><value>Your diary, your booking page and your reminders in one simple app.</value></data>
+  <data name="Home.Eyebrow" xml:space="preserve"><value>Tailored to your business. Priced for small ones.</value></data>
+  <data name="Home.Headline" xml:space="preserve"><value>An appointment book made to fit your business.</value></data>
+  <data name="Home.Lead" xml:space="preserve"><value>Pick your type of business and your diary, services and wording are set up to match the way you work. Then fine-tune every detail.</value></data>
   <data name="Home.NoCard" xml:space="preserve"><value>No credit card required.</value></data>
-  <data name="Home.Title" xml:space="preserve"><value>Simple, affordable appointment booking</value></data>
+  <data name="Home.Title" xml:space="preserve"><value>Appointment booking tailored to your business</value></data>
   <data name="Hours.BreakEnd" xml:space="preserve"><value>Break until</value></data>
   <data name="Hours.BreakStart" xml:space="preserve"><value>Break from</value></data>
   <data name="Hours.Closes" xml:space="preserve"><value>Until</value></data>
@@ -1437,7 +1437,7 @@ If it wasn’t you, you can ignore this email.</value></data>
   <data name="Home.Shot.Diary" xml:space="preserve"><value>The KeyBooker diary showing a day of appointments for two stylists</value></data>
   <data name="Home.Shot.Booking" xml:space="preserve"><value>A business’s KeyBooker booking page on a phone</value></data>
   <data name="Home.Shot.Dashboard" xml:space="preserve"><value>The KeyBooker dashboard with today’s appointments</value></data>
-  <data name="Home.Sectors.Title" xml:space="preserve"><value>Made for businesses that run on appointments</value></data>
+  <data name="Home.Sectors.Title" xml:space="preserve"><value>Set up for your kind of business from day one</value></data>
   <data name="Home.Sectors.All" xml:space="preserve"><value>Explore industries</value></data>
   <data name="Home.Sector.Beauty" xml:space="preserve"><value>Hair and beauty</value></data>
   <data name="Home.Sector.Health" xml:space="preserve"><value>Health and therapy</value></data>
@@ -1449,4 +1449,5 @@ If it wasn’t you, you can ignore this email.</value></data>
   <data name="Home.Glance.Text" xml:space="preserve"><value>Today’s bookings, who’s working and what’s next, the moment you sign in.</value></data>
   <data name="Home.Online.Title" xml:space="preserve"><value>Clients book themselves</value></data>
   <data name="Home.Online.Text" xml:space="preserve"><value>Share your booking page and appointments land straight in your diary, with reminders sent for you.</value></data>
+  <data name="Home.Price.Line" xml:space="preserve"><value>Free to start, with low-cost plans as you grow.</value></data>
 </root>

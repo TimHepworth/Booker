@@ -20,6 +20,13 @@ page (product preview, features, three steps, call to action, footer); polished 
 tiles, public booking choices and sign-in pages. 37 new English and French strings. No behaviour change. 701 tests
 pass, including the every-page accessibility, theme, language and phone sweep.
 
+## Home page headline (after the home page imagery)
+
+Requested by Tim: lead on the appointment book being tailored to the visitor's own business, with the low price as
+the second selling point. New eyebrow, headline and lead in English and French, and a highlighted line saying it is
+free to start with low-cost plans. No figures on the home page: prices stay on the pricing page only. The sectors
+row heading now says each business is set up for its kind of work from day one.
+
 ## Home page imagery (after the visual polish)
 
 Requested by Tim: more imagery and less detail on the home page. The hand-drawn diary preview, the six-feature grid
