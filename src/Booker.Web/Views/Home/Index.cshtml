@@ -1,10 +1,16 @@
+@using System.Globalization
 @{
     ViewData["Title"] = L["Home.Title"];
+    // Product screenshots exist in English and French, each in light and dark; the theme picks one with CSS.
+    var lang = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fr" ? "fr" : "en";
+}
+@functions {
+    private static string Shot(string name, string lang, string scheme) => $"/img/home/{name}-{lang}-{scheme}.webp";
 }
 <section class="kb-hero">
     <div class="container">
         <div class="row align-items-center g-4 g-lg-5">
-            <div class="col-lg-6">
+            <div class="col-lg-5">
                 <p class="kb-eyebrow mb-3">@L["Home.Eyebrow"]</p>
                 <h1 class="kb-display mb-3">@L["Home.Headline"]</h1>
                 <p class="lead text-body-secondary mb-4 kb-measure">@L["Home.Lead"]</p>
@@ -18,74 +24,87 @@
                     <li><i class="bi bi-check-circle-fill" aria-hidden="true"></i>@L["Home.Trust.Cancel"]</li>
                 </ul>
             </div>
-            <div class="col-lg-6">
-                <figure class="kb-preview mb-0" aria-label="@L["Home.Preview.Label"]" role="img">
-                    <div class="kb-preview-card" aria-hidden="true">
-                        <div class="kb-preview-head">
-                            <span class="fw-semibold"><i class="bi bi-calendar2-week me-2"></i>@L["Home.Preview.Today"]</span>
-                            <span class="badge kb-soft-badge">@L["Home.Preview.Booked"]</span>
-                        </div>
-                        <ul class="list-unstyled mb-0">
-                            <li class="kb-preview-row kb-colour-blue"><span class="kb-preview-time">09:00</span><span class="kb-preview-appt"><strong>@L["Home.Preview.Name1"]</strong><span>@L["Home.Preview.Item1"]</span></span></li>
-                            <li class="kb-preview-row kb-colour-teal"><span class="kb-preview-time">10:30</span><span class="kb-preview-appt"><strong>@L["Home.Preview.Name2"]</strong><span>@L["Home.Preview.Item2"]</span></span></li>
-                            <li class="kb-preview-row kb-colour-purple"><span class="kb-preview-time">13:00</span><span class="kb-preview-appt"><strong>@L["Home.Preview.Name3"]</strong><span>@L["Home.Preview.Item3"]</span></span></li>
-                        </ul>
-                    </div>
-                    <div class="kb-preview-toast kb-preview-toast-1" aria-hidden="true"><i class="bi bi-globe2"></i>@L["Home.Preview.Online"]</div>
-                    <div class="kb-preview-toast kb-preview-toast-2" aria-hidden="true"><i class="bi bi-chat-dots"></i>@L["Home.Preview.Reminder"]</div>
-                </figure>
+            <div class="col-lg-7">
+                <div class="kb-showcase" data-kb-home-showcase>
+                    <figure class="kb-browser mb-0">
+                        <div class="kb-browser-bar" aria-hidden="true"><span></span><span></span><span></span></div>
+                        <img class="kb-shot kb-shot-light" src="@Shot("diary", lang, "light")" width="1600" height="950" alt="@L["Home.Shot.Diary"]" fetchpriority="high" />
+                        <img class="kb-shot kb-shot-dark" src="@Shot("diary", lang, "dark")" width="1600" height="950" alt="@L["Home.Shot.Diary"]" />
+                    </figure>
+                    <figure class="kb-phone kb-phone-overlap mb-0">
+                        <img class="kb-shot kb-shot-light" src="@Shot("book", lang, "light")" width="520" height="867" alt="@L["Home.Shot.Booking"]" />
+                        <img class="kb-shot kb-shot-dark" src="@Shot("book", lang, "dark")" width="520" height="867" alt="@L["Home.Shot.Booking"]" />
+                    </figure>
+                </div>
             </div>
         </div>
     </div>
 </section>
 
-<section class="kb-section" aria-labelledby="kb-features-title">
+<section class="kb-section kb-section-tight" aria-labelledby="kb-sectors-title">
     <div class="container">
-        <div class="kb-section-head">
-            <p class="kb-eyebrow mb-2">@L["Home.Features.Eyebrow"]</p>
-            <h2 class="kb-section-title" id="kb-features-title">@L["Home.Features.Title"]</h2>
-            <p class="text-body-secondary mb-0">@L["Home.Features.Lead"]</p>
-        </div>
-        <div class="row g-3 g-lg-4">
-            @foreach (var (icon, title, text) in new[]
+        <h2 class="kb-sectors-title text-center" id="kb-sectors-title">@L["Home.Sectors.Title"]</h2>
+        <ul class="kb-sectors list-unstyled mb-0">
+            @foreach (var (icon, colour, key) in new[]
             {
-                ("bi-calendar-week", "Home.Feature.Diary", "Home.Feature.Diary.Text"),
-                ("bi-globe2", "Home.Feature.Online", "Home.Feature.Online.Text"),
-                ("bi-chat-dots", "Home.Feature.Sms", "Home.Feature.Sms.Text"),
-                ("bi-credit-card", "Home.Feature.Payments", "Home.Feature.Payments.Text"),
-                ("bi-grid", "Home.Feature.Industries", "Home.Feature.Industries.Text"),
-                ("bi-translate", "Home.Feature.Languages", "Home.Feature.Languages.Text"),
+                ("bi-scissors", "kb-colour-pink", "Home.Sector.Beauty"),
+                ("bi-heart-pulse", "kb-colour-red", "Home.Sector.Health"),
+                ("bi-mortarboard", "kb-colour-blue", "Home.Sector.Tutoring"),
+                ("bi-tools", "kb-colour-amber", "Home.Sector.Trades"),
+                ("bi-music-note-beamed", "kb-colour-purple", "Home.Sector.Studios"),
+                ("bi-bicycle", "kb-colour-teal", "Home.Sector.Fitness"),
             })
             {
-                <div class="col-sm-6 col-lg-4">
-                    <div class="kb-feature h-100">
-                        <span class="kb-icon-tile"><i class="bi @icon" aria-hidden="true"></i></span>
-                        <h3 class="h6 fw-semibold mt-3 mb-1">@L[title]</h3>
-                        <p class="small text-body-secondary mb-0">@L[text]</p>
-                    </div>
-                </div>
+                <li class="kb-sector @colour">
+                    <span class="kb-sector-icon"><i class="bi @icon" aria-hidden="true"></i></span>
+                    <span>@L[key]</span>
+                </li>
             }
+        </ul>
+        <p class="text-center mt-4 mb-0"><a class="kb-link-arrow" href="/industries">@L["Home.Sectors.All"]<i class="bi bi-arrow-right ms-1" aria-hidden="true"></i></a></p>
+    </div>
+</section>
+
+<section class="kb-section kb-section-alt" aria-labelledby="kb-glance-title">
+    <div class="container">
+        <div class="row align-items-center g-4 g-lg-5">
+            <div class="col-lg-7 order-lg-2">
+                <figure class="kb-browser mb-0">
+                    <div class="kb-browser-bar" aria-hidden="true"><span></span><span></span><span></span></div>
+                    <img class="kb-shot kb-shot-light" src="@Shot("dashboard", lang, "light")" width="1600" height="950" alt="@L["Home.Shot.Dashboard"]" loading="lazy" />
+                    <img class="kb-shot kb-shot-dark" src="@Shot("dashboard", lang, "dark")" width="1600" height="950" alt="@L["Home.Shot.Dashboard"]" loading="lazy" />
+                </figure>
+            </div>
+            <div class="col-lg-5 order-lg-1">
+                <h2 class="kb-section-title" id="kb-glance-title">@L["Home.Glance.Title"]</h2>
+                <p class="lead text-body-secondary mb-0">@L["Home.Glance.Text"]</p>
+            </div>
         </div>
     </div>
 </section>
 
-<section class="kb-section kb-section-alt" aria-labelledby="kb-steps-title">
+<section class="kb-section" aria-labelledby="kb-online-title">
     <div class="container">
-        <h2 class="kb-section-title text-center mb-4 mb-lg-5" id="kb-steps-title">@L["Home.Steps.Title"]</h2>
-        <ol class="row g-4 list-unstyled mb-0 kb-how">
-            @foreach (var (number, title, text) in new[] { (1, "Home.Step1", "Home.Step1.Text"), (2, "Home.Step2", "Home.Step2.Text"), (3, "Home.Step3", "Home.Step3.Text") })
-            {
-                <li class="col-md-4">
-                    <span class="kb-how-number" aria-hidden="true">@number</span>
-                    <h3 class="h6 fw-semibold mt-3 mb-1">@L[title]</h3>
-                    <p class="small text-body-secondary mb-0">@L[text]</p>
-                </li>
-            }
-        </ol>
+        <div class="row align-items-center g-4 g-lg-5">
+            <div class="col-lg-6">
+                <div class="kb-phone-stage">
+                    <figure class="kb-phone mb-0">
+                        <img class="kb-shot kb-shot-light" src="@Shot("book", lang, "light")" width="520" height="867" alt="@L["Home.Shot.Booking"]" loading="lazy" />
+                        <img class="kb-shot kb-shot-dark" src="@Shot("book", lang, "dark")" width="520" height="867" alt="@L["Home.Shot.Booking"]" loading="lazy" />
+                    </figure>
+                    <div class="kb-float kb-float-1" aria-hidden="true"><i class="bi bi-calendar-check"></i>@L["Home.Preview.Online"]</div>
+                    <div class="kb-float kb-float-2" aria-hidden="true"><i class="bi bi-chat-dots"></i>@L["Home.Preview.Reminder"]</div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <h2 class="kb-section-title" id="kb-online-title">@L["Home.Online.Title"]</h2>
+                <p class="lead text-body-secondary mb-0">@L["Home.Online.Text"]</p>
+            </div>
+        </div>
     </div>
 </section>
 
-<section class="kb-section">
+<section class="kb-section pt-0">
     <div class="container">
         <div class="kb-band">
             <div>

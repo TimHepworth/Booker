@@ -235,12 +235,8 @@ If it wasn’t you, you can ignore this email.</value></data>
   <data name="History.Title" xml:space="preserve"><value>History</value></data>
   <data name="Home.Cta" xml:space="preserve"><value>Create your free account</value></data>
   <data name="Home.Eyebrow" xml:space="preserve"><value>Appointment booking for every kind of business</value></data>
-  <data name="Home.Feature.Diary" xml:space="preserve"><value>A diary designed for your industry</value></data>
-  <data name="Home.Feature.Languages" xml:space="preserve"><value>English and French, light and dark</value></data>
-  <data name="Home.Feature.Online" xml:space="preserve"><value>Online booking for your customers</value></data>
-  <data name="Home.Feature.Sms" xml:space="preserve"><value>Prepaid SMS reminders on every plan</value></data>
   <data name="Home.Headline" xml:space="preserve"><value>Start taking bookings for free.</value></data>
-  <data name="Home.Lead" xml:space="preserve"><value>Simple, affordable appointment booking with a diary that fits your industry. Only pay for the SMS reminders you need.</value></data>
+  <data name="Home.Lead" xml:space="preserve"><value>Your diary, your booking page and your reminders in one simple app.</value></data>
   <data name="Home.NoCard" xml:space="preserve"><value>No credit card required.</value></data>
   <data name="Home.Title" xml:space="preserve"><value>Simple, affordable appointment booking</value></data>
   <data name="Hours.BreakEnd" xml:space="preserve"><value>Break until</value></data>
@@ -1431,38 +1427,26 @@ If it wasn’t you, you can ignore this email.</value></data>
   <data name="Home.SeePricing" xml:space="preserve"><value>See pricing</value></data>
   <data name="Home.Trust.NoCommission" xml:space="preserve"><value>No booking commission</value></data>
   <data name="Home.Trust.Cancel" xml:space="preserve"><value>Cancel any time</value></data>
-  <data name="Home.Preview.Label" xml:space="preserve"><value>Example of a day in the KeyBooker diary</value></data>
-  <data name="Home.Preview.Today" xml:space="preserve"><value>Today</value></data>
-  <data name="Home.Preview.Booked" xml:space="preserve"><value>6 booked</value></data>
-  <data name="Home.Preview.Item1" xml:space="preserve"><value>Cut and finish · Sam</value></data>
-  <data name="Home.Preview.Item2" xml:space="preserve"><value>Physiotherapy · Robin</value></data>
-  <data name="Home.Preview.Item3" xml:space="preserve"><value>Rehearsal room 2 · 3 h</value></data>
   <data name="Home.Preview.Online" xml:space="preserve"><value>New online booking</value></data>
   <data name="Home.Preview.Reminder" xml:space="preserve"><value>Reminder sent by SMS</value></data>
-  <data name="Home.Features.Eyebrow" xml:space="preserve"><value>Everything in one place</value></data>
-  <data name="Home.Features.Title" xml:space="preserve"><value>Built for the way you take bookings</value></data>
-  <data name="Home.Features.Lead" xml:space="preserve"><value>One booking system that adapts to your industry: the right words, the right diary and the right rules from day one.</value></data>
-  <data name="Home.Feature.Diary.Text" xml:space="preserve"><value>Day, week and month views by staff or room, with drag and drop and no double bookings.</value></data>
-  <data name="Home.Feature.Online.Text" xml:space="preserve"><value>Customers book themselves around the clock from your own booking page.</value></data>
-  <data name="Home.Feature.Sms.Text" xml:space="preserve"><value>Buy credits only when you need them. Reminders go out automatically and cut no-shows.</value></data>
-  <data name="Home.Feature.Payments" xml:space="preserve"><value>Deposits and online payments</value></data>
-  <data name="Home.Feature.Payments.Text" xml:space="preserve"><value>Take deposits or full payment with Stripe, straight to your own account.</value></data>
-  <data name="Home.Feature.Industries" xml:space="preserve"><value>Ready for your industry</value></data>
-  <data name="Home.Feature.Industries.Text" xml:space="preserve"><value>From salons and clinics to tutors and rehearsal studios, set up in minutes from a template.</value></data>
-  <data name="Home.Feature.Languages.Text" xml:space="preserve"><value>Every page in English and French, in light or dark, on phone and desktop.</value></data>
-  <data name="Home.Steps.Title" xml:space="preserve"><value>Up and running in three steps</value></data>
-  <data name="Home.Step1" xml:space="preserve"><value>Choose your industry</value></data>
-  <data name="Home.Step1.Text" xml:space="preserve"><value>Your diary, services and wording are set up for you.</value></data>
-  <data name="Home.Step2" xml:space="preserve"><value>Add your team and services</value></data>
-  <data name="Home.Step2.Text" xml:space="preserve"><value>Set opening hours, prices and who does what.</value></data>
-  <data name="Home.Step3" xml:space="preserve"><value>Share your booking page</value></data>
-  <data name="Home.Step3.Text" xml:space="preserve"><value>Customers book online and you see it in the diary at once.</value></data>
   <data name="Home.Band.Title" xml:space="preserve"><value>Ready to fill your diary?</value></data>
   <data name="Home.Band.Text" xml:space="preserve"><value>Start on the free plan today and upgrade only when your business grows.</value></data>
   <data name="Nav.Product" xml:space="preserve"><value>KeyBooker home</value></data>
   <data name="Footer.Tagline" xml:space="preserve"><value>Simple, affordable appointment booking for every kind of business.</value></data>
   <data name="Nav.Footer" xml:space="preserve"><value>Footer</value></data>
-  <data name="Home.Preview.Name1" xml:space="preserve"><value>Amelia Hart</value></data>
-  <data name="Home.Preview.Name2" xml:space="preserve"><value>Noah Patel</value></data>
-  <data name="Home.Preview.Name3" xml:space="preserve"><value>The Velvet Owls</value></data>
+  <data name="Home.Shot.Diary" xml:space="preserve"><value>The KeyBooker diary showing a day of appointments for two stylists</value></data>
+  <data name="Home.Shot.Booking" xml:space="preserve"><value>A business’s KeyBooker booking page on a phone</value></data>
+  <data name="Home.Shot.Dashboard" xml:space="preserve"><value>The KeyBooker dashboard with today’s appointments</value></data>
+  <data name="Home.Sectors.Title" xml:space="preserve"><value>Made for businesses that run on appointments</value></data>
+  <data name="Home.Sectors.All" xml:space="preserve"><value>Explore industries</value></data>
+  <data name="Home.Sector.Beauty" xml:space="preserve"><value>Hair and beauty</value></data>
+  <data name="Home.Sector.Health" xml:space="preserve"><value>Health and therapy</value></data>
+  <data name="Home.Sector.Tutoring" xml:space="preserve"><value>Tutors and lessons</value></data>
+  <data name="Home.Sector.Trades" xml:space="preserve"><value>Trades and home services</value></data>
+  <data name="Home.Sector.Studios" xml:space="preserve"><value>Studios and rooms</value></data>
+  <data name="Home.Sector.Fitness" xml:space="preserve"><value>Fitness and coaching</value></data>
+  <data name="Home.Glance.Title" xml:space="preserve"><value>Your day at a glance</value></data>
+  <data name="Home.Glance.Text" xml:space="preserve"><value>Today’s bookings, who’s working and what’s next, the moment you sign in.</value></data>
+  <data name="Home.Online.Title" xml:space="preserve"><value>Clients book themselves</value></data>
+  <data name="Home.Online.Text" xml:space="preserve"><value>Share your booking page and appointments land straight in your diary, with reminders sent for you.</value></data>
 </root>

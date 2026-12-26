@@ -20,6 +20,16 @@ page (product preview, features, three steps, call to action, footer); polished 
 tiles, public booking choices and sign-in pages. 37 new English and French strings. No behaviour change. 701 tests
 pass, including the every-page accessibility, theme, language and phone sweep.
 
+## Home page imagery (after the visual polish)
+
+Requested by Tim: more imagery and less detail on the home page. The hand-drawn diary preview, the six-feature grid
+and the three steps are replaced by real product screenshots (diary, dashboard and a phone booking page) in browser
+and phone frames, and a row of six example sectors linking to the industries page (ADR-105). The copy is cut to a
+headline, one sentence per section and the call to action; the language, theme, SMS and payment detail is gone
+from the home page (the features themselves are unchanged). Screenshots exist in English and French, light and
+dark, as WebP in `wwwroot/img/home` (about 0.6 MB in all, each visitor downloads about 230 KB). 15 new strings, 31
+unused ones removed. 721 tests pass.
+
 ## Phase 15 completion report (spec §45)
 
 | | |

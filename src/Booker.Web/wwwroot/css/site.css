@@ -348,93 +348,170 @@ h4, h5, h6, .h4, .h5, .h6 {
     color: var(--kb-success);
 }
 
-/* A decorative preview of the diary beside the headline. */
-.kb-preview {
-    position: relative;
-    max-width: 30rem;
-    margin-inline: auto;
-    padding: 1.5rem 0;
+/* Real product screenshots in a browser or phone frame. Each frame holds a light and a dark
+   image; the current theme shows one of them. */
+[data-bs-theme="light"] .kb-shot-dark,
+[data-bs-theme="dark"] .kb-shot-light {
+    display: none;
 }
 
-.kb-preview-card {
+.kb-shot {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.kb-browser {
+    overflow: hidden;
     background: var(--kb-surface-raised);
     border: 1px solid var(--kb-border);
-    border-radius: 1rem;
+    border-radius: 0.875rem;
     box-shadow: var(--kb-shadow-lg);
-    padding: 1.1rem;
 }
 
-.kb-preview-head {
+.kb-browser-bar {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 0.1rem 0.25rem 0.85rem;
+    gap: 0.4rem;
+    padding: 0.6rem 0.85rem;
     border-bottom: 1px solid var(--kb-border);
-    margin-bottom: 0.75rem;
+    background: var(--kb-surface);
 }
 
-.kb-preview-row {
-    display: flex;
-    gap: 0.85rem;
-    align-items: stretch;
-    padding: 0.35rem 0.25rem;
+.kb-browser-bar span {
+    width: 0.6rem;
+    height: 0.6rem;
+    border-radius: 50%;
+    background: var(--kb-border-strong);
 }
 
-.kb-preview-time {
-    min-width: 3rem;
-    padding-top: 0.55rem;
-    font-size: 0.8125rem;
+.kb-phone {
+    overflow: hidden;
+    width: 100%;
+    max-width: 17rem;
+    border: 0.5rem solid var(--kb-device-frame);
+    border-radius: 2rem;
+    background: var(--kb-surface-raised);
+    box-shadow: var(--kb-shadow-lg);
+}
+
+.kb-showcase {
+    position: relative;
+    padding-bottom: 2.5rem;
+}
+
+.kb-showcase .kb-browser {
+    margin-right: 3.5rem;
+}
+
+.kb-phone-overlap {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 30%;
+    max-width: 11rem;
+    border-width: 0.35rem;
+    border-radius: 1.4rem;
+}
+
+@media (max-width: 575.98px) {
+    .kb-showcase .kb-browser {
+        margin-right: 1.5rem;
+    }
+}
+
+.kb-section-tight {
+    padding: 3rem 0;
+}
+
+.kb-sectors-title {
+    font-size: 1.125rem;
     font-weight: 600;
     color: var(--kb-text-muted);
+    margin-bottom: 1.75rem;
 }
 
-.kb-preview-appt {
-    flex: 1;
+.kb-sectors {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr));
+    gap: 0.85rem;
+}
+
+.kb-sector {
     display: flex;
     flex-direction: column;
-    padding: 0.55rem 0.8rem;
-    border-radius: 0.6rem;
-    border-left: 4px solid var(--kb-swatch);
-    background: color-mix(in srgb, var(--kb-swatch) 12%, var(--kb-surface-raised));
-    font-size: 0.875rem;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 1.4rem 0.75rem;
+    text-align: center;
+    font-weight: 600;
+    font-size: 0.9375rem;
+    background: var(--kb-surface-raised);
+    border: 1px solid var(--kb-border);
+    border-radius: 0.875rem;
+    box-shadow: var(--kb-shadow);
 }
 
-.kb-preview-appt span {
-    color: var(--kb-text-muted);
-    font-size: 0.8125rem;
+.kb-sector-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 3.5rem;
+    height: 3.5rem;
+    border-radius: 1rem;
+    font-size: 1.6rem;
+    color: var(--kb-swatch);
+    background: color-mix(in srgb, var(--kb-swatch) 14%, var(--kb-surface-raised));
 }
 
-.kb-preview-toast {
+.kb-link-arrow {
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.kb-link-arrow:hover {
+    text-decoration: underline;
+}
+
+.kb-phone-stage {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    padding: 2rem 0;
+    background: radial-gradient(closest-side, var(--kb-glow-a), transparent);
+}
+
+.kb-float {
     position: absolute;
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
-    padding: 0.55rem 0.85rem;
+    padding: 0.6rem 0.9rem;
     border-radius: 0.75rem;
     background: var(--kb-surface-raised);
     border: 1px solid var(--kb-border);
     box-shadow: var(--kb-shadow-md);
-    font-size: 0.8125rem;
+    font-size: 0.875rem;
     font-weight: 600;
     white-space: nowrap;
 }
 
-.kb-preview-toast i {
+.kb-float i {
     color: var(--kb-accent);
 }
 
-.kb-preview-toast-1 {
-    top: 0;
-    right: -0.5rem;
+/* The notes sit beside the phone and only just overlap its edge. */
+.kb-float-1 {
+    top: 14%;
+    right: calc(50% + 6.5rem);
 }
 
-.kb-preview-toast-2 {
-    bottom: 0;
-    left: -0.5rem;
+.kb-float-2 {
+    bottom: 16%;
+    left: calc(50% + 6.5rem);
 }
 
 @media (max-width: 575.98px) {
-    .kb-preview-toast {
+    .kb-float {
         display: none;
     }
 }
@@ -463,33 +540,6 @@ h4, h5, h6, .h4, .h5, .h6 {
 .kb-section-title {
     font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.25rem);
     margin-bottom: 0.75rem;
-}
-
-.kb-feature {
-    padding: 1.5rem;
-    background: var(--kb-surface-raised);
-    border: 1px solid var(--kb-border);
-    border-radius: 0.875rem;
-    box-shadow: var(--kb-shadow);
-    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
-}
-
-.kb-feature:hover {
-    transform: translateY(-2px);
-    box-shadow: var(--kb-shadow-md);
-    border-color: var(--kb-accent-border);
-}
-
-.kb-how-number {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 2.25rem;
-    height: 2.25rem;
-    border-radius: 50%;
-    background: var(--kb-accent);
-    color: var(--kb-accent-contrast);
-    font-weight: 700;
 }
 
 .kb-band {
