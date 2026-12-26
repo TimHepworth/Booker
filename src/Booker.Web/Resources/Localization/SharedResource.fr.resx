@@ -234,11 +234,11 @@ Si ce n’est pas vous, ignorez cet e-mail.</value></data>
   <data name="History.Since" xml:space="preserve"><value>Fiche créée le {0}.</value></data>
   <data name="History.Title" xml:space="preserve"><value>Historique</value></data>
   <data name="Home.Cta" xml:space="preserve"><value>Créer votre compte gratuit</value></data>
-  <data name="Home.Eyebrow" xml:space="preserve"><value>La prise de rendez-vous pour tous les métiers</value></data>
-  <data name="Home.Headline" xml:space="preserve"><value>Commencez à prendre des rendez-vous gratuitement.</value></data>
-  <data name="Home.Lead" xml:space="preserve"><value>Votre agenda, votre page de réservation et vos rappels, dans une seule application simple.</value></data>
+  <data name="Home.Eyebrow" xml:space="preserve"><value>Adapté à votre activité. Au prix des petites entreprises.</value></data>
+  <data name="Home.Headline" xml:space="preserve"><value>Un agenda de rendez-vous taillé pour votre activité.</value></data>
+  <data name="Home.Lead" xml:space="preserve"><value>Choisissez votre métier : votre agenda, vos prestations et votre vocabulaire sont configurés selon votre façon de travailler. Ajustez ensuite chaque détail.</value></data>
   <data name="Home.NoCard" xml:space="preserve"><value>Aucune carte bancaire requise.</value></data>
-  <data name="Home.Title" xml:space="preserve"><value>Prise de rendez-vous simple et abordable</value></data>
+  <data name="Home.Title" xml:space="preserve"><value>La prise de rendez-vous adaptée à votre activité</value></data>
   <data name="Hours.BreakEnd" xml:space="preserve"><value>Pause à</value></data>
   <data name="Hours.BreakStart" xml:space="preserve"><value>Pause de</value></data>
   <data name="Hours.Closes" xml:space="preserve"><value>À</value></data>
@@ -1437,7 +1437,7 @@ Si ce n’est pas vous, ignorez cet e-mail.</value></data>
   <data name="Home.Shot.Diary" xml:space="preserve"><value>L’agenda KeyBooker montrant une journée de rendez-vous pour deux coiffeurs</value></data>
   <data name="Home.Shot.Booking" xml:space="preserve"><value>La page de réservation KeyBooker d’un établissement sur un téléphone</value></data>
   <data name="Home.Shot.Dashboard" xml:space="preserve"><value>Le tableau de bord KeyBooker avec les rendez-vous du jour</value></data>
-  <data name="Home.Sectors.Title" xml:space="preserve"><value>Conçu pour les métiers qui vivent du rendez-vous</value></data>
+  <data name="Home.Sectors.Title" xml:space="preserve"><value>Configuré pour votre métier dès le premier jour</value></data>
   <data name="Home.Sectors.All" xml:space="preserve"><value>Découvrir les métiers</value></data>
   <data name="Home.Sector.Beauty" xml:space="preserve"><value>Coiffure et beauté</value></data>
   <data name="Home.Sector.Health" xml:space="preserve"><value>Santé et bien-être</value></data>
@@ -1449,4 +1449,5 @@ Si ce n’est pas vous, ignorez cet e-mail.</value></data>
   <data name="Home.Glance.Text" xml:space="preserve"><value>Les rendez-vous du jour, l’équipe présente et la suite, dès que vous vous connectez.</value></data>
   <data name="Home.Online.Title" xml:space="preserve"><value>Vos clients réservent eux-mêmes</value></data>
   <data name="Home.Online.Text" xml:space="preserve"><value>Partagez votre page de réservation : les rendez-vous arrivent directement dans votre agenda et les rappels partent tout seuls.</value></data>
+  <data name="Home.Price.Line" xml:space="preserve"><value>Gratuit pour commencer, petits prix ensuite.</value></data>
 </root>
