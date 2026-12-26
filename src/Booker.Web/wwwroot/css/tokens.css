@@ -11,6 +11,7 @@
     --kb-border: #e4e7ec;
     --kb-border-strong: #cfd4dc;
     --kb-text: #101828;
+    --kb-device-frame: #1d2433;
     --kb-text-muted: #525c6b;
     --kb-accent: #2f5bea;
     --kb-accent-strong: #2246c4;
@@ -64,6 +65,7 @@
     --kb-border: #262d38;
     --kb-border-strong: #364050;
     --kb-text: #e7eaf0;
+    --kb-device-frame: #3a4356;
     --kb-text-muted: #9ca6b5;
     --kb-accent: #7d9bff;
     --kb-accent-strong: #a3b8ff;

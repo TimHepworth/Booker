@@ -1138,3 +1138,15 @@ Tim's confirmation), **Superseded**.
   mark. Colours stay only in `tokens.css`, every text is a resource in English and French.
 * **Reason:** A professional look without a framework change or new runtime dependency; the whole-site sweep
   (axe, both themes, both languages, phone width) proves the refresh kept every page accessible.
+
+### ADR-105: Home page shows the product rather than describing it
+
+* **Status:** Accepted (follow-up to ADR-104)
+* **Decision:** The home page uses real screenshots of the diary, dashboard and public booking page, captured from
+  a demonstration business by a throwaway browser script, in English and French and in light and dark. Both theme
+  images are in the page and CSS on `data-bs-theme` shows one, so the manual theme switch works without script;
+  the language picks the file. Example sectors are a fixed marketing list on the page, not engine configuration,
+  and link to the industries page, which stays driven by the catalogue. Feature-by-feature detail lives on the
+  pricing and industries pages, not the home page.
+* **Reason:** Tim asked for more imagery and less detail. Real screenshots are honest and stay in the site's own
+  look; WebP keeps them small. Screenshots must be recaptured when the app's look changes noticeably.
